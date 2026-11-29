@@ -158,7 +158,7 @@ async function run(el, det, ost){
       const msg = String(err.message||err);
       say("no", `✕ ${E(s.title)} — ${E(msg.slice(0,90))}`);
       if (err.status===429 || /quota|rate/i.test(msg)){ say("q", "Gemini needs a breather — waiting a minute, then carrying on…"); await wait(60000); }
-      else if (/key|permission|not found|not supported/i.test(msg)) break;
+      else if (/key|permission|not found|not supported|no longer available|model/i.test(msg)){ say("no", "Stopped — Gemini can't run right now. Tell Claude what the message says."); break; }
     }
     await wait(4500);       /* stay inside Gemini's free-tier limits */
   }

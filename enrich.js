@@ -15,7 +15,7 @@ const GH_KEY   = "kpoint.gh";
 const TMDB = "https://api.themoviedb.org/3";
 const IMG  = "https://image.tmdb.org/t/p/w500";
 const FACE = "https://image.tmdb.org/t/p/w185";
-const DEFAULT_MODEL = "gemini-2.0-flash";
+const DEFAULT_MODEL = "gemini-2.5-flash";
 const CREW_JOBS = ["Director","Writer","Screenplay","Novel","Story",
                    "Executive Producer","Producer","Original Music Composer"];
 
@@ -536,19 +536,37 @@ async function runBatch(list, el){
 }
 
 /* ── Gemini ─────────────────────────────────────────────────── */
+/* Google retires model names now and then. When the saved one stops working,
+   ask Google which models this key can use and switch to the newest Flash. */
+const RETIRED = /no longer available|not found|not supported|deprecated|is not available/i;
+async function pickModel(){
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(keys.gemini)}`);
+  const j = await r.json().catch(()=>({}));
+  const ver = n=>{ const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  const names = (j.models||[])
+    .filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent"))
+    .map(m=>String(m.name||"").replace(/^models\//,""))
+    .filter(n=>/flash/.test(n) && !/(lite|image|tts|audio|live|embedding|thinking|exp)/.test(n));
+  names.sort((a,b)=>(ver(b)-ver(a)) || ((/preview/.test(a)?1:0)-(/preview/.test(b)?1:0)) || (a.length-b.length));
+  if (!names.length) throw new Error("Couldn't find a Gemini model this key can use.");
+  keys.model = names[0]; saveKeys();
+  return keys.model;
+}
+async function geminiCall(body){
+  for (let attempt=0; attempt<2; attempt++){
+    const model = keys.model || DEFAULT_MODEL;
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keys.gemini)}`,
+      { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    const j = await r.json().catch(()=>({}));
+    if (r.ok) return j;
+    const m = (j.error && j.error.message) || ("Gemini said "+r.status);
+    if (attempt===0 && RETIRED.test(m)){ await pickModel(); continue; }
+    const e = new Error(m); e.status = r.status; throw e;
+  }
+}
 async function gemini(prompt){
   if (!keys.gemini) throw new Error("No Gemini key yet — open the research desk and add one.");
-  const model = keys.model || DEFAULT_MODEL;
-  const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keys.gemini)}`,
-    { method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }] }) });
-  const j = await r.json().catch(()=>({}));
-  if (!r.ok){
-    const m = (j.error && j.error.message) || ("Gemini said "+r.status);
-    throw new Error(/not found|not supported/i.test(m)
-      ? "That Gemini model name isn't available — change it in the research desk." : m);
-  }
+  const j = await geminiCall({ contents:[{ parts:[{ text: prompt }] }] });
   const parts = (((j.candidates||[])[0]||{}).content||{}).parts;
   const out = (parts||[]).map(p=>p.text||"").join("").trim();
   if (!out) throw new Error("Gemini returned nothing.");
@@ -930,12 +948,7 @@ window.KP = {
   /* Gemini with Google Search switched on, for questions that need today's web */
   searchGemini: async prompt=>{
     if (!keys.gemini) throw new Error("No Gemini key yet — open the research desk and add one.");
-    const model = keys.model || DEFAULT_MODEL;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keys.gemini)}`,
-      { method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], tools:[{ google_search:{} }] }) });
-    const j = await r.json().catch(()=>({}));
-    if (!r.ok){ const e = new Error((j.error && j.error.message) || ("Gemini said "+r.status)); e.status = r.status; throw e; }
+    const j = await geminiCall({ contents:[{ parts:[{ text: prompt }] }], tools:[{ google_search:{} }] });
     const c = (j.candidates||[])[0]||{};
     const text = ((c.content||{}).parts||[]).map(p=>p.text||"").join("");
     const links = (((c.groundingMetadata||{}).groundingChunks)||[]).map(g=>g.web||{}).filter(Boolean);
