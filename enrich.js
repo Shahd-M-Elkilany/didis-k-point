@@ -539,7 +539,9 @@ async function runBatch(list, el){
 /* Google retires model names now and then. When the saved one stops working,
    ask Google which models this key can use and switch to the newest Flash. */
 const RETIRED = /no longer available|not found|not supported|deprecated|is not available/i;
-async function pickModel(){
+let modelList = [];
+async function listModels(){
+  if (modelList.length) return modelList;
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(keys.gemini)}`);
   const j = await r.json().catch(()=>({}));
   const ver = n=>{ const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
@@ -548,9 +550,23 @@ async function pickModel(){
     .map(m=>String(m.name||"").replace(/^models\//,""))
     .filter(n=>/flash/.test(n) && !/(lite|image|tts|audio|live|embedding|thinking|exp)/.test(n));
   names.sort((a,b)=>(ver(b)-ver(a)) || ((/preview/.test(a)?1:0)-(/preview/.test(b)?1:0)) || (a.length-b.length));
+  modelList = names;
+  return names;
+}
+async function pickModel(){
+  const names = await listModels();
   if (!names.length) throw new Error("Couldn't find a Gemini model this key can use.");
-  keys.model = names[0]; saveKeys();
+  /* the well-trodden 2.5 Flash first: brand-new models often have tiny free quotas */
+  keys.model = names.find(n=>n==="gemini-2.5-flash") || names[0]; saveKeys();
   return keys.model;
+}
+/* out of quota on this model? move to the next Flash model this key can use */
+async function nextModel(){
+  const names = await listModels();
+  const i = names.indexOf(keys.model);
+  const nxt = names.slice(i+1).find(Boolean) || null;
+  if (!nxt) return null;
+  keys.model = nxt; saveKeys(); return nxt;
 }
 async function geminiCall(body){
   for (let attempt=0; attempt<2; attempt++){
@@ -946,9 +962,12 @@ window.KP = {
   hasTmdb: ()=>!!keys.tmdb,
   hasGemini: ()=>!!keys.gemini,
   /* Gemini with Google Search switched on, for questions that need today's web */
-  searchGemini: async prompt=>{
+  nextModel: ()=>nextModel(),
+  model: ()=>keys.model || DEFAULT_MODEL,
+  searchGemini: async (prompt, noSearch)=>{
     if (!keys.gemini) throw new Error("No Gemini key yet — open the research desk and add one.");
-    const j = await geminiCall({ contents:[{ parts:[{ text: prompt }] }], tools:[{ google_search:{} }] });
+    const j = await geminiCall(noSearch ? { contents:[{ parts:[{ text: prompt }] }] }
+                                        : { contents:[{ parts:[{ text: prompt }] }], tools:[{ google_search:{} }] });
     const c = (j.candidates||[])[0]||{};
     const text = ((c.content||{}).parts||[]).map(p=>p.text||"").join("");
     const links = (((c.groundingMetadata||{}).groundingChunks)||[]).map(g=>g.web||{}).filter(Boolean);

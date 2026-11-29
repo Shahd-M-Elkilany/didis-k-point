@@ -13,7 +13,7 @@
 const E = s=>esc(String(s==null?"":s));
 const wait = ms=>new Promise(r=>setTimeout(r, ms));
 const norm = s=>String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "");
-let stop = false;
+let stop = false, noSearch = false, quotaHits = 0;
 
 /* ── checking a YouTube id is real and is the right song ──────── */
 async function lookVid(v){
@@ -49,7 +49,7 @@ For each song give: the song title in English, the artist, and the YouTube video
 Only use video IDs that you actually saw in search results. If you are not sure of an ID, leave it as "".
 If this title has no OST songs you can find, return an empty list.
 Reply with JSON only, no other words: {"songs":[{"t":"","a":"","v":""}]}`;
-  const { text, links } = await KP.searchGemini(prompt);
+  const { text, links } = await KP.searchGemini(noSearch ? prompt.replace("Search the web. ","") : prompt, noSearch);
   const m = text.match(/\{[\s\S]*\}/);
   let songs = [];
   try { songs = (JSON.parse(m ? m[0] : "{}").songs || []); } catch(e){ songs = []; }
@@ -143,11 +143,13 @@ async function run(el, det, ost){
   if (det.length){ markDirty(); renderChrome(); }
 
   let i = 0;
-  for (const s of ost){
+  for (let k = 0; k < ost.length; k++){
+    const s = ost[k];
     if (stop) break;
     i++; n++; bar.style.width = (n/total*100)+"%"; txt.textContent = `OST ${i} of ${ost.length} · ${s.title}`;
     try {
       const found = await findOst(s);
+      quotaHits = 0;
       const playable = found.filter(x=>x.v);
       if (found.length){
         s.ost = found; songs += found.length; withVid += playable.length;
@@ -157,7 +159,19 @@ async function run(el, det, ost){
     } catch(err){
       const msg = String(err.message||err);
       say("no", `✕ ${E(s.title)} — ${E(msg.slice(0,90))}`);
-      if (err.status===429 || /quota|rate/i.test(msg)){ say("q", "Gemini needs a breather — waiting a minute, then carrying on…"); await wait(60000); }
+      if (err.status===429 || /quota|rate|exhausted/i.test(msg)){
+        quotaHits++;
+        const perMinute = /per.?minute|retry in \d+(\.\d+)?s/i.test(msg) && !/limit: 0\b/.test(msg) && quotaHits < 3;
+        if (perMinute){ say("q", "Gemini needs a breather — waiting a minute, then carrying on…"); await wait(60000); }
+        else {
+          const nxt = await KP.nextModel().catch(()=>null);
+          if (nxt){ say("q", `This model is out of free searches — switching to ${E(nxt)}…`); }
+          else if (!noSearch){ noSearch = true; say("q", "Gemini's free web search is used up for today — carrying on without it. Songs come from Gemini's own knowledge, and every video is still checked with YouTube."); }
+          else { say("no", "Gemini's free quota is used up for today. Press Start again tomorrow and it carries on from here."); break; }
+          quotaHits = 0;
+        }
+        i--; n--; k--; continue;      /* try this drama again */
+      }
       else if (/key|permission|not found|not supported|no longer available|model/i.test(msg)){ say("no", "Stopped — Gemini can't run right now. Tell Claude what the message says."); break; }
     }
     await wait(4500);       /* stay inside Gemini's free-tier limits */
