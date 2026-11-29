@@ -414,7 +414,7 @@ function neighbours(){
   const i = list.findIndex(s=>s.id===openId);
   return { prev: i>0 ? list[i-1] : null, next: i>=0 && i<list.length-1 ? list[i+1] : null };
 }
-function needEdit(){ if (!editMode){ toast("Press E for edit mode first"); return true; } return false; }
+function needEdit(){ if (!editMode){ toast("Unlock in Studio to edit"); return true; } return false; }
 document.addEventListener("keydown", e=>{
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (typingInField()) return;
@@ -446,10 +446,10 @@ document.addEventListener("keydown", e=>{
 });
 function openHelp(){
   const rows = [
-    ["Anywhere", [["/","Search"],["?","These shortcuts"],["E","Edit mode on / off"],["Ctrl S","Save to GitHub"],["Esc","Close"]]],
+    ["Anywhere", [["/","Search"],["?","These shortcuts"],["Ctrl Z","Undo the last change"],["Ctrl S","Save right now"],["Esc","Close"]]],
     ["The library", [["V","Switch grid · wall · board"]]],
-    ["An open show", [["← →","Previous / next show in your current list"],["1 – 5","Score it (edit mode)"],
-      ["W S L U D","Watched · Watching · Watchlist · Unsure · Dropped (edit mode)"],
+    ["An open show", [["← →","Previous / next show in your current list"],["1 – 5","Score it"],
+      ["W S L U D","Watched · Watching · Watchlist · Unsure · Dropped"],
       ["F","Finished it"],["+","One more episode"],["T","Play the trailer"]]]
   ];
   const el = sheet("helpSheet", `
@@ -540,7 +540,7 @@ document.addEventListener("drop", e=>{
   const s = get(boardDrag); boardDrag = null;
   col.classList.remove("over");
   if (!s || s.status===col.dataset.col) return;
-  if (!editMode){ toast("Press E for edit mode, then drag"); return; }
+  if (!editMode){ toast("Unlock in Studio to edit"); return; }
   const to = col.dataset.col;
   /* re-render after the browser has finished the drag, not during it */
   setTimeout(()=>setStatus(s, to), 40);
@@ -591,7 +591,7 @@ renderGrid = function(){
       (list.length ? (layout==="wall" ? wallHTML(list) : boardHTML(list))
                    : `<p class="empty">Nothing matches that. Try clearing a filter.</p>`);
     if (layout==="board" && !editMode)
-      grid.insertAdjacentHTML("afterbegin", `<p class="fine board-hint">Press <b>E</b> for edit mode, then drag a show to another column to change where you're at with it.</p>`);
+      grid.insertAdjacentHTML("afterbegin", `<p class="fine board-hint">Unlock in Studio, then drag a show to another column to change where you're at with it.</p>`);
   }
   $("#countLine").insertAdjacentHTML("beforeend", switcher());
   if (before) glide(before);
@@ -667,7 +667,7 @@ function stopPreview(){
 }
 if (canHover){
   document.addEventListener("mouseover", e=>{
-    if (!previews || editMode || openId) return;
+    if (!previews || openId) return;
     const cover = e.target.closest && e.target.closest("#grid .card > .cover, #grid .wtile");
     if (!cover || cover===hoverEl) return;
     stopPreview();

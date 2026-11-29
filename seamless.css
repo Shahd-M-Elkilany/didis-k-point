@@ -1,0 +1,50 @@
+/* ═══ seamless editing ═══════════════════════════════════════════ */
+
+/* the save pill: small, quiet, out of the way */
+.savebar{bottom:18px; padding:8px 10px 8px 16px; gap:10px}
+.savebar .mono{color:var(--gold-l); letter-spacing:.04em}
+.savebar .btn{padding:6px 12px; font-size:10px}
+.savebar[data-st="saved"] .mono{color:#9fd8a6}
+.savebar[data-st="failed"] .mono, .savebar[data-st="auth"] .mono{color:var(--rose)}
+.savebar[hidden], .savebar [hidden]{display:none !important}
+
+/* editable text only shows it's editable when you point at it */
+body.editing [data-edit]{outline:1px dashed transparent; outline-offset:5px; transition:outline-color .15s}
+body.editing [data-edit]:hover{outline-color:var(--gold)}
+body.editing [data-edit]:focus{outline:1px solid var(--gold); background:#c9963f14}
+
+/* the pick / list / poster row on a card: on hover, not all the time */
+body.editing .card .quick{opacity:0; pointer-events:none; transition:opacity .18s}
+body.editing .card:hover .quick, body.editing .card:focus-within .quick{opacity:1; pointer-events:auto}
+
+/* quick-edit toggle for phones and tablets: tap ✎ on a cover to open its quick actions */
+.qa-wrap{display:none}
+@media (hover:none){
+  body.editing .card{position:relative}
+  body.editing .card > .qa, body.editing .card .quick{opacity:0; pointer-events:none}
+  body.editing .card.qa-open > .qa, body.editing .card.qa-open .quick{opacity:1; pointer-events:auto}
+  body.editing .qa-wrap{display:block; position:absolute; left:0; right:0; top:0; aspect-ratio:3/4;
+    pointer-events:none; z-index:10}
+  .qa-tog{position:absolute; right:8px; bottom:8px; width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--gold); background:#170710d9; color:var(--gold-l); font-size:15px; padding:0;
+    cursor:pointer; pointer-events:auto; display:grid; place-items:center}
+  body.editing .card.qa-open .qa-tog{background:var(--gold); color:var(--coal); bottom:auto; top:44px}
+}
+
+/* full-screen writing space */
+.writer-btn{margin-left:12px; padding:6px 12px; font-size:10px; white-space:nowrap}
+.writer{position:fixed; inset:0; z-index:600; background:var(--paper, #f3e6cf); display:none;
+  flex-direction:column}
+.writer.on{display:flex}
+.writer-top{display:flex; gap:16px; align-items:center; padding:14px clamp(16px,4vw,40px);
+  border-bottom:1px solid var(--hair); background:var(--paper-2)}
+.writer-top #wrTitle{font-weight:700; color:var(--ink)}
+.writer-top #wrCount{margin-left:auto; color:var(--ink-soft)}
+.writer textarea{flex:1; width:100%; max-width:760px; margin:0 auto; border:0; outline:0; resize:none;
+  background:transparent; color:var(--ink); padding:clamp(20px,5vh,48px) clamp(16px,4vw,32px);
+  font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-size:clamp(18px,2.2vw,21px);
+  line-height:1.65}
+
+/* passcode sheet */
+.vault-card .field{display:block; margin-top:14px}
+.vault-card input{width:100%}

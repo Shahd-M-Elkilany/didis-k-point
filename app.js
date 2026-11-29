@@ -54,6 +54,7 @@ let DATA = { name:"Didi's K-point", shows:[], scratch:[] };
 let pending = Object.create(null);
 let trash = [];
 const broken = new Set();
+let BASE = "{}";   /* data.json as GitHub last had it — saves merge against this */
 let dirty = false, editRev = 0, editMode = false, openId = null, view = "library";
 let rankSort = {key:"avg", dir:-1};
 let gh = { owner:"", repo:"", branch:"main", token:"" };
@@ -169,11 +170,13 @@ async function idbAll(){
     if (r.ok) live = await r.json();
   } catch(e){}
   if (live) DATA = live;
+  BASE = JSON.stringify(DATA);
 
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); } catch(e){}
   if (draft && draft.shows && draft.shows.length){
     DATA = draft; dirty = true;
+    try { const b = localStorage.getItem(DRAFT_KEY+".base"); if (b) BASE = b; else window.kpOldDraft = true; } catch(e){}
     setTimeout(()=>toast("Unsaved changes from last time were restored"), 400);
   }
   if (!DATA.shows) DATA.shows = [];
@@ -199,6 +202,7 @@ async function idbAll(){
   window.addEventListener("hashchange", route);
   route();
   updateSaveBar();
+  hook("booted");
   setTimeout(moveTools, 60);
   setTimeout(nagIfStranded, 2600);
 })();
@@ -230,7 +234,9 @@ function go(hashPath){ location.hash = "#/"+hashPath; }
 function get(id){ return DATA.shows.find(s=>s.id===id); }
 function markDirty(){
   dirty = true; editRev++;
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(DATA)); } catch(e){}
+  const snap = JSON.stringify(DATA);
+  try { localStorage.setItem(DRAFT_KEY, snap); localStorage.setItem(DRAFT_KEY+".base", BASE); } catch(e){}
+  hook("dirty", snap);
   updateSaveBar();
 }
 function saveTrash(){ try { localStorage.setItem(TRASH_KEY, JSON.stringify(trash)); } catch(e){} }
@@ -1088,8 +1094,7 @@ function articleHTML(s){
   return `
   <div class="r-bar"><div class="r-bar-in">
     <button class="btn" id="backBtn" type="button">← Back</button>
-    <button class="btn" id="artEdit" type="button" aria-pressed="${editMode}">✎ Edit mode</button>
-    <button class="btn ghost editonly" id="delBtn" type="button">Delete</button>
+    <button class="btn ghost editonly" id="delBtn" type="button" title="Remove this show (you can undo)">Delete…</button>
     <span class="label" style="margin-left:auto">${st.name}</span>
   </div></div>
   <div class="r-body lay-${lay}" id="artBody">${body}</div>`;
@@ -1100,11 +1105,10 @@ function wireArticle(s){
   const on = (sel,ev,fn)=>{ const e=$(sel); if(e) e.addEventListener(ev,fn); };
 
   on("#backBtn","click",closeShow);
-  on("#artEdit","click",()=>{ setEdit(!editMode); renderReader(); });
   on("#delBtn","click",()=>{
-    if (!confirm("Remove “"+s.title+"” from the magazine? This can't be undone once you save.")) return;
+    if (!confirm("Remove “"+s.title+"”? You can undo this straight after.")) return;
     DATA.shows = DATA.shows.filter(x=>x.id!==id);
-    markDirty(); toast("Removed"); closeShow();
+    markDirty(); closeShow(); hook("removed", s.title);
   });
 
   $$("#reader [data-edit]").forEach(el=>{
@@ -1186,8 +1190,9 @@ function wireArticle(s){
       const x = ((ev.clientX ?? 0) - rect.left) / rect.width;
       setScore(s, idx, Math.max(0, Math.min(5, Math.round(x*5*10)/10)));
     };
+    bar.addEventListener("click", e=>{ if (editMode && e.pointerType==="touch") apply(e); });
     bar.addEventListener("pointerdown", e=>{
-      if (!editMode) return;
+      if (!editMode || e.pointerType==="touch") return;
       bar.setPointerCapture(e.pointerId); apply(e);
       const move = ev=>apply(ev);
       bar.addEventListener("pointermove",move);
@@ -1334,11 +1339,6 @@ function addToShortlist(title){
 function wireChrome(){
   $("#tabs").addEventListener("click", e=>{
     const b = e.target.closest("[data-view]"); if (b) go(b.dataset.view); });
-  $("#editToggle").addEventListener("click", ()=>{
-    setEdit(!editMode); closeSheet("studioSheet");
-    if (editMode && !gh.token) toast("Connect GitHub when you're ready to publish");
-    if (openId) renderReader(); else renderView();
-  });
 
   $("#studioBtn").addEventListener("click", ()=>openSheet("studioSheet"));
   $("#studioClose").addEventListener("click", ()=>closeSheet("studioSheet"));
@@ -1484,11 +1484,6 @@ function wireChrome(){
       return;
     }
     if ((e.metaKey||e.ctrlKey) && e.key==="s"){ e.preventDefault(); saveAll(); return; }
-    if ((e.key==="e"||e.key==="E") && !e.metaKey && !e.ctrlKey && !e.altKey && !typingInField()){
-      e.preventDefault(); setEdit(!editMode);
-      if (openId) renderReader(); else renderView();
-      toast(editMode ? "Edit mode on" : "Edit mode off");
-    }
   });
   window.addEventListener("beforeunload", e=>{ if (dirty){ e.preventDefault(); e.returnValue=""; }});
 
@@ -1560,9 +1555,9 @@ async function connectGh(){
   }
   gh = {owner, repo, branch, token};
   localStorage.setItem(GH_KEY, JSON.stringify(gh));
-  say("Connected. Hit <b>Save to GitHub</b> now to publish everything you've done so far.");
-  updateSaveBar();
-  toast("Connected — now hit Save to GitHub");
+  say("Connected. Everything you change now saves by itself.");
+  updateSaveBar(); hook("owner");
+  toast("Connected — changes save by themselves now");
 }
 function ghHeaders(g){
   return { Authorization:"Bearer "+((g||gh).token), Accept:"application/vnd.github+json",
@@ -1631,13 +1626,54 @@ async function deleteFile(path){
     body: JSON.stringify({ message:"Remove "+path, sha, branch:gh.branch })
   });
 }
+/* Read GitHub's current data.json, so a save from the phone and one from the
+   laptop don't wipe each other out. */
+async function fetchRemoteData(){
+  const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/data.json`+
+    `?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {headers: ghHeaders(), cache:"no-store"});
+  if (!r.ok) return null;
+  const j = await r.json();
+  if (j.sha) shaCache["data.json"] = j.sha;
+  let text;
+  if (j.content && j.encoding==="base64"){
+    text = new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,"")), c=>c.charCodeAt(0)));
+  } else {
+    const raw = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/data.json?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`,
+      {headers: Object.assign(ghHeaders(), {Accept:"application/vnd.github.raw"}), cache:"no-store"});
+    text = await raw.text();
+  }
+  return JSON.parse(text);
+}
+/* Three-way merge, one show at a time: whatever you changed here wins,
+   everything you didn't touch takes GitHub's newer copy. */
+function mergeData(base, local, remote){
+  const out = {};
+  new Set([...Object.keys(base||{}),...Object.keys(local||{}),...Object.keys(remote||{})]).forEach(k=>{
+    if (k==="shows") return;
+    const v = JSON.stringify(local[k])!==JSON.stringify(base[k]) ? local[k] : remote[k];
+    if (v!==undefined) out[k] = v;
+  });
+  const byId = a=>new Map((a||[]).map(x=>[x.id,x]));
+  const B = byId(base.shows), L = byId(local.shows), R = byId(remote.shows);
+  const shows = [];
+  (remote.shows||[]).forEach(x=>{ if (!B.has(x.id) && !L.has(x.id)) shows.push(x); });
+  (local.shows||[]).forEach(x=>{
+    const b = B.get(x.id), r = R.get(x.id);
+    if (!b || JSON.stringify(x)!==JSON.stringify(b)) shows.push(x);
+    else if (r) shows.push(r);
+  });
+  out.shows = shows;
+  return out;
+}
+
 let saving = false;
-async function saveAll(){
-  if (saving) return toast("Already saving — hang on a second");
-  if (!dirty && !trash.length) return toast("Nothing to save");
-  if (!gh.token){ openGh(); return; }
-  saving = true;
+async function saveAll(quiet){
+  if (saving){ if (!quiet) toast("Already saving — hang on a second"); return; }
+  if (!dirty && !trash.length){ if (!quiet) toast("Nothing to save"); return; }
+  if (!gh.token){ if (!quiet) openGh(); return; }
+  saving = true; hook("saving", true);
   const startRev = editRev;
+  const startSnap = JSON.stringify(DATA);
   const btn = $("#saveBtn");
   btn.disabled = true; btn.textContent = "Saving…";
   try {
@@ -1649,8 +1685,19 @@ async function saveAll(){
       await idbDel(todo[i]);
     }
     btn.textContent = "Saving…";
-    DATA.updated = new Date().toISOString().slice(0,10);
-    await putFile("data.json", b64text(JSON.stringify(DATA,null,1)+"\n"), "Update the journal");
+    let merged = JSON.parse(startSnap);
+    for (let attempt=0; attempt<3; attempt++){
+      const remote = await fetchRemoteData().catch(()=>null);
+      merged = remote ? mergeData(JSON.parse(BASE), JSON.parse(startSnap), remote) : JSON.parse(startSnap);
+      merged.updated = new Date().toISOString().slice(0,10);
+      try { await putFile("data.json", b64text(JSON.stringify(merged,null,1)+"\n"), "Update the journal"); break; }
+      catch(err){ if (!err.conflict || attempt===2) throw err; delete shaCache["data.json"]; await sleep(1500); }
+    }
+    const mergedSnap = JSON.stringify(merged);
+    /* keep anything typed while the save was running, take the rest from the merge */
+    DATA = mergeData(JSON.parse(startSnap), JSON.parse(JSON.stringify(DATA)), merged);
+    BASE = mergedSnap;
+    hook("merged");
 
     const used = new Set();
     DATA.shows.forEach(x=>{
@@ -1668,15 +1715,20 @@ async function saveAll(){
     // If something was edited while the save was running, keep it marked unsaved.
     if (editRev === startRev){
       dirty = false;
-      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY+".base");
     }
     updateSaveBar();
-    toast(todo.length
+    if (!quiet) toast(todo.length
       ? "Published "+todo.length+" picture(s) — they appear for everyone in about a minute"
       : "Published — the site updates in about a minute");
-    renderChrome(); renderView();
-    if (openId) renderReader();
+    if (!quiet || JSON.stringify(DATA)!==startSnap){
+      if (openId){ if (get(openId) && !typingInField()) renderReader(); }
+      else { renderChrome(); renderView(); }
+    }
+    hook("saved");
   } catch(err){
+    hook("saveFailed", err);
+    if (quiet){ return; }
     toast(String(err.message).slice(0,140));
     const hint = err.conflict
       ? "GitHub's copy changed while this was saving (another tab or device, or a save that just finished). Wait a few seconds and hit Save again."
@@ -1686,8 +1738,8 @@ async function saveAll(){
     alert("Save failed:\n\n" + err.message +
           "\n\nNothing was lost — your work is still in this browser. " + hint);
   } finally {
-    saving = false;
-    btn.disabled = false; btn.textContent = "Save to GitHub";
+    saving = false; hook("saving", false);
+    btn.disabled = false; btn.textContent = "Save now";
   }
 }
 
