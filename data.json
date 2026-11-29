@@ -3262,7 +3262,63 @@
   "Jeong Ji-hyeon": {},
   "Jang Yoo-jung": {
    "p": "/amMr8qwOBFfAZaH7DN2soc0Erhh.jpg"
-  }
+  },
+  "Kim Bong-han": {},
+  "Kang Dae-gyu": {},
+  "Kim Min-sang": {
+   "p": "/rBEVIyOVfYxtaHZWSwKvi8mhs1r.jpg"
+  },
+  "Jang Hyuk-jin": {
+   "p": "/gBI4xgvtCBLTLz25jA6JgB0xccd.jpg"
+  },
+  "Jang Young-seok": {},
+  "Im Jin-ah": {},
+  "Kang You-seok": {
+   "p": "/jCE93OXkHTEbNrGfjZ02kwwbTHB.jpg"
+  },
+  "Park Seung-woo": {
+   "p": "/9fCzlOdfBgtZZx7kZXzRHJbaXfg.jpg"
+  },
+  "Lee Seung-hyun": {},
+  "Gang Dong-won": {
+   "p": "/xGPT8rgvWuK8Qh7BKNd7fhKs8Sk.jpg"
+  },
+  "Lee Mi-sook": {
+   "p": "/t1ezO6OG00qC6imqcUv36pAZXnv.jpg"
+  },
+  "Lee Sang-hee": {
+   "p": "/lf0RoPOizR5YGBolLwWrHj0WQeB.jpg"
+  },
+  "Jeong Seon-kyeong": {},
+  "Jeon Do-yeon": {
+   "p": "/ev2tT7ZbReE06rZy7SX0Mv8evZ7.jpg"
+  },
+  "Park Hae-soo": {
+   "p": "/hFt7Cj8sx1VYIwm18lYmq5kS7Pw.jpg"
+  },
+  "Kwon Jong-kwan": {},
+  "JUNHO": {
+   "p": "/DJYwG0eWdCoxvqWhLsnJNKQlMR.jpg"
+  },
+  "Kim Ji-young": {
+   "p": "/7bEs0Z6klajJZE3PWBAy5gh099D.jpg"
+  },
+  "Lee Young-ae": {
+   "p": "/3YRo3MwheRf7lR0ZNa4FG12RVRn.jpg"
+  },
+  "Park Yong-woo": {
+   "p": "/kT0n5LGzij0RNaYXBxg8hDpTR9Z.jpg"
+  },
+  "Lee Soo-bin": {
+   "p": "/bfV8LDvjmx7FWc8A6TPs5nEN3uT.jpg"
+  },
+  "Jo Yeon-hee": {
+   "p": "/imaHudIZp0PHVe1FEXdmeLNGRym.jpg"
+  },
+  "Hwang Jae-yeol": {
+   "p": "/cyEibdvqNRurcNC63gqDSvX1qzE.jpg"
+  },
+  "Jeon Yeong-shin": {}
  },
  "shows": [
   {
@@ -15682,6 +15738,32 @@
      "url": "https://www.youtube.com/watch?v=D92ZCUhGoGM",
      "title": "Trailer [Subtitled]"
     }
+   ],
+   "cast": [
+    "Don Lee",
+    "Park Hyung-sik",
+    "Seo In-guk",
+    "Lee Ju-bin",
+    "Ko Kyu-pil",
+    "Kang Mi-na"
+   ],
+   "roles": [
+    "Tae-san / Tiger",
+    "O-gwi / Crow",
+    "Won-seung / Monkey",
+    "Mi-reu / Dragon",
+    "Do-ni / Pig",
+    "Kang-ji / Dog"
+   ],
+   "crew": [
+    {
+     "name": "Kim Bong-han",
+     "job": "Creator"
+    },
+    {
+     "name": "Kang Dae-gyu",
+     "job": "Director"
+    }
    ]
   },
   {
@@ -15776,6 +15858,32 @@
      "url": "https://www.youtube.com/watch?v=B9zPCvSacD0",
      "title": "Official Trailer [ENG SUB]"
     }
+   ],
+   "cast": [
+    "Yoon Kye-sang",
+    "Im Se-mi",
+    "Kim Yo-han",
+    "Kil Hae-yeon",
+    "Kim Min-sang",
+    "Jang Hyuk-jin"
+   ],
+   "roles": [
+    "Joo Ga-ram",
+    "Bae Yi-ji",
+    "Yoon Seong-joon",
+    "Kang Jung-hyo",
+    "Seung Jong-man",
+    "Na Gyu-won"
+   ],
+   "crew": [
+    {
+     "name": "Jang Young-seok",
+     "job": "Director"
+    },
+    {
+     "name": "Im Jin-ah",
+     "job": "Writer"
+    }
    ]
   },
   {
@@ -15798,6 +15906,36 @@
      "url": "https://www.youtube.com/watch?v=N2dj8kzEn_A",
      "title": "Official Trailer [ENG SUB]"
     }
+   ],
+   "cast": [
+    "Lee Jong-suk",
+    "Mun Ka-young",
+    "Kang You-seok",
+    "Ryu Hye-young",
+    "Im Sung-jae",
+    "Yeom Hye-ran"
+   ],
+   "roles": [
+    "Ahn Ju-hyeong",
+    "Kang Hee-ji",
+    "Jo Chang-won",
+    "Bae Moon-jeong",
+    "Ha Sang-ki",
+    "Kim Hyeong-min"
+   ],
+   "crew": [
+    {
+     "name": "Park Seung-woo",
+     "job": "Creator"
+    },
+    {
+     "name": "Park Seung-woo",
+     "job": "Director"
+    },
+    {
+     "name": "Lee Seung-hyun",
+     "job": "Writer"
+    }
    ]
   },
   {
@@ -15819,6 +15957,44 @@
     {
      "url": "https://www.youtube.com/watch?v=YEz4SuMI1-Q",
      "title": "Official Trailer [Subtitled]"
+    }
+   ],
+   "cast": [
+    "Gianna Jun",
+    "Gang Dong-won",
+    "Lee Mi-sook",
+    "Park Hae-joon",
+    "Oh Jung-se",
+    "Lee Sang-hee"
+   ],
+   "roles": [
+    "Seo Munju",
+    "Paik Sanho",
+    "Lim Okseon",
+    "Jang Junik",
+    "Jang Jun-sang",
+    "Yeo Mi-ji"
+   ],
+   "crew": [
+    {
+     "name": "Gang Dong-won",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Jang Young-woo",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Jinnie Choi",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Kim Hee-won",
+     "job": "Director"
+    },
+    {
+     "name": "Jeong Seon-kyeong",
+     "job": "Writer"
     }
    ]
   },
@@ -16044,6 +16220,34 @@
      "url": "https://www.youtube.com/watch?v=Iz8ZW-H2FUg",
      "title": "Official Trailer [ENG SUB]"
     }
+   ],
+   "cast": [
+    "Jeon Do-yeon",
+    "Kim Go-eun",
+    "Park Hae-soo",
+    "Jin Sun-kyu",
+    "Choi Young-jun"
+   ],
+   "roles": [
+    "Ahn Yun-su",
+    "Mo-eun / Kang So-hae",
+    "Baek Dong-hun",
+    "Jang Jeong-gu",
+    "Jin Young-in"
+   ],
+   "crew": [
+    {
+     "name": "Lee Jung-hyo",
+     "job": "Creator"
+    },
+    {
+     "name": "Kwon Jong-kwan",
+     "job": "Creator"
+    },
+    {
+     "name": "Lee Jung-hyo",
+     "job": "Director"
+    }
    ]
   },
   {
@@ -16065,6 +16269,32 @@
     {
      "url": "https://www.youtube.com/watch?v=98gODGAmgSY",
      "title": "Official Clip [ENG SUB]"
+    }
+   ],
+   "cast": [
+    "JUNHO",
+    "Kim Min-ha",
+    "Kim Ji-young",
+    "Kim Min-seok",
+    "Moo Jin-sung",
+    "Kim Yeong-ok"
+   ],
+   "roles": [
+    "Kang Tae-poong",
+    "Oh Mi-seon",
+    "Jung Jeong-mi",
+    "Wang Nam-mo",
+    "Pyo Hyeon-jun",
+    "Yeom Boon-yi"
+   ],
+   "crew": [
+    {
+     "name": "Lee Na-jeong",
+     "job": "Creator"
+    },
+    {
+     "name": "Lee Na-jeong",
+     "job": "Director"
     }
    ]
   },
