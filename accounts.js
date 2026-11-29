@@ -386,7 +386,7 @@ async function openPeople(){
   ]);
   const count = {}, watched = {};
   (dr.data||[]).forEach(r=>{ count[r.user_id] = (count[r.user_id]||0)+1; if (r.status==="W") watched[r.user_id] = (watched[r.user_id]||0)+1; });
-  const people = (pr.data||[]).filter(p=>count[p.id]);
+  const people = (pr.data||[]).sort((a,b)=>(count[b.id]||0)-(count[a.id]||0));
   el.querySelector(".sheet-card").innerHTML = `<div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
     <button class="x big" type="button" data-px aria-label="Close">×</button></div>
     <p class="fine">Anyone can read these. Only the owner of a diary can change it.</p>
@@ -394,9 +394,9 @@ async function openPeople(){
       <button type="button" class="person-row" data-acct="didi" data-px><b>Didi</b><span>${CATALOG?CATALOG.shows.length:""} dramas · the original</span></button>
       ${people.map(p=>`<button type="button" class="person-row" data-acct="read" data-id="${esc(p.id)}" data-name="${esc(p.display_name||"Someone")}">
         <b>${esc(p.display_name||"Someone")}${user&&p.id===user.id?" (you)":""}</b>
-        <span>${count[p.id]} drama${count[p.id]===1?"":"s"} · ${watched[p.id]||0} watched</span></button>`).join("")}
+        <span>${count[p.id] ? `${count[p.id]} drama${count[p.id]===1?"":"s"} · ${watched[p.id]||0} watched` : "just joined"}</span></button>`).join("")}
     </div>
-    ${people.length?"":`<p class="fine">Nobody else has logged anything yet.</p>`}`;
+    ${people.length?"":`<p class="fine">Nobody else has joined yet.</p>`}`;
 }
 
 /* ── start-up ─────────────────────────────────────────────────── */
