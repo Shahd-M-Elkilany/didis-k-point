@@ -2716,6 +2716,9 @@
   "Ji Ho-jin": {},
   "Lee Chan-yang": {
    "p": "/myYb08yxlgMC2H032XfSAGB1BeO.jpg"
+  },
+  "Gong Yoo": {
+   "p": "/ocGoFb6TrK3uWGXt4WnuibUG1vD.jpg"
   }
  },
  "shows": [
@@ -5313,13 +5316,63 @@
   },
   {
    "id": "goblin",
-   "title": "Goblin",
+   "title": "Guardian: The Lonely and Great God",
    "year": 2016,
    "imdb": 8.6,
    "network": "tvN",
    "genres": "Drama, Comedy, Romance, Fantasy",
    "country": "KR",
-   "status": "L"
+   "status": "L",
+   "tmdbId": 67915,
+   "summary": "In his quest for a bride to break his immortal curse, a 939-year-old guardian of souls meets a grim reaper and a sprightly student with a tragic past.",
+   "episodes": 16,
+   "firstAir": "2016-12-02",
+   "lastAir": "2017-01-21",
+   "cast": [
+    "Gong Yoo",
+    "Kim Go-eun",
+    "Lee Dong-wook",
+    "Yoo In-na",
+    "Yook Sung-jae",
+    "EL"
+   ],
+   "roles": [
+    "Goblin / Kim Shin",
+    "Ji Eun-tak",
+    "Grim Reaper / Wang Yeo",
+    "Sunny / Kim Seon",
+    "Yu Deok-hwa",
+    "Sam-shin"
+   ],
+   "crew": [
+    {
+     "name": "Kim Eun-sook",
+     "job": "Creator"
+    },
+    {
+     "name": "Lee Eung-bok",
+     "job": "Creator"
+    },
+    {
+     "name": "Yoon Ha-lim",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Nam Hye-seung",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Kim Eun-sook",
+     "job": "Writer"
+    }
+   ],
+   "poster": "images/goblin-1795994311983-zuj3.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=y1ClsA-zt-I",
+     "title": "Guardian : The Lonely and Great God | Official Trailer | CJ ENM"
+    }
+   ]
   },
   {
    "id": "hwarang",
