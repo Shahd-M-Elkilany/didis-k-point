@@ -9,6 +9,9 @@
 "use strict";
 
 let yt = null, ytReady = false, queue = [], at = -1, playing = false, wantPlay = null;
+/* open a drama → its OST starts by itself (switch off with ♪ Auto in the player) */
+let auto = (()=>{ try { return localStorage.getItem("kpoint.autoost")!=="off"; } catch(e){ return true; } })();
+let lastAuto = null;
 
 /* ── YouTube links → video ids ────────────────────────────────── */
 function vidOf(u){
@@ -93,6 +96,7 @@ function dock(){
         <button type="button" data-r="play" class="r-play" aria-label="Play or pause">⏯</button>
         <button type="button" data-r="next" aria-label="Next song">⏭</button>
         <button type="button" data-r="open" class="r-open" aria-label="Open this drama">Open drama</button>
+        <button type="button" data-r="auto" class="r-auto" aria-pressed="${auto}" title="Play a drama's OST as soon as you open it">♪ Auto</button>
         <button type="button" data-r="min" class="r-min" aria-label="Make the player smaller">▾</button>
       </div>`;
     document.body.appendChild(el);
@@ -104,6 +108,9 @@ function dock(){
       if (a==="next") next();
       if (a==="prev") prev();
       if (a==="min") el.classList.toggle("mini");
+      if (a==="auto"){ auto = !auto; b.setAttribute("aria-pressed", String(auto));
+        try { localStorage.setItem("kpoint.autoost", auto?"on":"off"); } catch(e){}
+        toast(auto ? "OSTs will play when you open a drama" : "OSTs won't start by themselves"); }
       if (a==="open"){ const t = queue[at]; if (t && t.show) location.hash = "#/show/"+t.show; }
     });
   }
@@ -126,7 +133,7 @@ function paintBtn(){ const b = $("#radio .r-play"); if (b) b.textContent = playi
 const _renderReader = renderReader;
 renderReader = function(){
   _renderReader.apply(this, arguments);
-  if (!openId) return;
+  if (!openId){ lastAuto = null; return; }
   const s = get(openId); if (!s) return;
   const list = songsOf(s);
   const owner = editMode && !document.body.classList.contains("user");
@@ -155,6 +162,13 @@ renderReader = function(){
     hero.insertAdjacentHTML("beforeend", `<button type="button" class="hero-btn hero-ost">♪ Play the OST</button>`);
 
   const playFrom = i=>playList(list.map(o=>Object.assign({show:s.id}, o)), i, s.title);
+  /* the OST bursts in when you open the drama — once per visit, and not if it's already playing */
+  if (auto && list.length && lastAuto!==s.id){
+    lastAuto = s.id;
+    const already = queue[at] && queue[at].show===s.id;
+    if (!already) playFrom(0);
+    else if (!playing && yt && ytReady) yt.playVideo();
+  }
   sec.querySelectorAll(".ost-play").forEach(b=>b.onclick = ()=>playFrom(+b.dataset.i));
   const all = sec.querySelector(".ost-all"); if (all) all.onclick = ()=>playFrom(0);
   const ho = $("#reader .hero-ost"); if (ho) ho.onclick = ()=>playFrom(0);
@@ -194,7 +208,9 @@ function radioBtn(){
   corner.insertBefore(b, corner.firstChild);
 }
 const _booted = window.kp_booted;
-window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); setTimeout(radioBtn, 300); return r; };
+window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); setTimeout(radioBtn, 300);
+  /* warm up YouTube early so a drama's OST can start the moment it opens */
+  setTimeout(()=>{ loadYT().catch(()=>{}); }, 2500); return r; };
 
 /* the hover story card mentions it when a drama has songs */
 window.kpHasOst = s=>songsOf(s).length;

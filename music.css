@@ -21,7 +21,7 @@
 .r-ctl button{background:transparent; border:1px solid #e9c46a88; color:#f6e3a8; border-radius:40px; padding:6px 10px; cursor:pointer;
   font-family:"Jost",sans-serif; font-size:12px}
 .r-ctl .r-play{background:var(--gold); color:var(--coal); border-color:var(--gold); min-width:42px}
-.r-ctl .r-open{margin-left:auto; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase}
+.r-ctl .r-open{font-size:9.5px; letter-spacing:.14em; text-transform:uppercase}
 .r-ctl .r-min{padding:6px 9px}
 .radio.mini{width:230px}
 .radio.mini .r-open{display:none}
@@ -43,3 +43,7 @@
 @media (max-width:640px){ .ost-add{grid-template-columns:1fr} }
 .radio-btn{white-space:nowrap; color:var(--gold-l); font-family:"Jost",sans-serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase; background:transparent; border:1px solid var(--gold); border-radius:40px; padding:7px 12px; cursor:pointer}
 .radio-btn:hover{background:var(--gold); color:var(--coal)}
+
+.r-ctl .r-auto{font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; padding:6px 9px}
+.r-ctl .r-auto[aria-pressed="true"]{background:#e2557f; border-color:#e2557f; color:#fff}
+.r-ctl .r-open{margin-left:auto}
