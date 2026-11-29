@@ -8,9 +8,9 @@ body.fx-on #grid .card > .cover::after{content:""; position:absolute; inset:0; z
   background:radial-gradient(circle at var(--gx,50%) var(--gy,30%), #fff6 0, #fff0 45%); transition:opacity .2s; mix-blend-mode:soft-light}
 body.fx-on #grid .card > .cover.fx-tilt::after{opacity:1}
 
-/* cards arrive with a little stagger */
+/* cards arrive with a little stagger (only the first few rows, so the page stays smooth) */
 @keyframes fxRise{from{opacity:0; transform:translateY(18px) scale(.97)} to{opacity:1; transform:none}}
-body.fx-on #grid > .card{animation:fxRise .5s cubic-bezier(.2,.7,.2,1) both}
+body.fx-on #grid > .card:nth-child(-n+24){animation:fxRise .5s cubic-bezier(.2,.7,.2,1) both}
 body.fx-on #grid > .card:nth-child(4n+1){animation-delay:.02s}
 body.fx-on #grid > .card:nth-child(4n+2){animation-delay:.07s}
 body.fx-on #grid > .card:nth-child(4n+3){animation-delay:.12s}
@@ -117,7 +117,7 @@ body.fx-on .crest{animation:fxSway 6s ease-in-out infinite; transform-origin:50%
 .fx-cap .label{display:block; color:var(--oxblood)}
 .fx-cap b{display:block; font-family:"Cinzel",serif; font-size:18px; margin:4px 0 6px; color:var(--oxblood)}
 .fx-cap p{font-family:"Cormorant Garamond",Georgia,serif; font-size:16px; line-height:1.45; margin:0 0 10px}
-.fx-cap-x{position:absolute; top:6px; right:8px; border:0; background:none; font-size:20px; cursor:pointer; color:var(--ink-soft)}
+.fx-cap-x{position:absolute; top:8px; right:8px; z-index:2; width:28px; height:28px; border-radius:50%; border:0; background:#fff6e6e6; font-size:20px; cursor:pointer; color:var(--ink-soft)}
 .fx-cap-go{border:1px solid var(--oxblood); background:var(--oxblood); color:#fff6e6; font-family:"Jost",sans-serif;
   font-size:10px; letter-spacing:.16em; text-transform:uppercase; padding:8px 14px; border-radius:40px; cursor:pointer}
 .fx-cap.out{opacity:0; transition:opacity .35s}
@@ -130,3 +130,25 @@ body.fx-on .crest{animation:fxSway 6s ease-in-out infinite; transform-origin:50%
 .fx-k-wpanel{width:96px; height:100px}
 .fx-k-butterfly{width:56px; height:48px}
 .fx-k-butterfly .fx-flap{animation-duration:.22s}
+
+/* scene polaroids: a real frame from the show, a sticker, the title in ink */
+.fx-pol{width:190px; height:auto; padding:14px}            /* the padding is extra room to catch it */
+.fx-pol .pol{display:block; background:#fffdf7; padding:8px 8px 10px; box-shadow:0 14px 30px #2a0a1855, 0 2px 4px #0003;
+  transform:rotate(var(--tilt,0deg)); animation:fxPolSway 4.5s ease-in-out infinite alternate; position:relative}
+.fx-pol .pol-img{display:block; aspect-ratio:16/10; overflow:hidden; background:#2a1420}
+.fx-pol .pol-img img{width:100%; height:100%; object-fit:cover; display:block}
+.fx-pol .pol-img.noimg img{display:none}
+.fx-pol .pol-sticker{position:absolute; right:-14px; top:-16px; width:54px; height:54px; border-radius:50%;
+  background:#fff6e6; box-shadow:0 4px 10px #0004; display:grid; place-items:center; padding:5px; transform:rotate(8deg)}
+.fx-pol .pol-sticker svg{width:100%; height:100%; overflow:visible}
+.fx-pol .pol-t{display:block; margin-top:7px; font-family:"Caveat","Segoe Print","Bradley Hand",cursive; font-size:17px;
+  color:#3a1426; text-align:center; line-height:1.1}
+@keyframes fxPolSway{from{transform:rotate(calc(var(--tilt,0deg) - 4deg)) translateY(-8px)} to{transform:rotate(calc(var(--tilt,0deg) + 4deg)) translateY(10px)}}
+.fx-pol.rtl svg{transform:none}
+
+/* hover or press a cameo and it stops so you can catch it */
+.fx-cameo:hover, .fx-cameo.held, .fx-cameo:hover *, .fx-cameo.held *{animation-play-state:paused !important}
+.fx-cameo:hover .pol{box-shadow:0 0 0 3px #e9c46a, 0 18px 36px #2a0a1866}
+.fx-cameo:not(.fx-pol){padding:10px; box-sizing:content-box}
+
+.fx-cap-img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; margin:-2px 0 10px; border:1px solid #0001}

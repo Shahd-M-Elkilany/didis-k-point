@@ -17,6 +17,7 @@ const sb = window.supabase.createClient(SB_URL, SB_KEY, {
   auth:{ flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
 });
 window.kpSupabase = sb;
+window.kpMode = ()=>mode;
 
 const PF = ["status","scores","myRate","progress","watched","review","pick","touched"];
 let user = null, profile = null;

@@ -32,18 +32,22 @@ const R = (a,b)=>a+Math.random()*(b-a);
 const pick = a=>a[Math.floor(Math.random()*a.length)];
 function add(p){ if (!on) return; parts.push(Object.assign({life:0, max:R(90,160), vx:0, vy:0, g:0.04, rot:R(0,6.28),
   vr:R(-.08,.08), s:R(6,12), a:1, drag:.99, sway:0, ph:R(0,6.28)}, p)); if (!running){ running = true; requestAnimationFrame(tick); } }
-function tick(){
+let lastT = 0;
+function tick(t){
+  /* time-based, so a busy moment on the page doesn't freeze the petals mid-air */
+  const dt = lastT ? Math.min(3, (t-lastT)/16.67) : 1; lastT = t;
   cx.clearRect(0,0,W,H);
   parts = parts.filter(p=>p.life < p.max);
   parts.forEach(p=>{
-    p.life++; p.vx *= p.drag; p.vy = p.vy*p.drag + p.g;
-    p.x += p.vx + (p.sway ? Math.sin(p.life/18 + p.ph)*p.sway : 0); p.y += p.vy; p.rot += p.vr;
+    p.life += dt; const dr = Math.pow(p.drag, dt);
+    p.vx *= dr; p.vy = p.vy*dr + p.g*dt;
+    p.x += (p.vx + (p.sway ? Math.sin(p.life/18 + p.ph)*p.sway : 0))*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
     const t = p.life/p.max, fade = t>.7 ? 1-(t-.7)/.3 : Math.min(1, p.life/6);
     cx.save(); cx.globalAlpha = fade*p.a; cx.translate(p.x,p.y); cx.rotate(p.rot);
     draw[p.k](p);
     cx.restore();
   });
-  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0,0,W,H); }
+  if (parts.length) requestAnimationFrame(tick); else { running = false; lastT = 0; cx.clearRect(0,0,W,H); }
 }
 const draw = {
   petal(p){ cx.fillStyle = p.c; cx.beginPath();
@@ -56,13 +60,13 @@ const draw = {
   star(p){ cx.fillStyle = p.c; cx.beginPath();
     for (let i=0;i<10;i++){ const r = i%2 ? p.s*.45 : p.s; const a = i*Math.PI/5 - Math.PI/2;
       cx.lineTo(Math.cos(a)*r, Math.sin(a)*r); } cx.closePath(); cx.fill(); },
-  spark(p){ cx.fillStyle = p.c; cx.shadowColor = p.c; cx.shadowBlur = 8;
-    cx.beginPath(); cx.arc(0,0,p.s*.35,0,6.28); cx.fill();
+  spark(p){ cx.fillStyle = p.c; cx.globalAlpha *= .35; cx.beginPath(); cx.arc(0,0,p.s*.8,0,6.28); cx.fill();
+    cx.globalAlpha /= .35; cx.beginPath(); cx.arc(0,0,p.s*.35,0,6.28); cx.fill();
     cx.fillRect(-p.s,-.6,p.s*2,1.2); cx.fillRect(-.6,-p.s,1.2,p.s*2); },
   conf(p){ cx.fillStyle = p.c; cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); },
   dot(p){ cx.fillStyle = p.c; cx.beginPath(); cx.arc(0,0,p.s/3,0,6.28); cx.fill(); },
   text(p){ cx.fillStyle = p.c; cx.font = `700 ${p.s}px "Cinzel","Cormorant Garamond",serif`;
-    cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "#0006"; cx.shadowBlur = 6; cx.fillText(p.t,0,0); }
+    cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = "#0005"; cx.fillText(p.t,1.5,2); cx.fillStyle = p.c; cx.fillText(p.t,0,0); }
 };
 
 /* ── the recipes ──────────────────────────────────────────────── */
@@ -146,7 +150,12 @@ const _merged = window.kp_merged;
 window.kp_merged = function(){ if (_merged) _merged.apply(this, arguments); snapshot(); };
 const _booted = window.kp_booted;
 window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); snapshot();
-  setTimeout(addToggle, 500); setTimeout(()=>{ if (on) welcome(); }, 900); scheduleCameo(6000); return r; };
+  setTimeout(addToggle, 500); whenCalm(()=>{ if (on) welcome(); }); scheduleCameo(7000); setTimeout(gatherStills, 8000); return r; };
+/* wait for posters to load and the page to go quiet before the petals start */
+function whenCalm(fn){
+  const go = ()=> ("requestIdleCallback" in window) ? requestIdleCallback(()=>setTimeout(fn, 150), {timeout:2000}) : setTimeout(fn, 800);
+  if (document.readyState==="complete") setTimeout(go, 600); else addEventListener("load", ()=>setTimeout(go, 600), {once:true});
+}
 
 /* ── posters that tilt toward the cursor ──────────────────────── */
 if (fine){
@@ -368,37 +377,85 @@ const CAMEOS = [
       <circle cx="-5" cy="-2" r="2" fill="#7a4b1c"/><circle cx="5" cy="-2" r="2" fill="#7a4b1c"/><path d="M-6 5 q6 5 12 0" stroke="#7a4b1c" stroke-width="2" fill="none"/>
       <path d="M-8 -14 h16 v-6 h-16z" fill="#fff"/><path d="M-2 -19 h4 v4 h-4z" fill="#e2263c"/></svg>` }
 ];
-let cameoTimer = null, cameoOut = false;
-function scheduleCameo(ms){ clearTimeout(cameoTimer); cameoTimer = setTimeout(cameo, ms || R(28000, 34000)); }
+let cameoTimer = null, cameoOut = false, cameoEl = null;
+function scheduleCameo(ms){ clearTimeout(cameoTimer); cameoTimer = setTimeout(cameo, ms || R(27000, 33000)); }
+function retire(el){ if (!el) return; el.remove(); if (cameoEl===el){ cameoEl = null; cameoOut = false; scheduleCameo(); } }
 let lastKey = "";
+function stillOf(c){
+  const s = get(c.show); if (!s) return "";
+  if (Array.isArray(s.stills) && s.stills.length) return pick(s.stills);
+  return mediaSrc(s.poster) || "";
+}
 function cameo(force){
-  if ((!on || document.hidden || openId || cameoOut) && !force){ scheduleCameo(); return; }
+  if ((!on || document.hidden || cameoOut) && !force){ scheduleCameo(); return; }
+  if (force && cameoEl) retire(cameoEl);
   let c = typeof force==="string" ? CAMEOS.find(x=>x.key===force) : null;
-  if (!c){ const pool = CAMEOS.filter(x=>x.key!==lastKey); c = pick(pool); }
+  if (!c){ const pool = CAMEOS.filter(x=>x.key!==lastKey && get(x.show)); c = pick(pool.length?pool:CAMEOS); }
   lastKey = c.key;
+  const img = stillOf(c);
   const el = document.createElement("button");
-  el.type = "button"; el.className = "fx-cameo fx-"+c.path+" fx-k-"+c.key; el.innerHTML = c.svg;
+  el.type = "button";
   el.setAttribute("aria-label", c.title+": "+c.line);
+  const ltr = Math.random()<.5;
+  if (img){
+    el.className = "fx-cameo fx-pol"+(ltr?"":" rtl");
+    el.innerHTML = `<span class="pol"><span class="pol-img"><img src="${esc(img)}" alt="" loading="eager" onerror="this.closest('.pol-img').classList.add('noimg')"></span>
+      <span class="pol-sticker">${c.svg}</span><span class="pol-t">${esc(c.title)}</span></span>`;
+    el.style.top = R(12, 58)+"vh";
+    el.style.setProperty("--tilt", R(-9, 9).toFixed(1)+"deg");
+    el.style.setProperty("--dur", R(26, 32)+"s");
+  } else {
+    el.className = "fx-cameo fx-"+c.path+" fx-k-"+c.key+(ltr?"":" rtl");
+    el.innerHTML = c.svg;
+    if (c.path==="float") el.style.top = R(16, 50)+"vh";
+    if (c.path==="comet") el.style.top = R(4, 24)+"vh";
+    el.style.setProperty("--dur", (c.path==="comet" ? R(5,6.5) : c.path==="float" ? R(24,32) : R(18,24))+"s");
+  }
   el.title = "Tap me";
-  const ltr = Math.random()<.5; if (!ltr) el.classList.add("rtl");
-  if (c.path==="float") el.style.top = R(16, 50)+"vh";
-  if (c.path==="comet") el.style.top = R(4, 24)+"vh";
-  el.style.setProperty("--dur", (c.path==="comet" ? R(4,5.5) : c.path==="float" ? R(24,32) : R(18,24))+"s");
-  el.onclick = e=>{ e.stopPropagation(); const r = el.getBoundingClientRect();
+  el.onclick = e=>{ e.preventDefault(); e.stopPropagation();
+    const r = el.getBoundingClientRect();
     burst(r.left+r.width/2, r.top+r.height/2, ["heart","star","petal"], 46, [PAL.pink,PAL.rose,PAL.gold,PAL.cream], 7);
-    caption(c, r); el.classList.add("caught"); };
-  document.body.appendChild(el); cameoOut = true;
-  el.addEventListener("animationend", ev=>{ if (ev.target===el){ el.remove(); cameoOut = false; scheduleCameo(); } });
+    caption(c, r, img); el.classList.add("caught"); setTimeout(()=>retire(el), 450); };
+  /* a press anywhere on it freezes it first, so it's easy to catch */
+  el.addEventListener("pointerdown", e=>{ e.stopPropagation(); el.classList.add("held"); });
+  document.body.appendChild(el); cameoOut = true; cameoEl = el;
+  el.addEventListener("animationend", ev=>{ if (ev.target===el) retire(el); });
+  const secs = parseFloat(el.style.getPropertyValue("--dur")) || 30;
+  setTimeout(()=>{ if (el.isConnected && !el.matches(":hover")) retire(el); }, (secs+3)*1000);
 }
 window.kpCameo = cameo;
 
+/* real stills: Didi's browser asks TMDB once for a few scene images per show and
+   saves them with the journal, so everyone sees actual frames from the dramas */
+async function gatherStills(){
+  if (!(gh && gh.token)) return;
+  let key = ""; try { key = (JSON.parse(localStorage.getItem("kpoint.keys")||"{}")||{}).tmdb || ""; } catch(e){}
+  if (!key || (window.kpMode && window.kpMode()!=="didi")) return;
+  const todo = [...new Set(CAMEOS.map(c=>c.show))].map(get).filter(s=>s && s.tmdbId && !Array.isArray(s.stills));
+  let changed = 0;
+  for (const s of todo){
+    try {
+      const kind = isFilm(s) ? "movie" : "tv";
+      const r = await fetch(`https://api.themoviedb.org/3/${kind}/${s.tmdbId}/images?api_key=${encodeURIComponent(key)}&include_image_language=null,ko,en`);
+      if (!r.ok) continue;
+      const j = await r.json();
+      const bd = (j.backdrops||[]).slice().sort((a,b)=>((a.iso_639_1?1:0)-(b.iso_639_1?1:0)) || (b.vote_average-a.vote_average));
+      s.stills = bd.slice(0,6).map(b=>"https://image.tmdb.org/t/p/w780"+b.file_path);
+      changed++;
+    } catch(e){}
+    await new Promise(r=>setTimeout(r, 260));
+  }
+  if (changed) markDirty();
+}
+
 /* the little card that says which scene it was — stays until you've read it */
-function caption(c, r){
+function caption(c, r, img){
   $$(".fx-cap").forEach(x=>x.remove());
   const s = get(c.show);
   const el = document.createElement("div");
   el.className = "fx-cap"; el.setAttribute("role","status");
   el.innerHTML = `<button type="button" class="fx-cap-x" aria-label="Close">×</button>
+    ${img?`<img class="fx-cap-img" src="${esc(img)}" alt="">`:""}
     <span class="label">The scene</span><b>${esc(c.title)}</b><p>${esc(c.line)}</p>
     ${s?`<button type="button" class="fx-cap-go">Open ${esc(s.title)} →</button>`:""}`;
   document.body.appendChild(el);
@@ -411,7 +468,7 @@ function caption(c, r){
   const close = ()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), 400); };
   el.querySelector(".fx-cap-x").onclick = close;
   const go = el.querySelector(".fx-cap-go"); if (go) go.onclick = ()=>{ close(); window.location.hash = "#/show/"+c.show; };
-  let t = setTimeout(close, 9000);
+  let t = setTimeout(close, 12000);
   el.addEventListener("pointerenter", ()=>clearTimeout(t));
   el.addEventListener("pointerleave", ()=>{ t = setTimeout(close, 3000); });
 }
