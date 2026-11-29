@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-11-17",
+ "updated": "2026-11-29",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "shows": [
   {
@@ -8373,7 +8373,7 @@
    "network": "Disney+",
    "genres": "Drama, Revenge, Suspense, Action, Tragedy",
    "country": "KR",
-   "status": "S",
+   "status": "W",
    "myRate": 4.5,
    "tmdbId": 215072,
    "summary": "A niece who lost her parents and grew up in the hands of an uncle who runs a shopping mall faces a new truth after her uncle's sudden death.",
@@ -8427,8 +8427,7 @@
      "job": "Writer"
     }
    ],
-   "progress": "ep 9",
-   "touched": "2026-11-17",
+   "touched": "2026-11-29",
    "watched": "2026-11"
   },
   {
