@@ -48,3 +48,27 @@ body.editing .card:hover .quick, body.editing .card:focus-within .quick{opacity:
 /* passcode sheet */
 .vault-card .field{display:block; margin-top:14px}
 .vault-card input{width:100%}
+
+/* ═══ accounts ═══════════════════════════════════════════════════ */
+.mast-corner{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+.acct{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+.acct:empty{display:none}
+.acct-switch{display:inline-flex; border:1px solid var(--gold); border-radius:40px; overflow:hidden; background:#17071066}
+.acct, .acct button{color:var(--gold-l)}
+.acct-switch button, .acct-me, .acct-add{font-family:"Jost",sans-serif; font-size:10px; letter-spacing:.14em;
+  text-transform:uppercase; background:transparent; border:0; color:inherit; padding:7px 12px; cursor:pointer}
+.acct-switch button[aria-pressed="true"]{background:var(--gold); color:var(--coal)}
+.acct-me, .acct-add{border:1px solid var(--gold); border-radius:40px}
+.didi-take{border-left:3px solid var(--gold); padding-left:18px}
+.didi-take .sec-h h2{color:var(--oxblood)}
+.auth-card .field{display:block; margin-top:14px}
+.auth-card input{width:100%}
+.linkish{background:none; border:0; padding:0; color:var(--oxblood); text-decoration:underline; cursor:pointer; font:inherit}
+.auth-links{margin-top:14px}
+/* things only Didi changes */
+body.user .quick [data-setposter], body.user .quick [data-clearposter], body.user .quick [data-tolist],
+body.user #delBtn, body.user #posterDrop, body.user #posterSwap, body.user #posterRm, body.user #galDrop,
+body.user [data-rmimg], body.user [data-rmvid], body.user #vidUrl, body.user #vidAdd, body.user .attn,
+body.user [data-lay], body.user #studioBtn, body.user #fetchOne, body.user .board-hint{display:none !important}
+body.user .field:has(#f-kind), body.user .field:has(#f-year), body.user .field:has(#f-country),
+body.user .field:has(#f-network), body.user .field:has(#f-imdb), body.user .field:has(#f-comment){display:none}
