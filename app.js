@@ -174,7 +174,9 @@ async function idbAll(){
 
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); } catch(e){}
-  if (draft && draft.shows && draft.shows.length){
+  /* a leftover draft only comes back once this browser is unlocked — otherwise it
+     would show stale edits to visitors and signed-in readers as if they were real */
+  if (draft && draft.shows && draft.shows.length && gh.token){
     DATA = draft; dirty = true;
     try { const b = localStorage.getItem(DRAFT_KEY+".base"); if (b) BASE = b; else window.kpOldDraft = true; } catch(e){}
     setTimeout(()=>toast("Unsaved changes from last time were restored"), 400);
