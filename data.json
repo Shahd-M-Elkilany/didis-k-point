@@ -3424,7 +3424,7 @@
    "id": "we-are-all-trying-here",
    "title": "we are all trying here",
    "year": 2026,
-   "status": "W",
+   "status": "L",
    "tmdbId": 289424,
    "summary": "An aspiring director hits rock bottom after 20 years chasing his debut — until he meets an overwhelmed producer who helps him rediscover his self-worth.",
    "episodes": 12,
@@ -3472,9 +3472,7 @@
      "job": "Director"
     }
    ],
-   "poster": "images/we-are-all-trying-here-1789783211037-p4hc.jpg",
-   "touched": "2026-11-29",
-   "watched": "2026-11"
+   "poster": "images/we-are-all-trying-here-1789783211037-p4hc.jpg"
   },
   {
    "id": "four-hands",
