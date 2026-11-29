@@ -395,7 +395,7 @@
    "id": "love-in-disguise",
    "title": "love in disguise",
    "year": 2026,
-   "status": "L",
+   "status": "W",
    "tmdbId": 303745,
    "summary": "Taekang Group's successor, Yoon Yi-jun, is the prime suspect of a shocking murder. To uncover the truth, Kang Jae-hee goes undercover as a male secretary to keep an eye on Yi-jun. The closer they get to what really happened, the closer Yi-jun and Jae-hee become. Will Jae-hee, who is hiding her identity, and Yi-jun, who is hiding a secret, be able to let their true feelings be known to one another?",
    "episodes": 12,
@@ -448,7 +448,9 @@
      "title": "Teaser [Subtitled]"
     }
    ],
-   "touched": "2026-10-28"
+   "touched": "2026-11-29",
+   "watched": "2026-11",
+   "myRate": 4
   },
   {
    "id": "scandel",
