@@ -95,7 +95,7 @@ function dock(){
         <button type="button" data-r="prev" aria-label="Previous song">⏮</button>
         <button type="button" data-r="play" class="r-play" aria-label="Play or pause">⏯</button>
         <button type="button" data-r="next" aria-label="Next song">⏭</button>
-        <button type="button" data-r="open" class="r-open" aria-label="Open this drama">Open drama</button>
+        <button type="button" data-r="open" class="r-open" aria-label="Open this drama">Open</button>
         <button type="button" data-r="auto" class="r-auto" aria-pressed="${auto}" title="Play a drama's OST as soon as you open it">♪ Auto</button>
         <button type="button" data-r="min" class="r-min" aria-label="Make the player smaller">▾</button>
       </div>`;
@@ -137,16 +137,19 @@ renderReader = function(){
   const s = get(openId); if (!s) return;
   const list = songsOf(s);
   const owner = editMode && !document.body.classList.contains("user");
-  if (!list.length && !owner) return;
+  const rows = owner ? (Array.isArray(s.ost) ? s.ost : []) : list;   /* Didi also sees songs still waiting for a video */
+  if (!rows.length && !owner) return;
   const body = $("#artBody"); if (!body) return;
   const sec = document.createElement("section");
   sec.className = "sec ost";
   sec.innerHTML = `<div class="sec-h"><h2>♪ The soundtrack</h2><div class="rule"></div>
       ${list.length?`<button type="button" class="btn solid ost-all">▶ Play all ${list.length}</button>`:""}</div>
-    ${list.length ? `<ol class="ost-list">${list.map((o,i)=>`<li>
-        <button type="button" class="ost-play" data-i="${i}" aria-label="Play ${esc(o.t||"this song")}">▶</button>
-        <span class="ost-t"><b>${esc(o.t||"Untitled")}</b>${o.a?`<span>${esc(o.a)}</span>`:""}</span>
-        ${owner?`<button type="button" class="ost-rm" data-i="${i}" aria-label="Remove">×</button>`:""}</li>`).join("")}</ol>`
+    ${rows.length ? `<ol class="ost-list">${rows.map((o,i)=>`<li class="${o.v?"":"novid"}">
+        ${o.v ? `<button type="button" class="ost-play" data-i="${list.indexOf(o)}" aria-label="Play ${esc(o.t||"this song")}">▶</button>`
+              : `<a class="ost-find" target="_blank" rel="noopener noreferrer" title="Find it on YouTube, then paste the link here"
+                   href="https://www.youtube.com/results?search_query=${encodeURIComponent([o.t,o.a,s.title,"OST"].filter(Boolean).join(" "))}">🔍</a>`}
+        <span class="ost-t"><b>${esc(o.t||"Untitled")}</b>${o.a?`<span>${esc(o.a)}</span>`:""}${o.v?"":`<span class="ost-need">No video yet — 🔍 find it, then <button type="button" class="linkish ost-link" data-r="${i}">paste the link</button></span>`}</span>
+        ${owner?`<button type="button" class="ost-rm" data-r="${i}" aria-label="Remove">×</button>`:""}</li>`).join("")}</ol>`
       : `<p class="fine">No songs yet. Paste a YouTube link to the OST below.</p>`}
     ${owner?`<div class="ost-add">
       <input class="ost-url" placeholder="YouTube link to the song" inputmode="url">
@@ -173,7 +176,10 @@ renderReader = function(){
   const all = sec.querySelector(".ost-all"); if (all) all.onclick = ()=>playFrom(0);
   const ho = $("#reader .hero-ost"); if (ho) ho.onclick = ()=>playFrom(0);
   sec.querySelectorAll(".ost-rm").forEach(b=>b.onclick = ()=>{
-    s.ost.splice(+b.dataset.i, 1); if (!s.ost.length) delete s.ost; markDirty(); renderReader(); });
+    s.ost.splice(+b.dataset.r, 1); if (!s.ost.length) delete s.ost; markDirty(); renderReader(); });
+  sec.querySelectorAll(".ost-link").forEach(b=>b.onclick = ()=>{
+    const v = vidOf(prompt("Paste the YouTube link for “"+(s.ost[+b.dataset.r].t||"this song")+"”") || "");
+    if (!v) return; s.ost[+b.dataset.r].v = v; markDirty(); renderReader(); toast("Ready to play ♪"); });
   const add = sec.querySelector(".ost-addbtn");
   if (add) add.onclick = async ()=>{
     const v = vidOf(sec.querySelector(".ost-url").value);

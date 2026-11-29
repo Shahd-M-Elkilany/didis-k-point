@@ -17,7 +17,7 @@
 .r-video{margin-top:10px; aspect-ratio:16/9; background:#000; border:1px solid #e9c46a55}
 .r-video iframe, #ytHost{width:100%; height:100%; display:block}
 .radio.mini .r-video{width:200px; margin-left:auto; margin-right:auto}
-.r-ctl{display:flex; gap:6px; align-items:center; margin-top:10px}
+.r-ctl{display:flex; gap:5px; flex-wrap:nowrap; align-items:center; margin-top:10px}
 .r-ctl button{background:transparent; border:1px solid #e9c46a88; color:#f6e3a8; border-radius:40px; padding:6px 10px; cursor:pointer;
   font-family:"Jost",sans-serif; font-size:12px}
 .r-ctl .r-play{background:var(--gold); color:var(--coal); border-color:var(--gold); min-width:42px}
@@ -47,3 +47,11 @@
 .r-ctl .r-auto{font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; padding:6px 9px}
 .r-ctl .r-auto[aria-pressed="true"]{background:#e2557f; border-color:#e2557f; color:#fff}
 .r-ctl .r-open{margin-left:auto}
+.ost-list li.novid{opacity:.85; border-style:dashed}
+.ost-find{flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--paper); border:1px dashed var(--gold); text-decoration:none}
+.ost-need{font-size:12px; font-style:italic}
+/* fetch everything */
+.fa-row{display:flex; gap:10px; align-items:flex-start; margin-top:14px; cursor:pointer}
+.fa-row input{margin-top:4px}
+.fa-run{margin-top:16px}
+.r-ctl .r-auto{white-space:nowrap}

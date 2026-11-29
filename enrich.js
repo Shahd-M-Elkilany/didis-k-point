@@ -926,6 +926,21 @@ if (typeof openGh === "function"){
 /* what boost.js is allowed to borrow */
 window.KP = {
   hasTmdb: ()=>!!keys.tmdb,
+  hasGemini: ()=>!!keys.gemini,
+  /* Gemini with Google Search switched on, for questions that need today's web */
+  searchGemini: async prompt=>{
+    if (!keys.gemini) throw new Error("No Gemini key yet — open the research desk and add one.");
+    const model = keys.model || DEFAULT_MODEL;
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keys.gemini)}`,
+      { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], tools:[{ google_search:{} }] }) });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok){ const e = new Error((j.error && j.error.message) || ("Gemini said "+r.status)); e.status = r.status; throw e; }
+    const c = (j.candidates||[])[0]||{};
+    const text = ((c.content||{}).parts||[]).map(p=>p.text||"").join("");
+    const links = (((c.groundingMetadata||{}).groundingChunks)||[]).map(g=>g.web||{}).filter(Boolean);
+    return { text, links };
+  },
   openKeys: ()=>openKeys(true),
   batch: list=>openBatch(list),
   fetchOne, tmdb, details, apply, norm,
