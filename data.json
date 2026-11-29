@@ -2723,9 +2723,57 @@
  "shows": [
   {
    "id": "the-remarries-empress",
-   "title": "the remarries empress",
+   "title": "the remarried empress",
    "year": 2026,
-   "status": "S"
+   "status": "S",
+   "tmdbId": 279246,
+   "summary": "Beloved Empress Navier rules the Eastern Empire alongside Emperor Sovieshu. But when Sovieshu falls for a runaway slave and demands a divorce, Navier will agree on one condition: that she's given approval to remarry rival Prince Heinrey of the Western Kingdom.",
+   "episodes": 10,
+   "firstAir": "2026-11-03",
+   "lastAir": "2026-11-25",
+   "country": "KR",
+   "network": "Disney+",
+   "cast": [
+    "Shin Min-a",
+    "Ju Ji-hoon",
+    "Lee Jong-suk",
+    "Lee Se-young"
+   ],
+   "roles": [
+    "Navier Ellie Trovi",
+    "Sovieshu Vict",
+    "Heinrey Alles Lazlo",
+    "Rashta Isqua"
+   ],
+   "crew": [
+    {
+     "name": "Jo Soo-won",
+     "job": "Director"
+    },
+    {
+     "name": "Hyeon Choong-yeol",
+     "job": "Writer"
+    },
+    {
+     "name": "Yeoh Gee-na",
+     "job": "Writer"
+    },
+    {
+     "name": "Kim Tae-seong",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Kwon Michelle",
+     "job": "Producer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/zn3IXZzGavH3qle3o3g1r32eXDy.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=aScUjuKvHSo",
+     "title": "Character Trailer [ENG SUB]"
+    }
+   ]
   },
   {
    "id": "dead-end-job",
