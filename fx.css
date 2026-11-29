@@ -1,0 +1,91 @@
+/* ═══ the fun department ═════════════════════════════════════════ */
+.fx-canvas{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:700}
+
+/* posters that lean toward you, with a sheen that follows */
+body.fx-on #grid .card > .cover{transition:transform .25s ease, box-shadow .25s; will-change:transform}
+body.fx-on #grid .card > .cover.fx-tilt{transition:transform .06s linear; box-shadow:0 26px 40px #3a102070}
+body.fx-on #grid .card > .cover::after{content:""; position:absolute; inset:0; z-index:7; pointer-events:none; opacity:0;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%), #fff6 0, #fff0 45%); transition:opacity .2s; mix-blend-mode:soft-light}
+body.fx-on #grid .card > .cover.fx-tilt::after{opacity:1}
+
+/* cards arrive with a little stagger */
+@keyframes fxRise{from{opacity:0; transform:translateY(18px) scale(.97)} to{opacity:1; transform:none}}
+body.fx-on #grid > .card{animation:fxRise .5s cubic-bezier(.2,.7,.2,1) both}
+body.fx-on #grid > .card:nth-child(4n+1){animation-delay:.02s}
+body.fx-on #grid > .card:nth-child(4n+2){animation-delay:.07s}
+body.fx-on #grid > .card:nth-child(4n+3){animation-delay:.12s}
+body.fx-on #grid > .card:nth-child(4n){animation-delay:.17s}
+
+/* picks: the pick mark on a cover glints now and then */
+@keyframes fxGlint{0%,86%,100%{filter:none; transform:none} 90%{filter:drop-shadow(0 0 6px #f6e3a8) brightness(1.5); transform:rotate(20deg) scale(1.25)}}
+body.fx-on .pickmark{animation:fxGlint 5s ease-in-out infinite}
+body.fx-on .card:nth-child(3n) .pickmark{animation-delay:1.7s}
+body.fx-on .card:nth-child(3n+1) .pickmark{animation-delay:3.1s}
+
+/* the status pills breathe a little on hover */
+body.fx-on button.stat{transition:transform .2s}
+body.fx-on button.stat:hover{transform:translateY(-3px) rotate(-1.5deg)}
+
+/* the crest sways */
+@keyframes fxSway{0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)}}
+body.fx-on .crest{animation:fxSway 6s ease-in-out infinite; transform-origin:50% 100%}
+
+/* star flying into picks */
+.fx-fly{position:fixed; z-index:720; pointer-events:none; font-size:28px; color:#f6e3a8;
+  text-shadow:0 0 12px #e9c46a, 0 0 24px #e2557f}
+@keyframes fxBump{0%{transform:scale(1)} 40%{transform:scale(1.5)} 100%{transform:scale(1)}}
+.fx-bump{animation:fxBump .6s ease; display:inline-block; color:var(--oxblood)}
+
+/* the 끝 stamp */
+.fx-stamp{position:fixed; inset:0; z-index:710; display:grid; place-content:center; justify-items:center; gap:14px;
+  pointer-events:none; animation:fxStampBg 3s ease forwards}
+@keyframes fxStampBg{0%{background:#17071000} 12%{background:#17071055} 80%{background:#17071040} 100%{background:#17071000}}
+.fx-seal{width:190px; height:190px; border-radius:50%; display:grid; place-content:center; justify-items:center;
+  border:6px double #c0263c; color:#c0263c; background:#fff6e6e6; transform:rotate(-14deg);
+  box-shadow:0 0 0 3px #fff6e6, 0 20px 50px #0008; animation:fxSlam .55s cubic-bezier(.2,1.6,.4,1) both}
+.fx-stamp.big .fx-seal{border-color:#b8860b; color:#8a5a00; background:radial-gradient(#fff8dc,#f6e3a8)}
+.fx-seal .ko{font-size:84px; line-height:1; font-weight:900; font-family:"Noto Serif KR","Nanum Myeongjo",serif}
+.fx-seal .en{font-family:"Cinzel",serif; font-size:12px; letter-spacing:.3em; text-transform:uppercase; margin-top:4px}
+.fx-st-title{font-family:"Cinzel",serif; color:#fff6e6; font-size:clamp(16px,3vw,26px); letter-spacing:.12em;
+  text-transform:uppercase; text-shadow:0 2px 12px #000; animation:fxRise .6s .25s both; text-align:center; padding:0 20px}
+@keyframes fxSlam{0%{transform:scale(3) rotate(-30deg); opacity:0} 60%{transform:scale(.92) rotate(-12deg); opacity:1} 100%{transform:scale(1) rotate(-14deg)}}
+.fx-stamp.out{opacity:0; transition:opacity .6s}
+
+/* cameos */
+.fx-cameo{position:fixed; z-index:650; border:0; background:none; padding:0; cursor:pointer; left:0;
+  animation:fxAcross var(--dur,20s) linear forwards; filter:drop-shadow(0 8px 10px #3a102044)}
+.fx-cameo svg{display:block; width:100%; height:100%; overflow:visible}
+.fx-cameo.rtl{animation-name:fxBack}
+.fx-cameo.rtl svg{transform:scaleX(-1)}
+@keyframes fxAcross{from{transform:translateX(-200px)} to{transform:translateX(calc(100vw + 60px))}}
+@keyframes fxBack{from{transform:translateX(calc(100vw + 60px))} to{transform:translateX(-200px)}}
+.fx-ground{bottom:6px; width:120px; height:82px}
+.fx-ground svg{animation:fxBob .5s ease-in-out infinite alternate}
+.fx-float{width:110px; height:100px}
+.fx-float svg{animation:fxDrift 3.2s ease-in-out infinite alternate}
+.fx-k-cranes{width:150px; height:60px}
+.fx-comet{width:220px; height:40px; --dur:4s}
+.fx-comet svg{transform:rotate(8deg)}
+.fx-comet.rtl svg{transform:scaleX(-1) rotate(8deg)}
+@keyframes fxBob{from{transform:translateY(0)} to{transform:translateY(-3px)}}
+.fx-cameo.rtl.fx-ground svg{animation-name:fxBobR}
+@keyframes fxBobR{from{transform:scaleX(-1) translateY(0)} to{transform:scaleX(-1) translateY(-3px)}}
+@keyframes fxDrift{from{transform:translateY(-10px) rotate(-5deg)} to{transform:translateY(14px) rotate(5deg)}}
+.fx-cameo.rtl.fx-float svg{animation-name:fxDriftR}
+@keyframes fxDriftR{from{transform:scaleX(-1) translateY(-10px) rotate(-5deg)} to{transform:scaleX(-1) translateY(14px) rotate(5deg)}}
+.fx-wheel{animation:fxSpin .8s linear infinite; transform-origin:-40px 62px; transform-box:view-box}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+.fx-flap{animation:fxFlap .5s ease-in-out infinite alternate; transform-box:fill-box}
+@keyframes fxFlap{to{transform:scaleY(.6)}}
+.fx-cameo.caught{animation-play-state:paused; transition:transform .5s, opacity .5s; opacity:0}
+.fx-cameo:focus-visible{outline:2px solid var(--gold); outline-offset:4px}
+
+/* the little corner switch for visitors */
+.fx-corner{position:fixed; left:14px; bottom:14px; z-index:240; width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--gold); background:#170710d9; color:#f6e3a8; font-size:16px; cursor:pointer;
+  box-shadow:0 6px 16px #0004}
+.fx-corner.off{opacity:.45; filter:grayscale(1)}
+
+@media (prefers-reduced-motion: reduce){
+  body:not(.fx-on) .fx-cameo{display:none}
+}

@@ -1633,7 +1633,8 @@ async function deleteFile(path){
 async function fetchRemoteData(){
   const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/data.json`+
     `?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {headers: ghHeaders(), cache:"no-store"});
-  if (!r.ok) return null;
+  if (r.status===404) return null;
+  if (!r.ok){ const e = new Error("GitHub said "+r.status+" while reading data.json"); e.status = r.status; throw e; }
   const j = await r.json();
   if (j.sha) shaCache["data.json"] = j.sha;
   let text;
@@ -1644,7 +1645,10 @@ async function fetchRemoteData(){
       {headers: Object.assign(ghHeaders(), {Accept:"application/vnd.github.raw"}), cache:"no-store"});
     text = await raw.text();
   }
-  return JSON.parse(text);
+  const data = JSON.parse(text);
+  /* never merge against something that isn't a real journal */
+  if (!data || !Array.isArray(data.shows) || !data.shows.length) throw new Error("GitHub's copy of data.json looked wrong — nothing was saved");
+  return data;
 }
 /* Three-way merge, one show at a time: whatever you changed here wins,
    everything you didn't touch takes GitHub's newer copy. */
@@ -1689,8 +1693,12 @@ async function saveAll(quiet){
     btn.textContent = "Saving…";
     let merged = JSON.parse(startSnap);
     for (let attempt=0; attempt<3; attempt++){
-      const remote = await fetchRemoteData().catch(()=>null);
+      const remote = await fetchRemoteData();
       merged = remote ? mergeData(JSON.parse(BASE), JSON.parse(startSnap), remote) : JSON.parse(startSnap);
+      /* safety net: a save must never quietly lose a big chunk of the journal */
+      const had = JSON.parse(startSnap).shows.length;
+      if (merged.shows.length < had*0.8 && had - merged.shows.length > 3)
+        throw new Error("That save would have removed "+(had-merged.shows.length)+" shows at once, so it was stopped. Nothing was lost.");
       merged.updated = new Date().toISOString().slice(0,10);
       try { await putFile("data.json", b64text(JSON.stringify(merged,null,1)+"\n"), "Update the journal"); break; }
       catch(err){ if (!err.conflict || attempt===2) throw err; delete shaCache["data.json"]; await sleep(1500); }
