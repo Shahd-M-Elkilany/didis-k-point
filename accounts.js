@@ -21,7 +21,8 @@ window.kpSupabase = sb;
 const PF = ["status","scores","myRate","progress","watched","review","pick","touched"];
 let user = null, profile = null;
 let CATALOG = null;               /* Didi's data.json */
-let mode = "didi";                /* "mine" when showing the signed-in person's diary */
+let mode = "didi";                /* "mine" = your own diary, "other" = reading someone else's */
+let other = null;                 /* {id, name} of the diary being read */
 let synced = new Map();           /* show_id → what the database has */
 const isOwner = ()=>!!(gh && gh.token);
 
@@ -61,7 +62,7 @@ function toRow(s){
 }
 const keyOf = s=>JSON.stringify(toRow(s));
 
-function buildMine(rows){
+function buildMine(rows, readOnly){
   const byId = new Map(rows.map(r=>[r.show_id, r]));
   const shows = CATALOG.shows.map(c=>{
     const s = Object.assign({}, c);
@@ -75,29 +76,55 @@ function buildMine(rows){
   rows.filter(r=>!known.has(r.show_id) && r.show).forEach(r=>{
     shows.unshift(Object.assign({id:r.show_id, custom:true}, r.show, rowToFields(r)));
   });
-  synced = new Map();
-  shows.forEach(s=>{ if (s.status!=="N") synced.set(s.id, keyOf(s)); });
+  if (!readOnly){
+    synced = new Map();
+    shows.forEach(s=>{ if (s.status!=="N") synced.set(s.id, keyOf(s)); });
+  }
   return Object.assign({}, CATALOG, {shows, scratch:[]});
 }
 
 /* ── switching between Didi's diary and yours ─────────────────── */
 async function enterMine(){
   if (!user || isOwner()) return;
-  const { data, error } = await sb.from("diary").select("*");
+  const { data, error } = await sb.from("diary").select("*").eq("user_id", user.id);
   if (error){ toast("Couldn't load your diary: "+error.message); return; }
   if (!CATALOG) CATALOG = DATA;
   DATA = buildMine(data||[]);
-  mode = "mine";
-  document.body.classList.add("user"); document.body.classList.remove("user-didi");
+  mode = "mine"; other = null; setUrlDiary(null);
+  document.body.classList.add("user"); document.body.classList.remove("user-didi","user-other");
   setEdit(true);
   if (window.kp_merged) window.kp_merged();
   repaint();
 }
+/* someone else's diary: everyone can read it, nobody but them can change it */
+async function showOther(id, name){
+  if (user && id===user.id) return enterMine();
+  if (mode==="mine") await flush();
+  const { data, error } = await sb.from("diary").select("*").eq("user_id", id);
+  if (error){ toast("Couldn't open that diary: "+error.message); return; }
+  if (!name){
+    const p = await sb.from("profiles").select("display_name").eq("id", id).maybeSingle();
+    name = (p.data && p.data.display_name) || "Someone";
+  }
+  if (!CATALOG) CATALOG = DATA;
+  DATA = buildMine(data||[], true);
+  mode = "other"; other = {id, name};
+  document.body.classList.remove("user","user-didi"); document.body.classList.add("user-other");
+  setEdit(false);
+  setUrlDiary(id);
+  repaint();
+  toast("Reading "+name+"'s diary");
+}
+function setUrlDiary(id){
+  const u = new URL(location.href);
+  if (id) u.searchParams.set("diary", id); else u.searchParams.delete("diary");
+  history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
 async function showDidi(){
   if (mode==="mine") await flush();
   if (CATALOG) DATA = CATALOG;
-  mode = "didi";
-  document.body.classList.remove("user");
+  mode = "didi"; other = null; setUrlDiary(null);
+  document.body.classList.remove("user","user-other");
   document.body.classList.toggle("user-didi", !!user);
   setEdit(isOwner());
   repaint();
@@ -178,10 +205,14 @@ updateSaveBar = function(){ if (mode!=="mine") return _usb(); };
 const _renderChrome = renderChrome;
 renderChrome = function(){
   _renderChrome();
-  if (mode==="mine"){
+  if (mode==="mine" || mode==="other"){
+    const who = mode==="mine" ? "my" : esc(other.name)+"'s";
     const pl = $("#statBand .band-link[data-stat=picks]");
-    if (pl){ pl.textContent = pl.textContent.replace("picks","of my picks"); pl.title = "Show my picks"; }
-    const pc = $("#pickChip"); if (pc) pc.textContent = "★ My picks";
+    if (pl){ pl.textContent = pl.textContent.replace("picks","of "+who+" picks"); pl.title = "Show "+who+" picks"; }
+    const pc = $("#pickChip"); if (pc) pc.textContent = "★ "+(mode==="mine"?"My":esc(other.name)+"'s")+" picks";
+    const band = $("#statBand");
+    if (band && mode==="other") band.insertAdjacentHTML("afterbegin",
+      `<div class="reading-note">You're reading <b>${esc(other.name)}</b>'s diary · <button type="button" class="linkish" data-acct="${user?"mine":"didi"}">back to ${user?"mine":"Didi's"}</button></div>`);
   } else {
     const pc = $("#pickChip"); if (pc) pc.textContent = "★ Didi's Picks";
   }
@@ -190,11 +221,11 @@ renderChrome = function(){
 const _renderReader = renderReader;
 renderReader = function(){
   _renderReader.apply(this, arguments);
-  if (mode!=="mine" || !openId) return;
+  if ((mode!=="mine" && mode!=="other") || !openId) return;
   const s = get(openId); if (!s) return;
   /* only your own bits are editable; the drama's details are Didi's */
-  $$('#reader [data-edit]').forEach(el=>{ if (el.dataset.edit!=="review") el.setAttribute("contenteditable","false"); });
-  const st = $("#f-status");
+  if (mode==="mine") $$('#reader [data-edit]').forEach(el=>{ if (el.dataset.edit!=="review") el.setAttribute("contenteditable","false"); });
+  const st = mode==="mine" && $("#f-status");
   if (st && !st.querySelector('option[value="N"]'))
     st.insertAdjacentHTML("beforeend", `<option value="N"${s.status==="N"?" selected":""}>Not in my diary — take it out</option>`);
   /* Didi's take */
@@ -230,13 +261,15 @@ function renderAcct(){
     const corner = $(".mast-corner"); if (!corner) return;
     corner.insertBefore(box, corner.firstChild);
   }
-  if (isOwner()){ box.innerHTML = ""; return; }
+  const people = `<button type="button" class="acct-add" data-acct="people" aria-pressed="${mode==="other"}">${mode==="other"?esc(other.name)+"'s diary":"Everyone's diaries"}</button>`;
+  if (isOwner()){ box.innerHTML = people + (mode==="other"?`<button type="button" class="acct-add" data-acct="didi">Back to mine</button>`:""); return; }
   if (!user){
-    box.innerHTML = `<button type="button" class="studiobtn acct-btn" data-acct="in">Start your own diary</button>`;
+    box.innerHTML = people + (mode==="other"?`<button type="button" class="acct-add" data-acct="didi">Didi's diary</button>`:"") +
+      `<button type="button" class="studiobtn acct-btn" data-acct="in">Start your own diary</button>`;
     return;
   }
   const name = esc((profile && profile.display_name) || user.email.split("@")[0]);
-  box.innerHTML = `<div class="acct-switch" role="group" aria-label="Whose diary">
+  box.innerHTML = people + `<div class="acct-switch" role="group" aria-label="Whose diary">
       <button type="button" data-acct="mine" aria-pressed="${mode==="mine"}">My diary</button>
       <button type="button" data-acct="didi" aria-pressed="${mode==="didi"}">Didi's</button></div>
     ${mode==="mine"?`<button type="button" class="acct-add" data-acct="add" title="Add a drama that isn't on the list">+ Add</button>`:""}
@@ -249,6 +282,8 @@ document.addEventListener("click", async e=>{
   if (a==="mine") enterMine();
   if (a==="didi") showDidi();
   if (a==="add") addOwn();
+  if (a==="people") openPeople();
+  if (a==="read") { const el = $("#peopleSheet"); if (el) el.classList.remove("on"); showOther(b.dataset.id, b.dataset.name); }
   if (a==="menu"){
     const what = prompt(`Signed in as ${user.email}\n\nType a new display name to change it, or type  logout  to sign out.`,
       (profile && profile.display_name) || "");
@@ -334,6 +369,36 @@ function openAuth(tab){
 }
 window.kpAuth = openAuth;
 
+async function openPeople(){
+  let el = $("#peopleSheet");
+  if (!el){
+    el = document.createElement("div");
+    el.className = "sheet"; el.id = "peopleSheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true");
+    document.body.appendChild(el);
+    el.addEventListener("click", e=>{ if (e.target===el || (e.target.closest && e.target.closest("[data-px]"))) el.classList.remove("on"); });
+  }
+  el.innerHTML = `<div class="sheet-card"><div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
+    <button class="x big" type="button" data-px aria-label="Close">×</button></div><p class="fine">Loading…</p></div>`;
+  el.classList.add("on");
+  const [pr, dr] = await Promise.all([
+    sb.from("profiles").select("id,display_name,created_at").order("created_at"),
+    sb.from("diary").select("user_id,status")
+  ]);
+  const count = {}, watched = {};
+  (dr.data||[]).forEach(r=>{ count[r.user_id] = (count[r.user_id]||0)+1; if (r.status==="W") watched[r.user_id] = (watched[r.user_id]||0)+1; });
+  const people = (pr.data||[]).filter(p=>count[p.id]);
+  el.querySelector(".sheet-card").innerHTML = `<div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
+    <button class="x big" type="button" data-px aria-label="Close">×</button></div>
+    <p class="fine">Anyone can read these. Only the owner of a diary can change it.</p>
+    <div class="people-list">
+      <button type="button" class="person-row" data-acct="didi" data-px><b>Didi</b><span>${CATALOG?CATALOG.shows.length:""} dramas · the original</span></button>
+      ${people.map(p=>`<button type="button" class="person-row" data-acct="read" data-id="${esc(p.id)}" data-name="${esc(p.display_name||"Someone")}">
+        <b>${esc(p.display_name||"Someone")}${user&&p.id===user.id?" (you)":""}</b>
+        <span>${count[p.id]} drama${count[p.id]===1?"":"s"} · ${watched[p.id]||0} watched</span></button>`).join("")}
+    </div>
+    ${people.length?"":`<p class="fine">Nobody else has logged anything yet.</p>`}`;
+}
+
 /* ── start-up ─────────────────────────────────────────────────── */
 async function loadProfile(){
   const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
@@ -361,6 +426,8 @@ window.kp_booted = async function(){
   if (q.has("code") || q.has("error_description"))
     history.replaceState(null, "", location.pathname + location.hash);
   if (data && data.session) await signedIn(data.session.user);
+  const want = new URLSearchParams(location.search).get("diary");
+  if (want && (!user || want!==user.id)) await showOther(want);
   sb.auth.onAuthStateChange((ev, session)=>{
     if (ev==="PASSWORD_RECOVERY"){ openAuth("newpw"); return; }
     if (ev==="SIGNED_IN" && session && (!user || user.id!==session.user.id)){ user = null; signedIn(session.user); }

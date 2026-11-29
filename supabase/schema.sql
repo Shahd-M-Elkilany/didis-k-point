@@ -28,12 +28,12 @@ create table if not exists public.diary (
 alter table public.profiles enable row level security;
 alter table public.diary    enable row level security;
 
--- everyone can only ever see and change their own rows
-create policy "own profile read"   on public.profiles for select using (auth.uid() = id);
+-- anyone can read every diary; only the owner can change theirs
+create policy "anyone can read profiles" on public.profiles for select using (true);
 create policy "own profile insert" on public.profiles for insert with check (auth.uid() = id);
 create policy "own profile update" on public.profiles for update using (auth.uid() = id);
 
-create policy "own diary read"   on public.diary for select using (auth.uid() = user_id);
+create policy "anyone can read diaries" on public.diary for select using (true);
 create policy "own diary insert" on public.diary for insert with check (auth.uid() = user_id);
 create policy "own diary update" on public.diary for update using (auth.uid() = user_id);
 create policy "own diary delete" on public.diary for delete using (auth.uid() = user_id);
