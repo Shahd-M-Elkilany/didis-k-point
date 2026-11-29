@@ -269,6 +269,14 @@ function addStudioButtons(){
   b.textContent = isOwner() ? "🔒 Lock keys for my phone" : "🔑 Unlock with passcode";
   b.onclick = ()=>{ closeSheet("studioSheet"); passSheet(b.dataset.vault); };
   into.insertBefore(b, into.firstChild);
+  if (isOwner() && !into.querySelector("[data-attn]")){
+    const a = document.createElement("button");
+    a.type = "button"; a.className = "btn"; a.dataset.attn = "1";
+    const lab = ()=>{ a.textContent = window.kpAttn ? "🧹 Hide what needs attention" : "🧹 Show what needs attention"; };
+    lab();
+    a.onclick = ()=>{ window.kpAttn = !window.kpAttn; lab(); closeSheet("studioSheet"); if (view!=="library") go("library"); else renderView(); };
+    into.appendChild(a);
+  }
 }
 window.kpVault = passSheet;
 

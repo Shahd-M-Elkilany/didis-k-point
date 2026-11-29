@@ -425,6 +425,14 @@ function cameo(force){
 }
 window.kpCameo = cameo;
 
+/* little notes rising off the record while a song plays */
+setInterval(()=>{
+  const v = document.querySelector("#radio.on.playing .vinyl"); if (!v || !on || document.hidden) return;
+  const r = v.getBoundingClientRect();
+  add({k:"text", t:pick(["♪","♫","♩","♬"]), x:r.left+r.width/2+R(-10,10), y:r.top, vx:R(-.6,.6), vy:R(-1.4,-.8), g:-.004,
+    sway:R(.3,.8), s:R(14,22), max:R(90,130), drag:1, vr:0, rot:0, c:pick([PAL.goldL,PAL.rose,PAL.pink,PAL.cream])});
+}, 900);
+
 /* real stills: Didi's browser asks TMDB once for a few scene images per show and
    saves them with the journal, so everyone sees actual frames from the dramas */
 async function gatherStills(){

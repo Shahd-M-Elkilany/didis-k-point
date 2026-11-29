@@ -298,7 +298,8 @@ const _clearFilters = clearFilters;
 clearFilters = function(){ state.need = "all"; _clearFilters(); };
 
 function attentionStrip(){
-  if (!editMode) return "";
+  /* the home page stays clean; this list lives behind Studio → Needs attention */
+  if (!editMode || !window.kpAttn) return "";
   const counts = Object.entries(NEEDS).map(([k,n])=>[k,n,DATA.shows.filter(n.test).length]).filter(x=>x[2]);
   if (!counts.length) return `<div class="attn ok"><span class="label">Needs attention</span> Nothing — every show is complete.</div>`;
   return `<div class="attn">
