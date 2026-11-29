@@ -2725,7 +2725,7 @@
    "id": "the-remarries-empress",
    "title": "the remarried empress",
    "year": 2026,
-   "status": "S",
+   "status": "L",
    "tmdbId": 279246,
    "summary": "Beloved Empress Navier rules the Eastern Empire alongside Emperor Sovieshu. But when Sovieshu falls for a runaway slave and demands a divorce, Navier will agree on one condition: that she's given approval to remarry rival Prince Heinrey of the Western Kingdom.",
    "episodes": 10,
@@ -2773,7 +2773,8 @@
      "url": "https://www.youtube.com/watch?v=aScUjuKvHSo",
      "title": "Character Trailer [ENG SUB]"
     }
-   ]
+   ],
+   "touched": "2026-11-29"
   },
   {
    "id": "dead-end-job",
