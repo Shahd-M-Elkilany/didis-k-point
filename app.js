@@ -444,6 +444,16 @@ function clearFilters(){
 
 /* Clicking a status pill (or a tile on The numbers) jumps to the library
    filtered to that status. Clicking the one that's already on clears it. */
+/* Didi's Picks always means every pick: clear the other filters first */
+function picksOnly(){
+  Object.assign(state,{q:"",status:"all",genre:"all",net:"all",year:"all",
+                       watched:"all",country:"all",band:"all",kind:"all",todo:false,need:"all"});
+  if ($("#q")) $("#q").value="";
+  ["#genreSel","#netSel","#yearSel","#watchedSel","#countrySel","#bandSel","#kindSel"]
+    .forEach(s=>{ if($(s)) $(s).value="all"; });
+  $$("#statusChips .chip[data-st]").forEach(c=>c.setAttribute("aria-pressed", String(c.dataset.st==="all")));
+  const t=$("#todoChip"); if (t) t.setAttribute("aria-pressed","false");
+}
 function showStatus(k){
   /* coming from another page: start from a clean library */
   if (view!=="library"){
@@ -456,6 +466,7 @@ function showStatus(k){
   }
   if (k==="picks"){
     const on = !(view==="library" && state.picks);
+    if (on) picksOnly();
     state.picks = on;
     const pc = $("#pickChip"); if (pc) pc.setAttribute("aria-pressed", String(on));
   } else {
@@ -547,18 +558,7 @@ function renderGrid(){
   $("#countLine").innerHTML =
     `<span class="big">${list.length}</span><span class="label">of ${total} titles shown</span>`;
 
-  // Didi's Picks for whatever genre you're looking at
-  let picksBlock = "";
-  if (!state.picks){
-    const inGenre = state.genre!=="all";
-    const picks = DATA.shows.filter(s=>s.pick && (!inGenre || genresOf(s).includes(state.genre)));
-    if (picks.length) picksBlock =
-      `<div class="pickstrip">
-         <div class="sec-h"><h2>★ Didi's Picks${inGenre?" in "+esc(state.genre):""}</h2><div class="rule"></div></div>
-         <div class="grid flat">${picks.slice(0,8).map(cardHTML).join("")}</div>
-       </div>`;
-  }
-  $("#grid").innerHTML = (picksBlock ? `<div class="gridfull">${picksBlock}</div>` : "") +
+  $("#grid").innerHTML =
     (list.length ? list.map(cardHTML).join("") : `<p class="empty">Nothing matches that. Try clearing a filter.</p>`);
 }
 
@@ -1452,7 +1452,7 @@ function wireChrome(){
     const todo = e.target.closest("#todoChip");
     if (todo){ state.todo = !state.todo; todo.setAttribute("aria-pressed",String(state.todo)); renderView(); return; }
     const pc = e.target.closest("#pickChip");
-    if (pc){ state.picks = !state.picks; pc.setAttribute("aria-pressed",String(state.picks)); renderView(); return; }
+    if (pc){ if (!state.picks) picksOnly(); state.picks = !state.picks; pc.setAttribute("aria-pressed",String(state.picks)); renderView(); return; }
     const b = e.target.closest("[data-st]"); if (!b) return;
     state.status = b.dataset.st;
     $$("#statusChips .chip[data-st]").forEach(c=>c.setAttribute("aria-pressed", String(c===b)));
