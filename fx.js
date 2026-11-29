@@ -237,6 +237,136 @@ const CAMEOS = [
     svg:`<svg viewBox="-70 -30 130 80">${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M-20 25 Q${-50-i*2} ${-20+i*6} ${-62+i*3} ${-24+i*8}" stroke="#f3efe6" stroke-width="7" fill="none" stroke-linecap="round" opacity="${.65+i*.04}"/>`).join("")}
       <ellipse cx="0" cy="28" rx="24" ry="11" fill="#f3efe6"/><path d="M20 22 l18 -6 l-4 12z" fill="#f3efe6"/><path d="M28 14 l4 -10 l4 10z M34 14 l4 -9 l3 9z" fill="#f3efe6"/>
       <circle cx="33" cy="20" r="1.5" fill="#c0263c"/><path d="M-14 36 v12 M-4 36 v12 M8 36 v12 M16 36 v12" stroke="#f3efe6" stroke-width="4"/></svg>` }
+  ,
+  /* ── more scenes ── */
+  { key:"dots", show:"descendants-of-the-sun", title:"Descendants of the Sun", path:"ground",
+    line:"Captain Yoo Si-jin, special forces, salutes his way into Dr. Kang Mo-yeon's heart. Big Boss, reporting.",
+    svg:`<svg viewBox="-40 -10 80 80"><g>${FIG(0,SKIN,HAIR,"#5b6b3a")}</g><rect x="-8" y="0" width="16" height="6" rx="2" fill="#4a5a30"/>
+      <path d="M7 26 L16 12 L12 6" stroke="${SKIN}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-3" cy="30" r="1.6" fill="#e9c46a"/></svg>` },
+  { key:"queen", show:"queen-of-tears", title:"Queen of Tears", path:"float",
+    line:"Hong Hae-in, queen of the Queens department stores, and a marriage that falls apart before it falls back in love 👑",
+    svg:`<svg viewBox="-40 -40 80 80"><path d="M-30 10 L-30 -16 L-15 -2 L0 -24 L15 -2 L30 -16 L30 10z" fill="#e9c46a" stroke="#b8860b" stroke-width="2"/>
+      <circle cx="0" cy="-24" r="4" fill="#e2557f"/><circle cx="-30" cy="-16" r="3" fill="#8fb8e8"/><circle cx="30" cy="-16" r="3" fill="#8fb8e8"/>
+      <rect x="-30" y="6" width="60" height="7" fill="#b8860b"/><path d="M4 22 q-5 8 0 12 q5 -4 0 -12z" fill="#8fd0ff"/></svg>` },
+  { key:"proposal", show:"business-proposal", title:"Business Proposal", path:"ground",
+    line:"Shin Ha-ri shows up to a blind date in disguise, pretending to be her friend. The date? Her own CEO, Kang Tae-moo.",
+    svg:`<svg viewBox="-40 -14 80 80">${FIG(0,SKIN,"#7a2c1c","#c0263c")}<path d="M-12 7 a12 12 0 0 1 24 0 l2 14 h-28z" fill="#7a2c1c"/>
+      <circle cx="0" cy="14" r="7" fill="${SKIN}"/><rect x="-8" y="11" width="7" height="5" rx="2" fill="#111"/><rect x="1" y="11" width="7" height="5" rx="2" fill="#111"/>
+      <path d="M-3 19 q3 2 6 0" stroke="#c0263c" stroke-width="2" fill="none"/></svg>` },
+  { key:"chacha", show:"hometown-cha-cha-cha", title:"Hometown Cha-Cha-Cha", path:"ground",
+    line:"Chief Hong, the seaside village of Gongjin's fix-anything guy, meets the city dentist who just moved in 🌊",
+    svg:`<svg viewBox="-50 -14 100 84">${FIG(0,SKIN2,HAIR,"#f4f1ea")}<rect x="12" y="38" width="22" height="14" rx="2" fill="#c0263c"/><path d="M17 38 v-4 h12 v4" stroke="#7a1525" stroke-width="2" fill="none"/>
+      <path d="M-50 64 q12 -8 25 0 t25 0 t25 0 t25 0" stroke="#8fb8e8" stroke-width="3" fill="none"/></svg>` },
+  { key:"penthouse", show:"the-penthouse", title:"The Penthouse: War in Life", path:"float",
+    line:"Hera Palace: the 100-floor tower where the richest families in Seoul scheme, scream and slap their way through three seasons.",
+    svg:`<svg viewBox="-30 -50 60 110"><rect x="-16" y="-40" width="32" height="98" fill="#2a1a33"/><path d="M-16 -40 L0 -50 L16 -40z" fill="#e9c46a"/>
+      ${Array.from({length:12}).map((_,i)=>`<rect x="-11" y="${-34+i*8}" width="6" height="4" fill="${i%3?'#f6e3a8':'#e2557f'}"/><rect x="5" y="${-34+i*8}" width="6" height="4" fill="${i%4?'#f6e3a8':'#6b4b8a'}"/>`).join("")}</svg>` },
+  { key:"gold", show:"vincenzo", title:"Vincenzo", path:"ground",
+    line:"Mafia consigliere Vincenzo Cassano flies to Seoul for the tons of gold hidden under Geumga Plaza, and stays for the neighbours.",
+    svg:`<svg viewBox="-50 -10 100 80">${FIG(-14,SKIN,"#120a08","#1b1b1b")}<path d="M-17 23 l3 6 l3 -6" fill="#c0263c"/>
+      ${[[6,52],[22,52],[38,52],[14,44],[30,44],[22,36]].map(([x,y])=>`<path d="M${x-7} ${y+8} l3 -8 h8 l3 8z" fill="#e9c46a" stroke="#b8860b"/>`).join("")}</svg>` },
+  { key:"snowdrop", show:"snowdrop", title:"Snowdrop", path:"float",
+    line:"Seoul, 1987. A student finds a man bleeding in her dorm and hides him. Small white flowers, very big trouble.",
+    svg:`<svg viewBox="-30 -40 60 80"><path d="M0 36 Q4 4 -2 -16" stroke="#4f7a3a" stroke-width="2.5" fill="none"/>
+      <path d="M-2 -16 q-12 6 -10 20 q6 -6 10 -10 q4 4 10 10 q2 -14 -10 -20z" fill="#fbfbf6" stroke="#cfd8c4"/><circle cx="-2" cy="-17" r="3" fill="#8fbf6a"/>
+      ${[-20,14,22,-14].map((x,i)=>`<circle cx="${x}" cy="${-30+i*14}" r="2" fill="#fff"/>`).join("")}</svg>` },
+  { key:"orchid", show:"little-women", title:"Little Women", path:"float",
+    line:"Three poor sisters, 70 billion won that isn't theirs, and a blue orchid that turns up wherever someone dies.",
+    svg:`<svg viewBox="-36 -36 72 72">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-15" rx="9" ry="16" fill="#3f6fd1" transform="rotate(${a})" opacity=".92"/>`).join("")}
+      <circle r="7" fill="#c9d8ff"/><circle r="3" fill="#e9c46a"/></svg>` },
+  { key:"baduk", show:"the-glory", title:"The Glory", path:"ground",
+    line:"Moon Dong-eun waits eighteen years, then learns baduk to get close to her bully's husband. Every stone is a move in her revenge.",
+    svg:`<svg viewBox="-60 -10 120 70"><rect x="-50" y="18" width="100" height="40" fill="#d9a35b"/>${[0,1,2,3,4].map(i=>`<line x1="${-45+i*22}" y1="20" x2="${-45+i*22}" y2="56" stroke="#7a4b1c"/>`).join("")}
+      ${[0,1].map(i=>`<line x1="-48" y1="${28+i*18}" x2="48" y2="${28+i*18}" stroke="#7a4b1c"/>`).join("")}
+      <circle cx="-23" cy="28" r="7" fill="#111"/><circle cx="-1" cy="46" r="7" fill="#fafafa" stroke="#bbb"/><circle cx="21" cy="28" r="7" fill="#111"/><circle cx="0" cy="2" r="7" fill="#fafafa" stroke="#bbb"/></svg>` },
+  { key:"cross", show:"my-demon", title:"My Demon", path:"ground",
+    line:"Demon Jung Koo-won wakes up powerless, and his powers have turned up as a cross tattoo on Do Do-hee's wrist. Awkward.",
+    svg:`<svg viewBox="-50 -14 100 80">${FIG(-14,SKIN,HAIR,"#111")}<circle cx="-17" cy="14" r="1.4" fill="#e2263c"/><circle cx="-11" cy="14" r="1.4" fill="#e2263c"/>
+      ${FIG(16,SKIN2,HAIR,"#f4f1ea",true)}<path d="M2 30 h10 M7 25 v10" stroke="#c0263c" stroke-width="3"/></svg>` },
+  { key:"phone", show:"when-the-phone-rings", title:"When the Phone Rings", path:"float",
+    line:"One ransom call, and a cold marriage of convenience starts to thaw. Pick up. 📞",
+    svg:`<svg viewBox="-36 -40 72 80"><rect x="-16" y="-26" width="32" height="56" rx="6" fill="#1b1b1b"/><rect x="-12" y="-20" width="24" height="40" rx="2" fill="#8fb8e8"/>
+      <path d="M-26 -18 q-8 10 0 20 M-32 -24 q-12 16 0 32 M26 -18 q8 10 0 20 M32 -24 q12 16 0 32" stroke="#e2557f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M-6 -6 q6 -4 12 0 l-2 4 h-8z" fill="#fff"/></svg>` },
+  { key:"chef", show:"bon-appetit-your-majesty", title:"Bon Appétit, Your Majesty", path:"ground",
+    line:"Chef Yeon Ji-yeong slips back to Joseon and ends up cooking for a tyrant king with a very picky palate 🍳",
+    svg:`<svg viewBox="-50 -24 100 90">${FIG(0,SKIN,HAIR,"#fafafa")}<path d="M-9 4 q-4 -12 4 -14 q4 -8 10 0 q8 2 4 14z" fill="#fff" stroke="#ddd"/>
+      <path d="M10 30 l22 -8" stroke="#333" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="20" rx="12" ry="4" fill="#333"/>
+      <circle cx="36" cy="10" r="3" fill="#f2c14e"/><circle cx="41" cy="4" r="2" fill="#e2557f"/></svg>` },
+  { key:"undercover", show:"undercover-high-school", title:"Undercover High School", path:"ground",
+    line:"An NIS agent goes back to high school, uniform, backpack and all, to find a missing royal treasure.",
+    svg:`<svg viewBox="-40 -10 80 80">${FIG(0,SKIN,HAIR,"#1d2a44")}<path d="M-3 24 l3 10 l3 -10" fill="#c0263c"/><rect x="-9" y="11" width="18" height="5" rx="2" fill="#111"/>
+      <rect x="-18" y="26" width="8" height="14" rx="3" fill="#6b1d34"/></svg>` },
+  { key:"mermaid", show:"legend-of-the-blue-sea", title:"The Legend of the Blue Sea", path:"float",
+    line:"A mermaid follows a charming con man all the way from the sea to Seoul 🧜‍♀️",
+    svg:`<svg viewBox="-60 -30 120 70"><circle cx="-34" cy="-4" r="8" fill="${SKIN}"/><path d="M-42 -8 q-6 20 6 24 q-14 -12 -6 -24z" fill="#e2a24a"/>
+      <path d="M-28 4 Q0 -6 26 8 Q12 18 -26 14z" fill="#3aa39a"/><path d="M26 8 L46 -6 L40 10 L48 24z" fill="#2c8a83"/>
+      <path d="M-30 6 q6 -4 12 -2" stroke="#f6e3a8" stroke-width="2" fill="none"/></svg>` },
+  { key:"robot", show:"im-not-a-robot", title:"I'm Not a Robot", path:"ground",
+    line:"Kim Kang-ah has to pretend to be a robot for a lonely tech heir who's allergic to people. Beep boop, heart racing.",
+    svg:`<svg viewBox="-30 -20 60 86"><rect x="-10" y="-6" width="20" height="18" rx="4" fill="#d8dde3" stroke="#8a929c"/><circle cx="-4" cy="3" r="2" fill="#3fa9f5"/><circle cx="4" cy="3" r="2" fill="#3fa9f5"/>
+      <line x1="0" y1="-6" x2="0" y2="-14" stroke="#8a929c" stroke-width="2"/><circle cx="0" cy="-15" r="2.5" fill="#e2557f"/>
+      <rect x="-12" y="14" width="24" height="26" rx="3" fill="#c3cad2"/><path d="M-4 24 q4 -5 8 0 q-4 6 -4 6 q0 0 -4 -6z" fill="#e2557f"/>
+      <rect x="-9" y="40" width="6" height="18" fill="#8a929c"/><rect x="3" y="40" width="6" height="18" fill="#8a929c"/></svg>` },
+  { key:"odyssey", show:"a-korean-odyssey", title:"A Korean Odyssey", path:"float",
+    line:"Son Oh-gong, the Monkey King, rides his cloud through modern Seoul, bound to the one girl who can see spirits ☁",
+    svg:`<svg viewBox="-50 -30 100 80">${FIG(0,SKIN,HAIR,"#c0263c")}<path d="M-14 -2 q14 -8 28 0" stroke="#e9c46a" stroke-width="3" fill="none"/>
+      <path d="M-44 56 q-6 -16 12 -14 q4 -14 20 -8 q10 -12 24 -2 q16 -4 18 12 q14 2 6 14z" fill="#fff6e6" stroke="#e9c46a"/></svg>` },
+  { key:"alhambra", show:"memories-of-the-alhambra", title:"Memories of the Alhambra", path:"ground",
+    line:"An AR game in Granada, where the swords are holograms and the duels with Emma's knight are very real.",
+    svg:`<svg viewBox="-50 -16 100 86"><g opacity=".9">${FIG(0,"#c8d6e6","#6d7f99","#8fa6c4")}</g><rect x="-9" y="2" width="18" height="12" rx="3" fill="#6d7f99"/>
+      <path d="M12 34 L44 -2" stroke="#9fe2ff" stroke-width="3"/><path d="M8 38 l8 -8" stroke="#e9c46a" stroke-width="4"/>
+      <path d="M-44 -8 h10 M-44 -8 v10 M44 64 h-10 M44 64 v-10" stroke="#3fa9f5" stroke-width="2"/></svg>` },
+  { key:"alarm", show:"love-alarm", title:"Love Alarm", path:"float",
+    line:"An app that rings when someone within 10 metres likes you. Kim Jo-jo's phone is about to go off 💗",
+    svg:`<svg viewBox="-40 -40 80 80"><circle r="26" fill="#ffe1ea" stroke="#e2557f" stroke-width="3"/>
+      <path d="M0 10 C-4 4 -16 0 -12 -10 C-8 -18 0 -12 0 -8 C0 -12 8 -18 12 -10 C16 0 4 4 0 10z" fill="#e2557f"/>
+      <circle r="34" fill="none" stroke="#e2557f" stroke-width="1.5" opacity=".5"/><circle r="40" fill="none" stroke="#e2557f" stroke-width="1" opacity=".3"/></svg>` },
+  { key:"rooftop", show:"rooftop-prince", title:"Rooftop Prince", path:"ground",
+    line:"Crown Prince Lee Gak and his three loyal (useless) retainers fall 300 years into a modern Seoul rooftop flat.",
+    svg:`<svg viewBox="-50 -20 100 86">${FIG(0,SKIN,HAIR,"#c0263c")}<path d="M-10 6 q10 -18 20 0z" fill="#111"/><rect x="-6" y="-6" width="12" height="6" fill="#111"/>
+      <circle cx="0" cy="30" r="3" fill="#e9c46a"/><rect x="-50" y="60" width="100" height="6" fill="#7a5a3a"/></svg>` },
+  { key:"dreamhigh", show:"dream-high", title:"Dream High", path:"ground",
+    line:"Kirin Art School, where everyone's training to be a star. Sing it with your whole chest 🎤",
+    svg:`<svg viewBox="-50 -20 100 86">${FIG(0,SKIN,HAIR,"#6b4b8a")}<path d="M8 26 l12 -16" stroke="#333" stroke-width="3"/><circle cx="21" cy="8" r="5" fill="#555"/>
+      <text x="-34" y="0" font-size="16" fill="#e2557f">♪</text><text x="28" y="-6" font-size="14" fill="#e9c46a">♫</text><text x="-22" y="-14" font-size="12" fill="#8fb8e8">♪</text></svg>` },
+  { key:"cells", show:"yumis-cells", title:"Yumi's Cells", path:"float",
+    line:"Inside Yumi's head, the Love Cell, Hungry Cell and friends hold an emergency meeting about Woong 💛",
+    svg:`<svg viewBox="-50 -30 100 60">${[[-28,"#ff8fb1"],[0,"#ffd166"],[28,"#8fd0ff"]].map(([x,c])=>`<g transform="translate(${x} 0)"><ellipse cx="0" cy="6" rx="12" ry="14" fill="${c}"/>
+      <circle cx="-4" cy="2" r="2" fill="#2a1420"/><circle cx="4" cy="2" r="2" fill="#2a1420"/><path d="M-3 9 q3 3 6 0" stroke="#2a1420" stroke-width="1.5" fill="none"/></g>`).join("")}
+      <path d="M-28 -12 q-2 -8 4 -10" stroke="#ff8fb1" stroke-width="2" fill="none"/><text x="-32" y="-14" font-size="8" fill="#e2557f">♥</text></svg>` },
+  { key:"summer", show:"our-beloved-summer", title:"Our Beloved Summer", path:"ground",
+    line:"A high-school documentary goes viral, so the exes who hated each other on camera have to film a sequel 🎥",
+    svg:`<svg viewBox="-40 -10 90 80"><rect x="-26" y="16" width="38" height="26" rx="4" fill="#333"/><circle cx="-7" cy="29" r="9" fill="#111" stroke="#666" stroke-width="2"/>
+      <path d="M12 22 l16 -8 v30 l-16 -8z" fill="#444"/><circle cx="-20" cy="20" r="2" fill="#e2263c"/><path d="M-12 42 l-8 22 M-2 42 l0 22 M6 42 l8 22" stroke="#555" stroke-width="2.5"/></svg>` },
+  { key:"hotel", show:"king-the-land", title:"King the Land", path:"ground",
+    line:"Cheon Sa-rang, the hotel employee with the brightest smile, and the heir who can't stand fake smiles 🏨",
+    svg:`<svg viewBox="-40 -14 80 84">${FIG(0,SKIN,HAIR,"#6b1d34")}<rect x="-7" y="22" width="14" height="3" fill="#e9c46a"/>
+      <path d="M-4 18 q4 3 8 0" stroke="#c0263c" stroke-width="1.6" fill="none"/><text x="14" y="10" font-size="12" fill="#e9c46a">✦</text></svg>` },
+  { key:"rewind", show:"marry-my-husband", title:"Marry My Husband", path:"float",
+    line:"Kang Ji-won wakes up ten years in the past and decides her cheating husband and best friend deserve each other ⏪",
+    svg:`<svg viewBox="-40 -40 80 80"><circle r="28" fill="#fff6e6" stroke="#6b1d34" stroke-width="3"/>${Array.from({length:12}).map((_,i)=>`<line x1="0" y1="-24" x2="0" y2="-20" stroke="#6b1d34" stroke-width="2" transform="rotate(${i*30})"/>`).join("")}
+      <line x1="0" y1="0" x2="0" y2="-16" stroke="#6b1d34" stroke-width="3" class="fx-rewind"/><line x1="0" y1="0" x2="11" y2="5" stroke="#c0263c" stroke-width="2"/>
+      <path d="M-34 -8 a34 34 0 0 1 12 -24" stroke="#e2557f" stroke-width="3" fill="none"/><path d="M-26 -34 l4 2 l-1 5" stroke="#e2557f" stroke-width="3" fill="none"/></svg>` },
+  { key:"judge", show:"the-judge-from-hell", title:"The Judge from Hell", path:"ground",
+    line:"A demon from hell takes over a judge's body and starts handing out very final verdicts ⚖",
+    svg:`<svg viewBox="-50 -20 100 86">${FIG(0,SKIN,"#120a08","#111")}<path d="M-8 2 l-4 -10 l7 6 M8 2 l4 -10 l-7 6" fill="#c0263c" stroke="#c0263c" stroke-width="2"/>
+      <rect x="16" y="22" width="16" height="7" rx="2" fill="#7a4b1c" transform="rotate(-30 24 25)"/><path d="M14 34 l10 -6" stroke="#7a4b1c" stroke-width="3"/></svg>` },
+  { key:"noodles", show:"the-uncanny-counter", title:"The Uncanny Counter", path:"float",
+    line:"By day they run a noodle shop. By night they're Counters, hunting evil spirits that escaped the afterlife 🍜",
+    svg:`<svg viewBox="-40 -40 80 80"><path d="M-28 0 h56 q-4 26 -28 26 q-24 0 -28 -26z" fill="#c0263c"/><path d="M-28 0 h56" stroke="#7a1525" stroke-width="3"/>
+      <path d="M-16 0 q4 -14 0 -22 M-4 0 q4 -14 0 -26 M8 0 q4 -14 0 -22" stroke="#f6e3a8" stroke-width="3" fill="none"/>
+      <path d="M14 -30 l12 26 M20 -32 l12 26" stroke="#7a4b1c" stroke-width="2.5"/></svg>` },
+  { key:"celebrity", show:"celebrity", title:"Celebrity", path:"float",
+    line:"Seo A-ri goes from door-to-door saleswoman to top influencer, and learns what the likes really cost ❤",
+    svg:`<svg viewBox="-40 -40 80 80"><rect x="-16" y="-28" width="32" height="56" rx="6" fill="#fff" stroke="#ddd"/>
+      <path d="M0 6 C-4 0 -14 -2 -10 -10 C-7 -16 0 -11 0 -8 C0 -11 7 -16 10 -10 C14 -2 4 0 0 6z" fill="#e2557f"/>
+      <text x="-10" y="22" font-size="9" fill="#333">999+</text><text x="18" y="-20" font-size="12" fill="#e2557f">♥</text><text x="-30" y="-6" font-size="10" fill="#e2557f">♥</text></svg>` },
+  { key:"sunshine", show:"daily-dose-of-sunshine", title:"Daily Dose of Sunshine", path:"float",
+    line:"Nurse Jung Da-eun moves to the psychiatric ward and learns that bright days come back, a little at a time ☀",
+    svg:`<svg viewBox="-40 -40 80 80"><circle r="16" fill="#ffd166"/>${Array.from({length:10}).map((_,i)=>`<line x1="0" y1="-22" x2="0" y2="-30" stroke="#ffb703" stroke-width="3" stroke-linecap="round" transform="rotate(${i*36})"/>`).join("")}
+      <circle cx="-5" cy="-2" r="2" fill="#7a4b1c"/><circle cx="5" cy="-2" r="2" fill="#7a4b1c"/><path d="M-6 5 q6 5 12 0" stroke="#7a4b1c" stroke-width="2" fill="none"/>
+      <path d="M-8 -14 h16 v-6 h-16z" fill="#fff"/><path d="M-2 -19 h4 v4 h-4z" fill="#e2263c"/></svg>` }
 ];
 let cameoTimer = null, cameoOut = false;
 function scheduleCameo(ms){ clearTimeout(cameoTimer); cameoTimer = setTimeout(cameo, ms || R(28000, 34000)); }
