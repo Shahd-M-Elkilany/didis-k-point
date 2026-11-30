@@ -4616,7 +4616,14 @@
      "job": "Director"
     }
    ],
-   "poster": "images/to-the-beautiful-you-1794473756842-wn92.jpg"
+   "poster": "images/to-the-beautiful-you-1794473756842-wn92.jpg",
+   "ost": [
+    {
+     "t": "Closer",
+     "a": "TAEYEON",
+     "v": "3sLnBZM5gJM"
+    }
+   ]
   },
   {
    "id": "school-2013",
@@ -5370,7 +5377,14 @@
      "job": "Director"
     }
    ],
-   "poster": "images/orange-marmalade-1794473716348-9arg.jpg"
+   "poster": "images/orange-marmalade-1794473716348-9arg.jpg",
+   "ost": [
+    {
+     "t": "Heart-breaking",
+     "a": "Hwanhee",
+     "v": "Vma37eeXvSw"
+    }
+   ]
   },
   {
    "id": "she-was-pretty",
@@ -12666,6 +12680,23 @@
     {
      "name": "Kim Jung-sik",
      "job": "Director"
+    }
+   ],
+   "ost": [
+    {
+     "t": "SUPERPOWERS",
+     "a": "ITZY",
+     "v": "-1llaBEyOXA"
+    },
+    {
+     "t": "Be Your Love",
+     "a": "Junggigo",
+     "v": "6TQ1oM_cP8w"
+    },
+    {
+     "t": "S.O.S",
+     "a": "YongYong",
+     "v": "NewMLmmZQNc"
     }
    ]
   },
