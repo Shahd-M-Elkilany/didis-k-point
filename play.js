@@ -147,6 +147,16 @@ const card = s=>`<div class="pl-show">${thumb(s,"pl-th")}<div><b>${esc(s.title)}
   <button type="button" class="mini" data-open="${esc(s.id)}">Open its page →</button></div></div>`;
 const titleOpts = (s, n=3, ok)=>shuffle([{label:s.title, ok:true}, ...others(s, n, ok).map(x=>({label:x.title}))]);
 
+/* keep the story short: the first sentence or two, about 150 characters */
+function shortStory(text){
+  const sents = String(text||"").replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [];
+  let out = "";
+  for (const x of sents){ if (out && (out+x).length > 170) break; out += x; if (out.length >= 110) break; }
+  out = out.trim();
+  if (out.length > 190) out = out.slice(0, out.lastIndexOf(" ", 175)) + "…";
+  return out;
+}
+
 function redact(text, s){
   let t = String(text||"");
   const bar = m=>"█".repeat(Math.min(9, Math.max(4, m.length)));
@@ -178,7 +188,7 @@ const MAKERS = {
     hints.push(esc([s.year, netsOf(s)[0]].filter(Boolean).join(" · ") || countryName(s.country)));
     if ((s.cast||[]).length) hints.push("Stars "+esc(s.cast[0]));
     return { points:3, hints, shown:0,
-      prompt:`<p class="pl-ask">Which drama is this?</p><blockquote class="pl-story">${esc(redact(s.summary, s))}</blockquote>`,
+      prompt:`<p class="pl-ask">Which drama is this?</p><blockquote class="pl-story">${esc(redact(shortStory(s.summary), s))}</blockquote>`,
       options:titleOpts(s), reveal:card(s) };
   },
   char(used){
