@@ -5861,6 +5861,13 @@
     "https://image.tmdb.org/t/p/w780/yR43jyThw2TrEr5VHAiNGySLsRw.jpg",
     "https://image.tmdb.org/t/p/w780/6Ic1d44RquQXOcbuOzS2zTkdw3u.jpg",
     "https://image.tmdb.org/t/p/w780/wIuWSqxRCQBrUauQTsSQBdOITgr.jpg"
+   ],
+   "ost": [
+    {
+     "t": "Where Are U",
+     "a": "Jung Joon Young",
+     "v": "VAy1qmwmxWU"
+    }
    ]
   },
   {
@@ -8238,7 +8245,19 @@
     4.4,
     4.4
    ],
-   "pick": true
+   "pick": true,
+   "ost": [
+    {
+     "t": "Psycho",
+     "a": "DOKO",
+     "v": "e6WW5FesIBA"
+    },
+    {
+     "t": "Feel You",
+     "a": "Shin Yong Jae",
+     "v": "bKIu8S6kj8E"
+    }
+   ]
   },
   {
    "id": "tale-of-the-nine-tailed",
@@ -8314,6 +8333,23 @@
     "https://image.tmdb.org/t/p/w780/wOOVw0kJ7psLo8JbmScPH7R82T8.jpg",
     "https://image.tmdb.org/t/p/w780/8tWlTKetdTwsPpfkKfRoQ1wCW8L.jpg",
     "https://image.tmdb.org/t/p/w780/tQ4AfRqy427VeJp0gK1ViIxpn9W.jpg"
+   ],
+   "ost": [
+    {
+     "t": "Blue Moon",
+     "a": "Kim Jong Wan of NELL",
+     "v": "mnFBk-c7nTk"
+    },
+    {
+     "t": "Leaning on You",
+     "a": "Sung Si Kyung",
+     "v": "rCu7RnLDI98"
+    },
+    {
+     "t": "Love Already Bloomed in My Heart",
+     "a": "HYNN",
+     "v": "9iMGE6k-kjY"
+    }
    ]
   },
   {
@@ -8480,6 +8516,18 @@
      "url": "https://www.youtube.com/watch?v=krmcYbDCeAw",
      "title": "Drama Penthouse Season 2 Teaser [ENG SUB]"
     }
+   ],
+   "ost": [
+    {
+     "t": "LIFE",
+     "a": "HEDY",
+     "v": "q7Dd-qB0ACE"
+    },
+    {
+     "t": "Crown",
+     "a": "HAJIN",
+     "v": "Dl-C_Y2ISa8"
+    }
    ]
   },
   {
@@ -8550,6 +8598,18 @@
     {
      "name": "Park Ji-young",
      "job": "Producer"
+    }
+   ],
+   "ost": [
+    {
+     "t": "Close Your Eyes",
+     "a": "Hong Isaac",
+     "v": "63vAKKCmU34"
+    },
+    {
+     "t": "Meet Again",
+     "a": "SEJEONG",
+     "v": "uXgnkiiigug"
     }
    ]
   },
@@ -9009,6 +9069,18 @@
     "https://image.tmdb.org/t/p/w780/urKRigdnyltCutcrBzBa7TVnIKd.jpg",
     "https://image.tmdb.org/t/p/w780/fSfQ0BNKs9dcoVXWYUt12eGxtSc.jpg",
     "https://image.tmdb.org/t/p/w780/xJTF52J20Xh2UEWSDWROkYTuEKq.jpg"
+   ],
+   "ost": [
+    {
+     "t": "Ombra mai fu",
+     "a": "Choi Sung Hoon",
+     "v": "3FxGkUaeyDs"
+    },
+    {
+     "t": "Adrenaline",
+     "a": "SOLAR",
+     "v": "fTIhjBSVjOA"
+    }
    ]
   },
   {
@@ -9068,6 +9140,18 @@
     {
      "name": "Choi Ran",
      "job": "Screenplay"
+    }
+   ],
+   "ost": [
+    {
+     "t": "It's Okay",
+     "a": "Sojung",
+     "v": "rehldaiPB3M"
+    },
+    {
+     "t": "Duality",
+     "a": "Lee In",
+     "v": "4OyNr_wppoc"
     }
    ]
   },
@@ -9974,6 +10058,23 @@
     "https://image.tmdb.org/t/p/w780/g84kSk58IOcHML6TpazdYVV6UCG.jpg",
     "https://image.tmdb.org/t/p/w780/o1riXrTHqg7utv57G5fWiqzfH0r.jpg",
     "https://image.tmdb.org/t/p/w780/z6gL24DKupdaCBCAGlRBKdRcMq1.jpg"
+   ],
+   "ost": [
+    {
+     "t": "Wishes",
+     "a": "Jamie Miller",
+     "v": "dAuet8Ccr4o"
+    },
+    {
+     "t": "Friend",
+     "a": "Kim Hee Won",
+     "v": "QOXpT_0FWbw"
+    },
+    {
+     "t": "If You're Next to Me",
+     "a": "Sung Si Kyung",
+     "v": "x-Udnkedaec"
+    }
    ]
   },
   {
@@ -10838,6 +10939,18 @@
     "https://image.tmdb.org/t/p/w780/63qR37FtosVvJMtcTdawS05wp24.jpg",
     "https://image.tmdb.org/t/p/w780/hNzsRhwCt7tv0gevnXstMR0AbGV.jpg",
     "https://image.tmdb.org/t/p/w780/VZE3bk4hxMik7rKY5CrX6KDwKf.jpg"
+   ],
+   "ost": [
+    {
+     "t": "LA VIE",
+     "a": "SOLE",
+     "v": "HmZQykGeWcc"
+    },
+    {
+     "t": "Enough",
+     "a": "Zior Park",
+     "v": "AWdojTdz6QE"
+    }
    ]
   },
   {
@@ -11361,7 +11474,14 @@
     4.2
    ],
    "watched": "2023",
-   "pick": true
+   "pick": true,
+   "ost": [
+    {
+     "t": "Full Moon",
+     "a": "Kihyun (MONSTA X)",
+     "v": "vFwaGV2XACc"
+    }
+   ]
   },
   {
    "id": "see-you-in-my-19th-life",
@@ -11546,7 +11666,19 @@
     4.4
    ],
    "watched": "2024",
-   "pick": true
+   "pick": true,
+   "ost": [
+    {
+     "t": "Revenant",
+     "a": "Ali",
+     "v": "ObRcORoyLHg"
+    },
+    {
+     "t": "Empty Night",
+     "a": "Dasutt",
+     "v": "dGxLCzmp3YE"
+    }
+   ]
   },
   {
    "id": "celebrity",
@@ -12281,6 +12413,28 @@
     {
      "name": "Choi A-il",
      "job": "Creator"
+    }
+   ],
+   "ost": [
+    {
+     "t": "Our Night Is More Beautiful than Your Day",
+     "a": "NewJeans",
+     "v": "8yhKh2eGkcA"
+    },
+    {
+     "t": "Whenever, Wherever",
+     "a": "Roy Kim",
+     "v": "wxfV4vSSlGw"
+    },
+    {
+     "t": "With You",
+     "a": "WINTER",
+     "v": "A8QN0RH-6d8"
+    },
+    {
+     "t": "Say You Love Me",
+     "a": "Sam Kim",
+     "v": "-_s0uUS2bmc"
     }
    ]
   },
@@ -13747,6 +13901,18 @@
     "https://image.tmdb.org/t/p/w780/b6o3s8O5oyjLqU2RGfj9hOm1kHH.jpg",
     "https://image.tmdb.org/t/p/w780/n8VPmYPBDmq4NNVIdNL6WNryPog.jpg",
     "https://image.tmdb.org/t/p/w780/g1HxlSU7sSLEqcN77mtAgU4RKri.jpg"
+   ],
+   "ost": [
+    {
+     "t": "Boomerang",
+     "a": "Jessi",
+     "v": "3zDOk2-0Tf0"
+    },
+    {
+     "t": "Crossroad",
+     "a": "SUNMI",
+     "v": "JCtBatIqGHg"
+    }
    ]
   },
   {
@@ -14147,6 +14313,23 @@
     "https://image.tmdb.org/t/p/w780/c1UjEA7FOk3F1eEkzmyp96pjVJp.jpg",
     "https://image.tmdb.org/t/p/w780/spZAp60b9nrVfJ8B9bR0fP2Y0x2.jpg",
     "https://image.tmdb.org/t/p/w780/cedojN4hr054o8NIQtVMcfYU78D.jpg"
+   ],
+   "ost": [
+    {
+     "t": "See The Light",
+     "a": "Lim Hyunsik",
+     "v": "T1NSgx_7k70"
+    },
+    {
+     "t": "I Feel It Now",
+     "a": "Whee In",
+     "v": "q8eupRpyUDI"
+    },
+    {
+     "t": "Say My Name",
+     "a": "Yoo Yeon Seok",
+     "v": "Baz32HxMqJc"
+    }
    ]
   },
   {
@@ -14802,6 +14985,18 @@
     "https://image.tmdb.org/t/p/w780/zDkI9gm3OFP202UlM7wnM6pxpAt.jpg",
     "https://image.tmdb.org/t/p/w780/bxZLT0pnNi0rm4xgbkUWCvkYXLr.jpg",
     "https://image.tmdb.org/t/p/w780/aveSIWMxS62cqLyFSvG0phsg2OE.jpg"
+   ],
+   "ost": [
+    {
+     "t": "A-YO",
+     "a": "LUCY",
+     "v": "ldcQ3ByYZ2I"
+    },
+    {
+     "t": "Love Is You",
+     "a": "Kim PuReum",
+     "v": "UQfpHmQxe7Q"
+    }
    ]
   },
   {
@@ -15949,6 +16144,23 @@
      "name": "Jang Tae-yoo",
      "job": "Producer"
     }
+   ],
+   "ost": [
+    {
+     "t": "I Find You",
+     "a": "DOYOUNG",
+     "v": "Xk8Eyeh9GKI"
+    },
+    {
+     "t": "Stay With Me",
+     "a": "Huh Gak",
+     "v": "soc0JugzTAA"
+    },
+    {
+     "t": "KUNG",
+     "a": "Seo Da Hyun",
+     "v": "Lad77dh5FEk"
+    }
    ]
   },
   {
@@ -16553,6 +16765,13 @@
      "name": "Li Yi-fang",
      "job": "Screenplay"
     }
+   ],
+   "ost": [
+    {
+     "t": "Full OST (Willful, It's You, Serenade…)",
+     "a": "Mayday, Chris Lee, Mao Buyi",
+     "v": "1krS9qno6Qs"
+    }
    ]
   },
   {
@@ -16697,7 +16916,24 @@
     }
    ],
    "poster": "images/can-this-love-be-translated-1789783314325-q80m.jpg",
-   "pick": true
+   "pick": true,
+   "ost": [
+    {
+     "t": "Daydream",
+     "a": "WENDY",
+     "v": "gDqUyUxXFKg"
+    },
+    {
+     "t": "Love Language",
+     "a": "Kim Min Seok (MeloMance)",
+     "v": "ccbq5l511uU"
+    },
+    {
+     "t": "Promise",
+     "a": "Wonstein",
+     "v": "3pDOyx-u2HI"
+    }
+   ]
   },
   {
    "id": "the-art-of-sarah",
