@@ -540,6 +540,7 @@ async function runBatch(list, el){
    ask Google which models this key can use and switch to the newest Flash. */
 const RETIRED = /no longer available|not found|not supported|deprecated|is not available/i;
 let modelList = [];
+const deadModels = new Set();      /* retired or "not for new users" — never pick these again */
 async function listModels(){
   if (modelList.length) return modelList;
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(keys.gemini)}`);
@@ -554,15 +555,16 @@ async function listModels(){
   return names;
 }
 async function pickModel(){
-  const names = await listModels();
+  deadModels.add(keys.model || DEFAULT_MODEL);
+  const names = (await listModels()).filter(n=>!deadModels.has(n));
   if (!names.length) throw new Error("Couldn't find a Gemini model this key can use.");
   /* the well-trodden 2.5 Flash first: brand-new models often have tiny free quotas */
-  keys.model = names.find(n=>n==="gemini-2.5-flash") || names[0]; saveKeys();
+  keys.model = names[0]; saveKeys();
   return keys.model;
 }
 /* out of quota on this model? move to the next Flash model this key can use */
 async function nextModel(){
-  const names = await listModels();
+  const names = (await listModels()).filter(n=>!deadModels.has(n));
   const i = names.indexOf(keys.model);
   const nxt = names.slice(i+1).find(Boolean) || null;
   if (!nxt) return null;
@@ -963,6 +965,7 @@ window.KP = {
   hasGemini: ()=>!!keys.gemini,
   /* Gemini with Google Search switched on, for questions that need today's web */
   nextModel: ()=>nextModel(),
+  firstModel: async ()=>{ const n = (await listModels()).filter(x=>!deadModels.has(x)); if (n[0]){ keys.model = n[0]; saveKeys(); } return n[0]||null; },
   model: ()=>keys.model || DEFAULT_MODEL,
   searchGemini: async (prompt, noSearch)=>{
     if (!keys.gemini) throw new Error("No Gemini key yet — open the research desk and add one.");

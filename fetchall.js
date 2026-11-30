@@ -166,13 +166,19 @@ async function run(el, det, ost){
         else {
           const nxt = await KP.nextModel().catch(()=>null);
           if (nxt){ say("q", `This model is out of free searches — switching to ${E(nxt)}…`); }
-          else if (!noSearch){ noSearch = true; say("q", "Gemini's free web search is used up for today — carrying on without it. Songs come from Gemini's own knowledge, and every video is still checked with YouTube."); }
-          else { say("no", "Gemini's free quota is used up for today. Press Start again tomorrow and it carries on from here."); break; }
+          else if (!noSearch){ noSearch = true; await KP.firstModel().catch(()=>{});
+            say("q", "Gemini's free web search is used up — carrying on without it. Songs come from Gemini's own knowledge, and every video is still checked with YouTube."); }
+          else { say("no", "Your Gemini key has no free quota left on any model, so I've stopped. Tell Claude — it can find the songs another way."); break; }
           quotaHits = 0;
         }
         i--; n--; k--; continue;      /* try this drama again */
       }
-      else if (/key|permission|not found|not supported|no longer available|model/i.test(msg)){ say("no", "Stopped — Gemini can't run right now. Tell Claude what the message says."); break; }
+      else if (/no longer available|not found|not supported/i.test(msg)){
+        const nxt = await KP.nextModel().catch(()=>null);
+        if (nxt){ say("q", `That model is retired — switching to ${E(nxt)}…`); i--; n--; k--; continue; }
+        say("no", "Stopped — none of Gemini's models will take this key right now. Tell Claude what the message says."); break;
+      }
+      else if (/key|permission/i.test(msg)){ say("no", "Stopped — Gemini can't run right now. Tell Claude what the message says."); break; }
     }
     await wait(4500);       /* stay inside Gemini's free-tier limits */
   }
