@@ -13,7 +13,7 @@
 const E = s=>esc(String(s==null?"":s));
 const wait = ms=>new Promise(r=>setTimeout(r, ms));
 const norm = s=>String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "");
-let stop = false, noSearch = false, quotaHits = 0;
+let stop = false, noSearch = false, quotaHits = 0, busy = 0;
 
 /* ── checking a YouTube id is real and is the right song ──────── */
 async function lookVid(v){
@@ -159,6 +159,14 @@ async function run(el, det, ost){
     } catch(err){
       const msg = String(err.message||err);
       say("no", `✕ ${E(s.title)} — ${E(msg.slice(0,90))}`);
+      if (err.status===503 || /high demand|overloaded|unavailable|try again later/i.test(msg)){
+        busy = (busy||0) + 1;
+        if (busy <= 2){ say("q", "Gemini is busy — waiting 20 seconds and trying again…"); await wait(20000); i--; n--; k--; continue; }
+        busy = 0;
+        const nxt = await KP.nextModel().catch(()=>null);
+        if (nxt){ say("q", `Still busy — switching to ${E(nxt)}…`); i--; n--; k--; continue; }
+        say("no", "Gemini is too busy right now. Press Start again later and it carries on from here."); break;
+      }
       if (err.status===429 || /quota|rate|exhausted/i.test(msg)){
         quotaHits++;
         const perMinute = /per.?minute|retry in \d+(\.\d+)?s/i.test(msg) && !/limit: 0\b/.test(msg) && quotaHits < 3;
