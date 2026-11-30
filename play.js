@@ -149,12 +149,22 @@ const titleOpts = (s, n=3, ok)=>shuffle([{label:s.title, ok:true}, ...others(s, 
 
 function redact(text, s){
   let t = String(text||"");
-  const names = [...(s.cast||[]), ...(s.roles||[]), ...String(s.title).split(/[:–—-]/)].map(x=>String(x||"").trim()).filter(x=>x.length>2);
-  const parts = new Set();
-  names.forEach(n=>{ parts.add(n); n.split(/\s+/).forEach(w=>{ if (w.length>3) parts.add(w); }); });
+  const bar = m=>"█".repeat(Math.min(9, Math.max(4, m.length)));
+  const rx = n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  /* 1. the full title, and the names of the people in it */
+  const names = [...(s.cast||[]), ...(s.roles||[]).flatMap(r=>String(r).split("/"))].map(x=>String(x||"").trim()).filter(x=>x.length>2);
+  const parts = new Set([String(s.title)]);
+  names.forEach(n=>{ parts.add(n); n.split(/\s+/).forEach(w=>{ if (w.length>2 && /^[A-Z]/.test(w)) parts.add(w); }); });
   [...parts].sort((a,b)=>b.length-a.length).forEach(n=>{
-    const re = new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
-    t = t.replace(re, m=>"█".repeat(Math.min(9, Math.max(4, m.length))));
+    t = t.replace(new RegExp("\\b"+rx(n)+"\\b", "gi"), bar);
+  });
+  /* 2. any Korean-style name the cast list missed: "Jung Hae-seong", "Oh Soo-ah", "Hae-seong" */
+  t = t.replace(/\b[A-Z][a-z]{0,4}\s+[A-Z][a-z]+-[a-z]+\b/g, bar).replace(/\b[A-Z][a-z]+-[a-z]+\b/g, bar);
+  /* 3. title words only when they're used as a name (capitalised, not starting a sentence) —
+     so "undercover at a high school" stays readable */
+  const COMMON = /^(the|a|an|of|in|on|and|to|my|your|our|is|be|it|for|with|you|me|love|day|days|high|school|man|woman|girl|boy|life|world|time|good|bad|king|queen|new|one|two|first|last|summer|spring|night|home|house|game|class|city|story|dear|mr|ms)$/i;
+  String(s.title).split(/[^A-Za-z']+/).filter(w=>w.length>3 && !COMMON.test(w)).forEach(w=>{
+    t = t.replace(new RegExp("([^.!?]\\s)"+rx(w)+"\\b", "g"), (m,pre)=>pre+bar(w));
   });
   return t;
 }
