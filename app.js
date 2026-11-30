@@ -1462,13 +1462,18 @@ function wireChrome(){
   Object.keys(sel).forEach(k=>{ const el=$(k);
     if(el) el.addEventListener("change", e=>{ state[sel[k]]=e.target.value; renderView(); }); });
 
-  $("#addBtn").addEventListener("click", ()=>{
-    closeSheet("studioSheet");
+  /* + Add a show — the button sits on the home page, next to search */
+  window.kpOwnerAdd = ()=>{
     const t = prompt("What's it called?"); if (!t || !t.trim()) return;
     let id = slugify(t), n = 1;
     while (get(id)) { n++; id = slugify(t)+"-"+n; }
     DATA.shows.unshift({ id, title:t.trim(), year:thisYear(), status:"S" });
     setEdit(true); markDirty(); renderChrome(); go("show/"+id);
+  };
+  $("#addShowBtn").addEventListener("click", ()=>{
+    if (window.kpAddShow) return window.kpAddShow();
+    if (gh && gh.token) return window.kpOwnerAdd();
+    toast("Adding shows needs a diary — try again in a moment");
   });
 
   document.addEventListener("keydown", e=>{

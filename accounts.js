@@ -243,6 +243,14 @@ renderReader = function(){
   }
 };
 
+/* the "+ Add a show" button on the home page, for everyone */
+window.kpAddShow = async function(){
+  if (isOwner()){ if (mode!=="didi") await showDidi(); window.kpOwnerAdd(); return; }
+  if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return; }
+  if (mode!=="mine") await enterMine();
+  addOwn();
+};
+
 /* adding a drama that isn't on Didi's list */
 function addOwn(){
   const t = prompt("What's the drama called?"); if (!t || !t.trim()) return;
@@ -273,7 +281,6 @@ function renderAcct(){
   box.innerHTML = people + `<div class="acct-switch" role="group" aria-label="Whose diary">
       <button type="button" data-acct="mine" aria-pressed="${mode==="mine"}">My diary</button>
       <button type="button" data-acct="didi" aria-pressed="${mode==="didi"}">Didi's</button></div>
-    ${mode==="mine"?`<button type="button" class="acct-add" data-acct="add" title="Add a drama that isn't on the list">+ Add</button>`:""}
     <button type="button" class="acct-me" data-acct="menu" title="${esc(user.email)}">${name} ▾</button>`;
 }
 document.addEventListener("click", async e=>{
