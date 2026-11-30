@@ -325,7 +325,7 @@ function judge(s, cands){
   return {pick:null, confident:false, why:"no exact title match"};
 }
 async function details(c){
-  const d = await tmdb(`/${c.kind}/${c.id}`, {append_to_response:"videos,external_ids,credits"});
+  const d = await tmdb(`/${c.kind}/${c.id}`, {append_to_response:"videos,external_ids,credits,keywords"});
   const vids = ((d.videos||{}).results)||[];
   const trailer = vids.find(v=>v.site==="YouTube" && v.type==="Trailer")
                || vids.find(v=>v.site==="YouTube" && v.type==="Teaser")
@@ -352,8 +352,32 @@ async function details(c){
     imdbId:((d.external_ids||{}).imdb_id)||null,
     trailer:trailer ? "https://www.youtube.com/watch?v="+trailer.key : null,
     trailerName:trailer ? trailer.name : null,
-    cast, crew, isFilm:c.kind==="movie"
+    cast, crew, isFilm:c.kind==="movie",
+    genres:genresFrom(d)
   };
+}
+
+/* TMDB's genres, in the journal's own words. TMDB has no "Romance" for TV,
+   so the show's keywords fill in the K-drama ones (romance, school, revenge…). */
+const GENRE_MAP = {"Action & Adventure":"Action","Action":"Action","Adventure":"Action","Comedy":"Comedy",
+  "Crime":"Crime","Drama":"Drama","Family":"Family","Mystery":"Suspense","Thriller":"Suspense",
+  "Sci-Fi & Fantasy":"Fantasy","Fantasy":"Fantasy","Science Fiction":"Fantasy","Horror":"Horror",
+  "History":"Historical","Romance":"Romance","Music":"Musical","War & Politics":"Political","War":"Political",
+  "Soap":"Melodrama"};
+const KEYWORD_MAP = [[/romanc|love|first love|dating|marriage|wedding|kiss/,"Romance"],[/high school|school|student|teacher|university/,"School"],
+  [/revenge/,"Revenge"],[/doctor|hospital|medical|surgeon|nurse/,"Medical"],[/lawyer|court|prosecutor|legal|judge/,"Legal"],
+  [/workplace|office|company|ceo|secretary/,"Workplace"],[/murder|serial killer|detective|police|investigation/,"Crime"],
+  [/zombie/,"Zombie"],[/joseon|goryeo|historical|period drama|palace|ancient china|wuxia|xianxia/,"Historical"],
+  [/supernatural|time travel|ghost|fantasy|reincarnation|magic/,"Fantasy"],[/survival/,"Survival"],
+  [/psycholog/,"Psychological"],[/tragedy|tragic/,"Tragedy"]];
+function genresFrom(d){
+  const out = [];
+  const add = g=>{ if (g && !out.includes(g)) out.push(g); };
+  const kws = (((d.keywords||{}).results || (d.keywords||{}).keywords) || []).map(k=>String(k.name||"").toLowerCase());
+  KEYWORD_MAP.forEach(([re,g])=>{ if (g==="Romance" && kws.some(k=>re.test(k))) add(g); });
+  (d.genres||[]).forEach(g=>add(GENRE_MAP[g.name]));
+  KEYWORD_MAP.forEach(([re,g])=>{ if (kws.some(k=>re.test(k))) add(g); });
+  return out.slice(0,4).join(", ");
 }
 async function imdbRating(imdbId){
   if (!keys.omdb || !imdbId) return null;
@@ -386,6 +410,7 @@ async function apply(s, d){
   s.tmdbId = d.tmdbId;
   if (d.isFilm && !s.kind){ s.kind = "film"; touched.push("film"); }
   if (d.summary && !s.summary){ s.summary = d.summary; touched.push("summary"); }
+  if (d.genres && !s.genres){ s.genres = d.genres; touched.push("genres"); }
   if (d.episodes && !s.episodes){ s.episodes = d.episodes; touched.push("episodes"); }
   if (d.seasons && d.seasons>1 && !s.seasons) s.seasons = d.seasons;
   if (d.firstAir && !s.firstAir) s.firstAir = d.firstAir;
@@ -475,8 +500,9 @@ function nextInQueue(){
 
 /* ── batch ──────────────────────────────────────────────────── */
 function missingBits(s){
-  /* already looked up once: TMDB has nothing more for it (often no trailer) — don't keep asking */
-  if (s.tmdbId) return false;
+  /* already looked up once: TMDB has nothing more for it (often no trailer) — don't keep asking,
+     except for genres, which older lookups never filled */
+  if (s.tmdbId) return !s.genres;
   return !s.summary || !s.poster || !s.episodes || !(s.videos||[]).length
       || !s.network || !s.country || !(s.cast||[]).length;
 }
@@ -998,4 +1024,29 @@ if (actions){
   actions.appendChild(a); actions.appendChild(b);
   refreshDesk();
 }
+
+/* ── genres for shows that were looked up before genres were part of it ── */
+(function(){
+  let ran = false;
+  async function fillGenres(){
+    try { keys = Object.assign(keys, JSON.parse(localStorage.getItem(KEYS_KEY)||"{}")); } catch(e){}
+    if (ran || !keys.tmdb || !(typeof gh!=="undefined" && gh.token) || (window.kpMode && kpMode()!=="didi")) return;
+    const todo = DATA.shows.filter(s=>s.tmdbId && !s.genres);
+    if (!todo.length) return;
+    ran = true;
+    let n = 0;
+    for (const s of todo){
+      try {
+        const kind = s.kind==="film" ? "movie" : "tv";
+        const d = await tmdb(`/${kind}/${s.tmdbId}`, {append_to_response:"keywords"});
+        const g = genresFrom(d);
+        if (g && !s.genres){ s.genres = g; n++; }
+      } catch(e){}
+    }
+    if (n){ markDirty(); renderChrome(); if (openId) renderReader(); else renderView(); toast("Added genres to "+n+" show"+(n>1?"s":"")); }
+  }
+  const later = ()=>setTimeout(fillGenres, 3500);
+  const _b = window.kp_booted; window.kp_booted = function(){ const r = _b && _b.apply(this, arguments); later(); return r; };
+  const _o = window.kp_owner;  window.kp_owner  = function(){ const r = _o && _o.apply(this, arguments); later(); return r; };
+})();
 })();
