@@ -2,7 +2,7 @@
    Covers stay clean. Clicking a cover opens the drama.
    Laptop: right-click a cover.  Phone: press and hold a cover.
    The menu holds the status dots, stars, +1 ep, Finished,
-   and (on Didi's diary) pick, shortlist and poster.            */
+   and (on Didi's diary) pick and shortlist.            */
 (function(){
 const $m = ()=>document.getElementById("kpCtx");
 const ownerMode = ()=> !window.kpMode || window.kpMode()==="didi";
@@ -13,8 +13,6 @@ function menuFor(s){
   const extra = ownerMode() ? `<div class="ctx-row ctx-tools">
       <button type="button" class="qb" data-cx="pick">${s.pick?"★ Unpick":"☆ Didi's pick"}</button>
       <button type="button" class="qb" data-cx="list">+ Shortlist</button>
-      <button type="button" class="qb" data-cx="poster">${s.poster?"Replace poster":"Set poster"}</button>
-      ${s.poster?`<button type="button" class="qb" data-cx="noposter">✕ Poster</button>`:""}
     </div>` : "";
   return `<div class="ctx-head"><span class="ctx-title">${esc(s.title)}</span>
       <button type="button" class="ctx-x" data-cx="close" aria-label="Close">✕</button></div>
@@ -96,16 +94,6 @@ document.addEventListener("click", e=>{
     markDirty(); renderChrome(); renderView();
     toast(s.pick ? s.title+" is a pick" : s.title+" is no longer a pick"); closeMenu(); return; }
   if (cx==="list"){ addToShortlist(s.title); closeMenu(); return; }
-  if (cx==="noposter"){ removePoster(s); closeMenu(); return; }
-  if (cx==="poster"){
-    closeMenu();
-    pickFiles("image/*", false, f=>{
-      if (tooBig(f[0])) return;
-      forgetImage(s.poster);
-      s.poster = queueImage(s.id, f[0]); markDirty(); renderView();
-      toast("Poster set for "+s.title);
-    });
-    return; }
   /* status dots, stars, +1 ep, Finished are handled by boost.js — just tidy up after */
   if (b.closest(".qa")) setTimeout(closeMenu, 60);
 }, true);
