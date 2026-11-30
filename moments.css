@@ -1,0 +1,87 @@
+/* ═══ little drama moments ═══════════════════════════════════════ */
+.mo{position:fixed; bottom:18px; z-index:650; width:260px; height:160px; border:0; padding:0; cursor:pointer;
+  background:radial-gradient(ellipse 50% 50% at 50% 62%, #fff6e6 0 62%, #fff6e6cc 75%, #fff6e600 100%); filter:drop-shadow(0 10px 18px #3a10202e);
+  animation:moIn .5s ease both; -webkit-tap-highlight-color:transparent}
+.mo svg{width:100%; height:100%; overflow:visible; display:block}
+.mo.bye{animation:moOut .7s ease forwards}
+@keyframes moIn{from{opacity:0; transform:translateY(20px) scale(.9)} to{opacity:1; transform:none}}
+@keyframes moOut{to{opacity:0; transform:translateY(16px) scale(.92)}}
+.mo-tap{position:absolute; left:50%; bottom:-4px; transform:translateX(-50%); font-family:"Jost",sans-serif; font-size:10px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--oxblood); background:#fff6e6; border:1px solid var(--gold);
+  border-radius:40px; padding:3px 10px; white-space:nowrap; animation:moPulse 1.4s ease-in-out 2s infinite; opacity:0;
+  animation-fill-mode:both}
+@keyframes moPulse{0%{opacity:0; transform:translateX(-50%) scale(.9)} 20%,80%{opacity:1; transform:translateX(-50%) scale(1)} 100%{opacity:.85; transform:translateX(-50%) scale(1.05)}}
+.mo:hover .mo-tap{animation-play-state:paused; opacity:1}
+.mo:focus-visible{outline:2px solid var(--gold); outline-offset:4px; border-radius:12px}
+
+/* the two figures walk in from either side and meet in the middle */
+.mo-l{transform:translate(-30px, 10px); animation:moWalkL 1.8s cubic-bezier(.3,.7,.3,1) both}
+.mo-r{transform:translate(30px, 10px); animation:moWalkR 1.8s cubic-bezier(.3,.7,.3,1) both}
+@keyframes moWalkL{from{transform:translate(-160px, 10px)} to{transform:translate(-24px, 10px)}}
+@keyframes moWalkR{from{transform:translate(160px, 10px)} to{transform:translate(24px, 10px)}}
+.mo-walk{animation:moStep .32s ease-in-out 6 alternate}
+@keyframes moStep{from{transform:translateY(0) rotate(-2deg)} to{transform:translateY(-3px) rotate(2deg)}}
+.mo-l.from-sky{animation:moDrop 2s cubic-bezier(.3,.7,.3,1) both}
+@keyframes moDrop{from{transform:translate(-90px, -140px)} to{transform:translate(-24px, 10px)}}
+.mo-glide{animation:moGlideOff .6s ease 1.9s forwards}
+@keyframes moGlideOff{to{opacity:0; transform:translateY(-20px)}}
+.mo-r.poof{animation:moPoof .6s ease 1.1s both}
+@keyframes moPoof{from{opacity:0; transform:translate(24px, 10px) scale(.2)} 70%{opacity:1; transform:translate(24px, 10px) scale(1.15)} to{opacity:1; transform:translate(24px, 10px) scale(1)}}
+.mo-r.panel{animation:moPanel 1.2s ease .6s both}
+@keyframes moPanel{from{opacity:0; transform:translate(48px, 10px) scale(.6)} to{opacity:1; transform:translate(24px, 10px)}}
+
+/* props appear when they meet */
+.mo-pop{transform-origin:0 -50px; animation:moPop .5s cubic-bezier(.3,1.6,.5,1) 1.8s both}
+@keyframes moPop{from{opacity:0; transform:scale(0)} to{opacity:1; transform:scale(1)}}
+.mo-rain{animation:moRain .7s linear infinite}
+@keyframes moRain{from{transform:translateY(0)} to{transform:translateY(110px)}}
+.mo-snow{animation:moSnow 2.4s linear infinite}
+@keyframes moSnow{from{transform:translateY(0)} to{transform:translateY(120px)}}
+.mo-flame{animation:moFlame .4s ease-in-out infinite alternate, moBlow .3s ease 1.6s forwards}
+@keyframes moFlame{to{transform:scaleY(1.25)}}
+@keyframes moBlow{to{opacity:0}}
+.mo-whale{animation:moSwim 2.6s ease-in-out 1.6s both}
+@keyframes moSwim{from{opacity:0; transform:translateX(-90px)} 30%{opacity:1} to{opacity:1; transform:translateX(0)}}
+.mo-comet{animation:moComet 1.4s ease-out .2s both}
+@keyframes moComet{from{opacity:0; transform:translate(-80px,-30px)} 40%{opacity:1} to{opacity:0; transform:translate(60px,10px)}}
+.mo-fly{animation:moFly 3s ease-in-out 1.6s infinite alternate both}
+@keyframes moFly{from{transform:translate(-30px, 10px) rotate(-8deg)} to{transform:translate(30px, -8px) rotate(8deg)}}
+.mo-lift{animation:moLift 1s ease-in-out 1.8s 3 alternate both}
+@keyframes moLift{from{transform:translateY(16px)} to{transform:translateY(0)}}
+.mo-tail{transform-origin:-8px 24px; animation:moTail .8s ease-in-out infinite alternate}
+@keyframes moTail{to{transform:rotate(10deg)}}
+.mo-shades{animation:moShades .5s ease 2s forwards}
+@keyframes moShades{to{transform:translateY(-16px) rotate(-20deg); opacity:0}}
+.mo-salute{transform-origin:10px 14px; animation:moSalute .4s ease 1.8s both}
+@keyframes moSalute{from{transform:rotate(60deg)} to{transform:rotate(0)}}
+.mo-cross, .mo-redeye{animation:moGlow 1s ease-in-out 1.8s infinite alternate}
+@keyframes moGlow{to{filter:drop-shadow(0 0 4px #e2263c)}}
+.mo-doll{animation:moTurn 2.4s steps(1) 1.6s infinite}
+@keyframes moTurn{0%{transform:translate(0,-40px) scaleX(1)} 50%{transform:translate(0,-40px) scaleX(-1)}}
+.mo.freeze .mo-walk{animation:moStep .32s ease-in-out 5 alternate, moShiver .08s linear 2.2s 12 alternate}
+@keyframes moShiver{to{transform:translateX(1px)}}
+
+.mo:hover *, .mo:hover{animation-play-state:paused}
+.mo:hover .mo-rain, .mo:hover .mo-snow{animation-play-state:running}
+
+@media (max-width:640px){
+  .mo{width:190px; height:117px; bottom:96px}
+}
+@media (prefers-reduced-motion: reduce){ body:not(.fx-on) .mo{display:none} }
+
+/* ═══ the music player on phones: one slim strip ═════════════════ */
+@media (max-width:640px){
+  .radio.on{display:grid !important; grid-template-columns:112px 1fr auto; grid-template-areas:"vid info ctl";
+    align-items:center; column-gap:9px; left:8px; right:8px; bottom:8px; width:auto; padding:6px; border-radius:10px}
+  .radio .r-top{grid-area:info; display:block; min-width:0}
+  .radio .vinyl, .radio .r-kick, .radio .r-x{display:none}
+  .radio .r-song{font-size:12px; margin:0}
+  .radio .r-meta{font-size:10.5px}
+  .radio .r-video{grid-area:vid; width:112px; margin:0; aspect-ratio:16/9; border-radius:4px; overflow:hidden}
+  .radio .r-ctl{grid-area:ctl; margin:0; gap:4px; flex-wrap:nowrap}
+  .radio .r-ctl button{padding:0; width:30px; height:30px; display:grid; place-items:center; font-size:11px}
+  .radio .r-ctl [data-r="prev"], .radio .r-ctl .r-open, .radio .r-ctl .r-auto, .radio .r-ctl .r-min{display:none}
+  .radio .r-ctl::after{content:""}
+  .radio .r-ctl .r-close-m{display:grid}
+}
+.r-close-m{display:none}

@@ -98,6 +98,7 @@ function dock(){
         <button type="button" data-r="open" class="r-open" aria-label="Open this drama">Open</button>
         <button type="button" data-r="auto" class="r-auto" aria-pressed="${auto}" title="Play a drama's OST as soon as you open it">♪ Auto</button>
         <button type="button" data-r="min" class="r-min" aria-label="Make the player smaller">▾</button>
+        <button type="button" data-r="close" class="r-close-m" aria-label="Stop and close">×</button>
       </div>`;
     document.body.appendChild(el);
     el.addEventListener("click", e=>{

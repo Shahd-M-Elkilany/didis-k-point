@@ -150,7 +150,7 @@ const _merged = window.kp_merged;
 window.kp_merged = function(){ if (_merged) _merged.apply(this, arguments); snapshot(); };
 const _booted = window.kp_booted;
 window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); snapshot();
-  setTimeout(addToggle, 500); whenCalm(()=>{ if (on) welcome(); }); scheduleCameo(7000); setTimeout(gatherStills, 8000); return r; };
+  setTimeout(addToggle, 500); whenCalm(()=>{ if (on) welcome(); }); scheduleCameo(7000);  return r; };
 /* wait for posters to load and the page to go quiet before the petals start */
 function whenCalm(fn){
   const go = ()=> ("requestIdleCallback" in window) ? requestIdleCallback(()=>setTimeout(fn, 150), {timeout:2000}) : setTimeout(fn, 800);
@@ -378,7 +378,7 @@ const CAMEOS = [
       <path d="M-8 -14 h16 v-6 h-16z" fill="#fff"/><path d="M-2 -19 h4 v4 h-4z" fill="#e2263c"/></svg>` }
 ];
 let cameoTimer = null, cameoOut = false, cameoEl = null;
-function scheduleCameo(ms){ clearTimeout(cameoTimer); cameoTimer = setTimeout(cameo, ms || R(27000, 33000)); }
+function scheduleCameo(ms){ if (window.kpMomentsReady) return; clearTimeout(cameoTimer); cameoTimer = setTimeout(cameo, ms || R(27000, 33000)); }
 function retire(el){ if (!el) return; el.remove(); if (cameoEl===el){ cameoEl = null; cameoOut = false; scheduleCameo(); } }
 let lastKey = "";
 function stillOf(c){
@@ -424,6 +424,8 @@ function cameo(force){
   setTimeout(()=>{ if (el.isConnected && !el.matches(":hover")) retire(el); }, (secs+3)*1000);
 }
 window.kpCameo = cameo;
+/* hearts and stars for the drama moments */
+window.kpBurstAt = (x, y, big)=>burst(x, y, ["heart","star","petal"], big?46:22, [PAL.pink,PAL.rose,PAL.gold,PAL.cream], big?7:4);
 
 /* little notes rising off the record while a song plays */
 setInterval(()=>{
@@ -535,9 +537,9 @@ const SECRETS = {
     floatText("사랑해 ♡", W/2, H/2, PAL.pink, 46); },
   fighting: ()=>{ floatText("화이팅!!", W/2, H/2, PAL.gold, 54); burst(W/2, H/2, ["conf","star"], 90, [PAL.gold,PAL.pink,PAL.sky,PAL.cream], 11); },
   daebak: ()=>{ fireworks(); floatText("대박!", W/2, H*.4, PAL.goldL, 60); },
-  oppa: ()=>{ cameoOut = false; cameo("runner"); floatText("오빠~", W/2, H/2, PAL.rose, 40); },
+  oppa: ()=>{ if (window.kpMoment) window.kpMoment("lovely-runner"); floatText("오빠~", W/2, H/2, PAL.rose, 40); },
   aigoo: ()=>{ petalRain(60); floatText("아이고…", W/2, H/2, PAL.cream, 40); },
-  kdrama: ()=>{ CAMEOS.forEach((c,i)=>setTimeout(()=>{ cameoOut = false; cameo(c.key); }, i*1400)); }
+  kdrama: ()=>{ if (window.kpMomentParade) window.kpMomentParade(); }
 };
 document.addEventListener("keydown", e=>{
   if (!on || e.metaKey || e.ctrlKey || e.altKey || typingInField() || e.key.length!==1) return;
