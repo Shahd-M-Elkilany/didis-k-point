@@ -15646,6 +15646,44 @@
      "url": "https://www.youtube.com/watch?v=oqxAJKy0ii4",
      "title": "Official Trailer [Subtitled]"
     }
+   ],
+   "cast": [
+    "Lee Jung-jae",
+    "Yim Si-wan",
+    "Wi Ha-jun",
+    "Jo Yuri",
+    "Lee Byung-hun",
+    "Park Gyu-young"
+   ],
+   "roles": [
+    "Seong Gi-hun / Player 456",
+    "Lee Myung-gi / Player 333",
+    "Detective Hwang Jun-ho",
+    "Kim Jun-hee / Player 222",
+    "Front Man / Hwang In-ho",
+    "Kang No-eul / Guard 011"
+   ],
+   "crew": [
+    {
+     "name": "Hwang Dong-hyuk",
+     "job": "Creator"
+    },
+    {
+     "name": "Jung Jae-il",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Park Min-joo",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Kim Sung-soo",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Hwang Dong-hyuk",
+     "job": "Executive Producer"
+    }
    ]
   },
   {
@@ -18151,7 +18189,45 @@
      "title": "Official Trailer [Subtitled]"
     }
    ],
-   "watched": "2026-01"
+   "watched": "2026-01",
+   "cast": [
+    "Lee Ju-bin",
+    "Ahn Bo-hyun",
+    "Cha Seo-won",
+    "Cho Jun-young",
+    "Lee Jae-in",
+    "Na Young-hee"
+   ],
+   "roles": [
+    "Yoon Bom",
+    "Seon Jae-gyu",
+    "Choi Yi-joon",
+    "Seon Han-gyeol",
+    "Choi Se-jin",
+    "Jeong Nan-hee"
+   ],
+   "crew": [
+    {
+     "name": "Kim A-jung",
+     "job": "Creator"
+    },
+    {
+     "name": "Park Won-gook",
+     "job": "Director"
+    },
+    {
+     "name": "Baek Min‑a",
+     "job": "Novel"
+    },
+    {
+     "name": "Kim Chang-mi",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Yun Na‑hyeon",
+     "job": "Producer"
+    }
+   ]
   },
   {
    "id": "honor",
