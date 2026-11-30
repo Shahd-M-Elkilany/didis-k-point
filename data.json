@@ -3430,7 +3430,11 @@
   "Kim A-jung": {},
   "Baek Min‑a": {},
   "Kim Chang-mi": {},
-  "Yun Na‑hyeon": {}
+  "Yun Na‑hyeon": {},
+  "Jang Young-gyu": {
+   "p": "/rfYABsdLHLwGGtJYQlbk3TxngdT.jpg"
+  },
+  "Son Sang-bum": {}
  },
  "shows": [
   {
@@ -11932,6 +11936,44 @@
      "url": "https://www.youtube.com/watch?v=Gebl7um3jUg",
      "title": "Official Trailer [Subtitled]"
     }
+   ],
+   "cast": [
+    "Go Hyun-jung",
+    "Nana",
+    "Lee Han-byeol",
+    "Ahn Jae-hong",
+    "Yeom Hye-ran",
+    "Kim Ga-hee"
+   ],
+   "roles": [
+    "Kim Mo-mi",
+    "Kim Mo-mi",
+    "Kim Mo-mi",
+    "Ju Oh-nam",
+    "Kim Kyung-ja",
+    "Yoo Sang-sun"
+   ],
+   "crew": [
+    {
+     "name": "Kim Yong-hoon",
+     "job": "Creator"
+    },
+    {
+     "name": "Jang Young-gyu",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Jin Il-kyu",
+     "job": "Producer"
+    },
+    {
+     "name": "Moon Seok-hwan",
+     "job": "Executive Producer"
+    },
+    {
+     "name": "Son Sang-bum",
+     "job": "Executive Producer"
+    }
    ]
   },
   {
@@ -16637,7 +16679,33 @@
    "episodes": 12,
    "firstAir": "2025-09-20",
    "lastAir": "2025-10-26",
-   "poster": "images/walking-on-thin-ice-1789522488883-t8tc.jpg"
+   "poster": "images/walking-on-thin-ice-1789522488883-t8tc.jpg",
+   "cast": [
+    "Lee Young-ae",
+    "Kim Young-kwang",
+    "Park Yong-woo",
+    "Lee Soo-bin",
+    "Jo Yeon-hee",
+    "Hwang Jae-yeol"
+   ],
+   "roles": [
+    "Kang Eun-soo",
+    "Lee Kyung",
+    "Jang Tae-gu",
+    "Park Do-jin",
+    "Yang Mi-yeon",
+    "Detective Park"
+   ],
+   "crew": [
+    {
+     "name": "Song Hyun-wook",
+     "job": "Director"
+    },
+    {
+     "name": "Jeon Yeong-shin",
+     "job": "Writer"
+    }
+   ]
   },
   {
    "id": "confidence-queen",
@@ -16653,7 +16721,27 @@
    "episodes": 12,
    "firstAir": "2025-09-06",
    "lastAir": "2025-10-12",
-   "poster": "images/confidence-queen-1789521117014-5q7b.jpg"
+   "poster": "images/confidence-queen-1789521117014-5q7b.jpg",
+   "cast": [
+    "Park Min-young",
+    "Park Hee-soon",
+    "Joo Jong-hyuk"
+   ],
+   "roles": [
+    "Yoon Yi-rang",
+    "James",
+    "Myung Gu-ho"
+   ],
+   "crew": [
+    {
+     "name": "Nam Ki-hoon",
+     "job": "Director"
+    },
+    {
+     "name": "Hong Seung-hyeon",
+     "job": "Writer"
+    }
+   ]
   },
   {
    "id": "would-you-marry-me",
@@ -16674,6 +16762,32 @@
     {
      "url": "https://www.youtube.com/watch?v=g5PBlF0fgJQ",
      "title": "Would You Marry Me? | Teaser Trailer #2 | Disney+ Singapore"
+    }
+   ],
+   "cast": [
+    "Choi Woo-shik",
+    "Jung So-min",
+    "Shin Seul-ki",
+    "Bae Na-ra",
+    "Seo Bum-jun",
+    "Moon Seung-you"
+   ],
+   "roles": [
+    "Kim Woo-ju",
+    "Yoo Me-ri",
+    "Yoon Jin-kyung",
+    "Baek Sang-hyeon",
+    "Kim Woo-ju",
+    "Kim Jin-hwa"
+   ],
+   "crew": [
+    {
+     "name": "Hwang In Hyeok",
+     "job": "Creator"
+    },
+    {
+     "name": "Song Hyun-wook",
+     "job": "Creator"
     }
    ]
   },
@@ -16849,7 +16963,37 @@
      "title": "Trailer [English Subtitles]"
     }
    ],
-   "watched": "2026-03"
+   "watched": "2026-03",
+   "cast": [
+    "Yu Shuxin",
+    "He Yu"
+   ],
+   "roles": [
+    "Jiang Mu",
+    "Jin Zhao"
+   ],
+   "crew": [
+    {
+     "name": "Shi Jiuyuan",
+     "job": "Novel"
+    },
+    {
+     "name": "Yu Chung-chung",
+     "job": "Director"
+    },
+    {
+     "name": "Zhao Xiaolei",
+     "job": "Director"
+    },
+    {
+     "name": "Ma Ming",
+     "job": "Director"
+    },
+    {
+     "name": "Xu Ling Ling",
+     "job": "Director"
+    }
+   ]
   },
   {
    "id": "can-this-love-be-translated",
