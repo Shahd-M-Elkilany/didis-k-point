@@ -55,3 +55,19 @@
 .fa-row input{margin-top:4px}
 .fa-run{margin-top:16px}
 .r-ctl .r-auto{white-space:nowrap}
+
+/* phones: a compact player — song on top, video and buttons side by side */
+@media (max-width:640px){
+  .radio{left:8px; right:8px; bottom:8px; width:auto; padding:9px 10px}
+  .radio.on{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"top top" "vid ctl"; column-gap:10px}
+  .radio .r-top{grid-area:top; gap:9px}
+  .radio .vinyl{width:40px; height:40px}
+  .radio .vinyl-label{inset:12px}
+  .radio .r-song{font-size:13px; margin:1px 0}
+  .radio .r-meta{font-size:11px}
+  .radio .r-video{grid-area:vid; width:200px; margin-top:8px}
+  .radio .r-ctl{grid-area:ctl; margin-top:8px; flex-wrap:wrap; align-content:center; justify-content:center; gap:6px}
+  .radio .r-ctl .r-open{margin-left:0}
+  .radio .r-min{display:none}
+  .radio.mini{width:auto; left:8px}
+}
