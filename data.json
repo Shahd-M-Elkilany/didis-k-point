@@ -3581,7 +3581,8 @@
      "title": "Main Trailer"
     }
    ],
-   "touched": "2026-10-28"
+   "touched": "2026-10-28",
+   "pick": true
   },
   {
    "id": "doctor-x",
