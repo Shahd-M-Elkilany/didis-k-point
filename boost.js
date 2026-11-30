@@ -472,7 +472,7 @@ function switcher(){
     ${[["grid","Grid"],["wall","Cover wall"],["board","Board"]].map(([k,n])=>
       `<button type="button" data-layout="${k}" aria-pressed="${layout===k}">${n}</button>`).join("")}
     ${canHover?`<button type="button" class="prev-t" data-previews aria-pressed="${previews}"
-      title="Play a muted trailer when you rest on a cover">▶ Previews ${previews?"on":"off"}</button>`:""}
+      title="Play a muted trailer in the story panel when you rest on a cover">▶ Previews ${previews?"on":"off"}</button>`:""}
   </span>`;
 }
 document.addEventListener("click", e=>{
@@ -664,7 +664,8 @@ function trailerId(s){
 }
 function stopPreview(){
   clearTimeout(hoverTimer); hoverTimer = null;
-  if (hoverEl){ const t = hoverEl.querySelector(".tprev"); if (t) t.remove(); hoverEl = null; }
+  document.querySelectorAll(".fx-trailer").forEach(t=>t.remove());
+  hoverEl = null;
 }
 if (canHover){
   document.addEventListener("mouseover", e=>{
@@ -675,12 +676,17 @@ if (canHover){
     const card = cover.closest("[data-id]"); const s = card && get(card.dataset.id);
     const id = s && trailerId(s); if (!id) return;
     hoverEl = cover;
+    /* the trailer plays in the story panel beside the poster, never on the poster itself */
     hoverTimer = setTimeout(()=>{
       if (hoverEl!==cover) return;
-      cover.insertAdjacentHTML("beforeend", `<div class="tprev"><iframe tabindex="-1" title=""
+      const tip = document.querySelector(".fx-story.on");
+      if (!tip) return;
+      tip.insertAdjacentHTML("afterbegin", `<div class="fx-trailer"><iframe tabindex="-1" title=""
         src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${esc(id)}&rel=0&modestbranding=1&iv_load_policy=3"
         allow="autoplay; encrypted-media"></iframe></div>`);
-    }, 750);
+      const r = tip.getBoundingClientRect();
+      if (r.bottom > innerHeight-10) tip.style.top = Math.max(10, innerHeight-10-r.height)+"px";
+    }, 900);
   });
   document.addEventListener("mouseout", e=>{
     if (!hoverEl) return;
