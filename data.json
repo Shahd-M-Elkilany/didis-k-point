@@ -5,13 +5,7 @@
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
-  "we are all trying here",
-  "A Shop for Killers",
-  "100 days of deception",
-  "doctor x",
-  "merry berry love",
-  "love in disguise",
-  "the lament of autumn"
+  "we are all trying here"
  ],
  "people": {
   "Ji Chang-wook": {
