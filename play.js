@@ -336,70 +336,67 @@ const TRIVIA = {
 
 /* ═══ tier list ═════════════════════════════════════════════════ */
 const TIERS = [["S","#A81E5B"],["A","#C9963F"],["B","#2F6B8F"],["C","#6E4A8E"],["D","#5b5555"]];
+const TIER_N = 15;
 function tierPools(){
   const gs = {};
   DATA.shows.forEach(s=>genresOf(s).forEach(g=>{ gs[g]=(gs[g]||0)+1; }));
   const topG = Object.entries(gs).filter(([,n])=>n>=8).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([g])=>g);
-  const pools = [
+  const scored = ()=>DATA.shows.filter(s=>myScore(s)!=null).sort((a,b)=>myScore(b)-myScore(a));
+  /* each pool is a big bucket; every time you open one, 15 are drawn at random */
+  return [
     {k:"watched", name:(whose()==="you"?"Your":"Didi's")+" finished dramas", list:()=>DATA.shows.filter(s=>s.status==="W")},
-    {k:"top",     name:"The top-rated 20", list:()=>DATA.shows.filter(s=>myScore(s)!=null).sort((a,b)=>myScore(b)-myScore(a))},
-    {k:"new",     name:"The newest 20", list:()=>DATA.shows.slice().sort((a,b)=>(b.year||0)-(a.year||0))},
-    {k:"random",  name:"A random 15", list:()=>shuffle(DATA.shows).slice(0,15)},
-    ...topG.map(g=>({k:"g:"+g, name:g+" dramas", list:()=>DATA.shows.filter(s=>genresOf(s).includes(g) && myScore(s)!=null).sort((a,b)=>myScore(b)-myScore(a))}))
+    {k:"top",     name:"Top-rated favourites", list:()=>scored().slice(0, 45)},
+    {k:"new",     name:"The newest dramas", list:()=>DATA.shows.slice().sort((a,b)=>(b.year||0)-(a.year||0)).slice(0, 45)},
+    {k:"random",  name:"Anything goes", list:()=>DATA.shows.slice()},
+    ...topG.map(g=>({k:"g:"+g, name:g+" dramas", list:()=>DATA.shows.filter(s=>genresOf(s).includes(g))}))
   ];
-  return pools;
 }
-function tierSaved(){ try { return JSON.parse(localStorage.getItem(TIER_KEY)||"{}"); } catch(e){ return {}; } }
-function tierSave(){ const all = tierSaved(); all[game.pool] = {name:game.name, rows:game.rows}; try { localStorage.setItem(TIER_KEY, JSON.stringify(all)); } catch(e){} }
 
 function renderTier(){
   const g = game, page = $p();
   if (g.stage==="pick"){
-    const saved = tierSaved();
     page.innerHTML = `
       <div class="pagehead pl-head"><h2 class="pagetitle">🏆 Tier list</h2>
-        <div class="pl-bar"><span>Pick what to rank</span><button type="button" class="mini" data-pl="quit">Back to games</button></div></div>
+        <div class="pl-bar"><span>Pick what to rank — you get ${TIER_N} random dramas from it, different every time</span>
+          <button type="button" class="mini" data-pl="quit">Back to games</button></div></div>
       <div class="pl-pools">${tierPools().map(p=>`<button type="button" class="pl-pool" data-pool="${esc(p.k)}">
-        <b>${esc(p.name)}</b>${saved[p.k]?`<em>continue your list</em>`:""}</button>`).join("")}</div>`;
+        <b>${esc(p.name)}</b><em>${p.list().length} to draw from</em></button>`).join("")}</div>`;
     return;
   }
-  const byId = id=>get(id);
-  const tile = id=>{ const s = byId(id); if (!s) return "";
+  const tile = id=>{ const s = get(id); if (!s) return "";
     return `<div class="tl-it${g.sel===id?" sel":""}" draggable="true" data-tid="${esc(id)}" title="${esc(s.title)}">${thumb(s,"tl-img")}<span>${esc(s.title)}</span></div>`; };
+  const selS = g.sel && get(g.sel);
   page.innerHTML = `
     <div class="pagehead pl-head"><h2 class="pagetitle">🏆 ${esc(g.name)}</h2>
-      <div class="pl-bar"><span class="fine">${matchMedia("(hover:none)").matches ? "Tap a poster, then tap a row." : "Drag posters into a row — or click one, then click a row."}</span>
+      <div class="pl-bar">
+        <button type="button" class="mini" data-pl="tierreset">🔀 New dramas</button>
         <button type="button" class="mini" data-pl="tierimg">⬇ Save as image</button>
-        <button type="button" class="mini" data-pl="tierreset">Start over</button>
         <button type="button" class="mini" data-pl="tierback">Another list</button>
-        <button type="button" class="mini" data-pl="quit">Back to games</button></div></div>
+        <button type="button" class="mini" data-pl="quit">Back to games</button></div>
+      <p class="fine tl-help">Tap a poster, then tap its tier. ${matchMedia("(hover:none)").matches?"":"Or drag it straight into a row."}</p></div>
     <div class="tl" id="tierBoard">
+      <div class="tl-tray-wrap"><div class="tl-row tl-tray" data-row="tray"><div class="tl-lab tl-lab-tray">To rank</div>
+        <div class="tl-drop tl-strip" data-row="tray">${(g.rows.tray||[]).map(tile).join("") || `<p class="fine tl-done">All ranked! 🎉 Save it as an image, or shuffle new dramas.</p>`}</div></div></div>
       ${TIERS.map(([t,c])=>`<div class="tl-row" data-row="${t}"><div class="tl-lab" style="background:${c}">${t}</div>
         <div class="tl-drop" data-row="${t}">${(g.rows[t]||[]).map(tile).join("")}</div></div>`).join("")}
-      <div class="tl-row tl-tray" data-row="tray"><div class="tl-lab tl-lab-tray">Unranked</div>
-        <div class="tl-drop" data-row="tray">${(g.rows.tray||[]).map(tile).join("") || `<p class="fine">All ranked! 🎉</p>`}</div></div>
-    </div>`;
+    </div>
+    ${selS?`<div class="tl-send" role="toolbar">
+      <span class="tl-send-t">${thumb(selS,"tl-send-img")}<b>${esc(selS.title)}</b></span>
+      <span class="tl-send-b">${TIERS.map(([t,c])=>`<button type="button" class="tl-send-btn" data-send="${t}" style="background:${c}">${t}</button>`).join("")}
+        ${(g.rows.tray||[]).includes(g.sel)?"":`<button type="button" class="tl-send-btn tl-send-back" data-send="tray" title="Back to unranked">↩</button>`}</span>
+    </div>`:""}`;
 }
 function tierOpen(k){
   const p = tierPools().find(x=>x.k===k); if (!p) return;
-  const saved = tierSaved()[k];
-  let rows;
-  if (saved && saved.rows){
-    rows = saved.rows;
-    const ids = new Set(DATA.shows.map(s=>s.id));
-    Object.keys(rows).forEach(r=>{ rows[r] = (rows[r]||[]).filter(id=>ids.has(id)); });
-  } else {
-    rows = {S:[],A:[],B:[],C:[],D:[], tray:p.list().slice(0,20).map(s=>s.id)};
-  }
-  if (!rows.tray) rows.tray = [];
+  const rows = {S:[],A:[],B:[],C:[],D:[], tray:shuffle(p.list()).slice(0, TIER_N).map(s=>s.id)};
   game = {k:"tier", stage:"board", pool:k, name:p.name, rows, sel:null};
-  renderTier();
+  renderTier(); window.scrollTo({top:0});
 }
 function tierMove(id, to){
   const rows = game.rows;
   Object.keys(rows).forEach(r=>{ rows[r] = rows[r].filter(x=>x!==id); });
   (rows[to] = rows[to]||[]).push(id);
-  game.sel = null; tierSave(); renderTier();
+  game.sel = null; renderTier();
 }
 async function tierImage(){
   const W = 1080, rowH = 200, pad = 16, th = 168, tw = 120;
@@ -522,8 +519,9 @@ function snipPlay(){
 /* ═══ clicks ═════════════════════════════════════════════════════ */
 document.addEventListener("click", e=>{
   if (view!=="play") return;
-  const t = e.target.closest && e.target.closest("[data-game],[data-pl],[data-opt],[data-pool],.tl-it,.tl-drop");
+  const t = e.target.closest && e.target.closest("[data-game],[data-pl],[data-opt],[data-pool],[data-send],.tl-it,.tl-drop");
   if (!t) return;
+  if (t.dataset.send && game && game.sel){ tierMove(game.sel, t.dataset.send); return; }
   if (t.dataset.game){ start(t.dataset.game); return; }
   if (t.dataset.opt!=null){ answer(+t.dataset.opt); return; }
   if (t.dataset.pool){ tierOpen(t.dataset.pool); return; }
@@ -534,7 +532,7 @@ document.addEventListener("click", e=>{
   if (a==="snip"){ snipPlay(); return; }
   if (a==="hint"){ const q = game.qs[game.i]; q.shown = (q.shown||0)+1; renderRound(); return; }
   if (a==="tierback"){ game = {k:"tier", stage:"pick"}; renderTier(); return; }
-  if (a==="tierreset"){ const all = tierSaved(); delete all[game.pool]; try { localStorage.setItem(TIER_KEY, JSON.stringify(all)); } catch(e){} tierOpen(game.pool); return; }
+  if (a==="tierreset"){ tierOpen(game.pool); return; }
   if (a==="tierimg"){ tierImage(); return; }
   if (t.classList.contains("tl-it")){ e.stopPropagation(); game.sel = game.sel===t.dataset.tid ? null : t.dataset.tid; renderTier(); return; }
   if (t.classList.contains("tl-drop") && game && game.sel){ tierMove(game.sel, t.dataset.row); return; }
@@ -548,6 +546,11 @@ document.addEventListener("dragstart", e=>{
   it.classList.add("dragging");
 }, true);
 document.addEventListener("dragover", e=>{
+  if (e.dataTransfer && e.dataTransfer.types.includes("text/kp-tier")){
+    const edge = 110;
+    if (e.clientY < edge) window.scrollBy(0, -Math.ceil((edge-e.clientY)/4));
+    else if (e.clientY > innerHeight-edge) window.scrollBy(0, Math.ceil((e.clientY-(innerHeight-edge))/4));
+  }
   const d = e.target.closest && e.target.closest(".tl-drop"); if (!d || !e.dataTransfer.types.includes("text/kp-tier")) return;
   e.preventDefault(); d.classList.add("over");
 });
