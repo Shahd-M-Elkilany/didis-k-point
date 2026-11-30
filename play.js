@@ -228,7 +228,8 @@ const MAKERS = {
       src="https://www.youtube-nocookie.com/embed/${esc(song.v)}?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe></div>`;
     return { points:3, shown:0, sid:s.id, snippet:{v:song.v, start:40},
       prompt:`<p class="pl-ask">Listen… which drama is this song from?</p>
-        <div class="pl-snip"><div class="pl-snip-box" id="plSnipBox"><div id="plSnipHost"></div></div>
+        <div class="pl-snip"><div class="pl-snip-box" id="plSnipBox"><div id="plSnipHost"></div>
+          <div class="pl-vinyl" aria-hidden="true"><i></i><span>♪ listening…</span></div></div>
           <button type="button" class="btn solid pl-snip-btn" data-pl="snip">▶ Play 3 seconds</button>
           <p class="fine pl-snip-note">Guess any time. After 3 seconds it's worth 3 points, after 5 it's 2, after 10 it's 1.</p></div>`,
       options:shuffle([s, ...others(s, 3, x=>(x.ost||[]).length>0)]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
