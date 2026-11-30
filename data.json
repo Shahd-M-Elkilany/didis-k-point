@@ -3883,7 +3883,14 @@
     }
    ],
    "touched": "2026-11-30",
-   "watched": "2026-11"
+   "watched": "2026-11",
+   "ost": [
+    {
+     "t": "Drawn",
+     "a": "THAMA",
+     "v": "A6nnbzzaigQ"
+    }
+   ]
   },
   {
    "id": "scandel",
@@ -4316,6 +4323,23 @@
     {
      "name": "Yoo Soo-ji",
      "job": "Creator"
+    }
+   ],
+   "ost": [
+    {
+     "t": "Stay",
+     "a": "LUCY",
+     "v": "oWerNiKLhx0"
+    },
+    {
+     "t": "Somewhere in Between",
+     "a": "Sondia",
+     "v": "tK2TYMAm_So"
+    },
+    {
+     "t": "Day and Night",
+     "a": "V01D",
+     "v": "wLMJLcSNab4"
     }
    ]
   },
@@ -17411,6 +17435,28 @@
      "name": "Choi Ja-won",
      "job": "Writer"
     }
+   ],
+   "ost": [
+    {
+     "t": "Run & Run",
+     "a": "LIM KIM",
+     "v": "LcASwGx3sLA"
+    },
+    {
+     "t": "Insane",
+     "a": "Elaine",
+     "v": "puoLDKLTEcY"
+    },
+    {
+     "t": "Devil's Angel",
+     "a": "MINNIE",
+     "v": "cMLWsYcwNaA"
+    },
+    {
+     "t": "Ego",
+     "a": "COCONA",
+     "v": "LyS1bPoTaZk"
+    }
    ]
   },
   {
@@ -18185,7 +18231,14 @@
     }
    ],
    "poster": "images/the-art-of-sarah-1789783187353-o11z.jpg",
-   "pick": true
+   "pick": true,
+   "ost": [
+    {
+     "t": "The Birth of Sarah",
+     "a": "Hwang Sang Jun",
+     "v": "yMT2ywTbbGw"
+    }
+   ]
   },
   {
    "id": "undercover-miss-hong",
