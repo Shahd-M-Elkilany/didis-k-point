@@ -47,7 +47,15 @@ window.kp_dirty = function(snap){
   schedule();
 };
 window.kp_merged = function(){ lastSnap = JSON.stringify(DATA); };
-window.kp_owner = function(){ syncOwner(); if (openId) renderReader(); else renderView(); schedule(800); addStudioButtons(); };
+window.kp_owner = function(){
+  syncOwner(); if (openId) renderReader(); else renderView(); schedule(800); addStudioButtons();
+  /* just unlocked: swap in GitHub's newest copy, so nothing is edited on top of an old one */
+  if (isOwner() && !dirty) freshData().then(d=>{
+    if (!d || dirty) return;
+    DATA = d; BASE = JSON.stringify(d); lastSnap = BASE;
+    renderChrome(); if (openId) renderReader(); else renderView();
+  });
+};
 
 function undo(){
   const e = undoStack.pop();

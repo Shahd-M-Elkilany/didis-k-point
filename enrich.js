@@ -475,6 +475,8 @@ function nextInQueue(){
 
 /* ── batch ──────────────────────────────────────────────────── */
 function missingBits(s){
+  /* already looked up once: TMDB has nothing more for it (often no trailer) — don't keep asking */
+  if (s.tmdbId) return false;
   return !s.summary || !s.poster || !s.episodes || !(s.videos||[]).length
       || !s.network || !s.country || !(s.cast||[]).length;
 }

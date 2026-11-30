@@ -164,11 +164,7 @@ async function idbAll(){
   try { gh = Object.assign(gh, JSON.parse(localStorage.getItem(GH_KEY)||"{}")); } catch(e){}
   try { trash = JSON.parse(localStorage.getItem(TRASH_KEY)||"[]") || []; } catch(e){ trash = []; }
 
-  let live = null;
-  try {
-    const r = await fetch("data.json?v="+Date.now(), {cache:"no-store"});
-    if (r.ok) live = await r.json();
-  } catch(e){}
+  const live = await freshData();
   if (live) DATA = live;
   BASE = JSON.stringify(DATA);
 
@@ -208,6 +204,29 @@ async function idbAll(){
   setTimeout(moveTools, 60);
   setTimeout(nagIfStranded, 2600);
 })();
+
+/* The newest journal there is. GitHub Pages can lag a few minutes behind a
+   save, so read straight from GitHub first and only fall back to the Pages copy. */
+async function freshData(){
+  const ok = d => d && Array.isArray(d.shows) && d.shows.length;
+  const timed = (p, ms) => Promise.race([p, new Promise((_,no)=>setTimeout(()=>no(new Error("slow")), ms))]);
+  if (gh.token && gh.owner && gh.repo){
+    try { const d = await timed(fetchRemoteData(), 6000); if (ok(d)) return d; } catch(e){}
+  }
+  try {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split("/")[1];
+    if (m && repo){
+      const r = await timed(fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/data.json?_=${Date.now()}`,
+        {headers:{Accept:"application/vnd.github.raw"}, cache:"no-store"}), 5000);
+      if (r.ok){ const d = await r.json(); if (ok(d)) return d; }
+    }
+  } catch(e){}
+  try {
+    const r = await fetch("data.json?v="+Date.now(), {cache:"no-store"});
+    if (r.ok){ const d = await r.json(); if (ok(d)) return d; }
+  } catch(e){}
+  return null;
+}
 
 /* Your work only exists in this browser until it's committed. Say so. */
 function nagIfStranded(){
@@ -1664,8 +1683,16 @@ function mergeData(base, local, remote){
   (remote.shows||[]).forEach(x=>{ if (!B.has(x.id) && !L.has(x.id)) shows.push(x); });
   (local.shows||[]).forEach(x=>{
     const b = B.get(x.id), r = R.get(x.id);
-    if (!b || JSON.stringify(x)!==JSON.stringify(b)) shows.push(x);
-    else if (r) shows.push(r);
+    if (!b || !r) { if (!b || JSON.stringify(x)!==JSON.stringify(b)) shows.push(x); return; }
+    if (JSON.stringify(x)===JSON.stringify(b)){ shows.push(r); return; }
+    /* changed here: merge field by field, so a field you didn't touch
+       keeps GitHub's newer value instead of an older one from this tab */
+    const m = {};
+    new Set([...Object.keys(b),...Object.keys(x),...Object.keys(r)]).forEach(f=>{
+      const v = JSON.stringify(x[f])!==JSON.stringify(b[f]) ? x[f] : r[f];
+      if (v!==undefined) m[f] = v;
+    });
+    shows.push(m);
   });
   out.shows = shows;
   return out;
