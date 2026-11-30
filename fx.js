@@ -163,7 +163,7 @@ if (fine){
   document.addEventListener("pointermove", e=>{
     if (!on) return;
     /* while things are editable, the quick buttons sit on the cover — keep it still so they stay tappable */
-    const c = !editMode && e.target.closest && e.target.closest("#grid .card > .cover, #grid .wtile");
+    const c = e.target.closest && e.target.closest("#grid .card > .cover, #grid .wtile");
     if (tilted && tilted!==c){ tilted.style.transform = ""; tilted.classList.remove("fx-tilt"); tilted = null; }
     if (!c) return;
     const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;

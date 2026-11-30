@@ -547,12 +547,6 @@ function cardHTML(s){
   if ((s.review||"").trim()) bits.push("✎ written up");
   const st = STATUS[s.status]||STATUS.L;
   return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="true">
-    <div class="quick">
-      <button type="button" data-pickit="${esc(s.id)}" title="Didi's pick">${s.pick?"★":"☆"}</button>
-      <button type="button" data-tolist="${esc(s.id)}" title="Add to the shortlist">+ List</button>
-      <button type="button" data-setposter="${esc(s.id)}" title="${s.poster?"Replace the poster":"Set the poster"}">Poster</button>
-      ${s.poster?`<button type="button" data-clearposter="${esc(s.id)}" title="Remove the poster">✕</button>`:""}
-    </div>
     ${coverHTML(s)}
     ${hook("quick", s)}
     <div class="c-meta">

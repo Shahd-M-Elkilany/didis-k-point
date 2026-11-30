@@ -130,20 +130,9 @@ document.addEventListener("keydown", e=>{
   }
 });
 
-/* ── quick actions on touch screens: tap ✎ to open them ───────── */
-const _quick = window.kp_quick;
-window.kp_quick = function(s){
-  if (!editMode) return "";
-  return `<span class="qa-wrap"><button type="button" class="qa-tog" data-qatog aria-label="Quick edit ${esc(s.title)}">✎</button></span>` + _quick(s);
-};
-document.addEventListener("click", e=>{
-  const t = e.target.closest && e.target.closest("[data-qatog]");
-  if (!t) return;
-  e.preventDefault(); e.stopPropagation();
-  const card = t.closest(".card");
-  $$(".card.qa-open").forEach(c=>{ if (c!==card) c.classList.remove("qa-open"); });
-  card.classList.toggle("qa-open");
-}, true);
+/* ── quick actions live in a right-click / long-press menu now (ctxmenu.js) ── */
+window.kp_quickMenu = window.kp_quick;
+window.kp_quick = function(){ return ""; };
 
 /* ── full-screen writing space for the write-up ──────────────── */
 const _renderReader = renderReader;
