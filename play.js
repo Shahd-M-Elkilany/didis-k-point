@@ -44,7 +44,7 @@ const GAMES = [
   {k:"mood",  icon:"🔮", name:"What should I watch?", blurb:"A few whimsical questions read your mood, then I pick from every drama on the site."},
   {k:"drama", icon:"🕵️", name:"Guess the drama",       blurb:"The story's here, the names are blacked out. Ask for hints if you're stuck — fewer hints, more points."},
   {k:"char",  icon:"🎭", name:"Who's that character?", blurb:"A silly little description of a character. Who is it — and which drama are they from?"},
-  {k:"ost",   icon:"🎧", name:"Name that OST",          blurb:"A song and its singer — pick the drama from four posters. Hints if you need them; the song plays when you answer."},
+  {k:"ost",   icon:"🎧", name:"Name that OST",          blurb:"Listen for 3 seconds… then 5… then 10. Guess the drama from four posters — the sooner, the more points."},
   {k:"trivia",icon:"🧠", name:"Drama trivia",           blurb:"Years, platforms, leads, genres, which came first — a new mix every round."},
   {k:"tier",  icon:"🏆", name:"Tier list",              blurb:"Rank a stack of dramas from S to D. Drag them on a laptop, tap them on a phone."}
 ];
@@ -104,11 +104,14 @@ function renderRound(){
           ${q.reveal}
           <button type="button" class="btn solid" data-pl="next">${g.i+1<g.qs.length?"Next →":"See my score"}</button></div>` : ""}
     </div>`;
+  if (q.snippet && !g.answered) snipPrepare(q);
 }
 
 function answer(i){
   const g = game, q = g.qs[g.i];
   if (g.answered) return;
+  if (q.snippet && !q.plays){ toast("Have a listen first ▶"); return; }
+  snipKill();
   g.answered = true; g.choice = i;
   g.wasRight = !!q.options[i].ok;
   if (g.wasRight){
@@ -157,26 +160,28 @@ function shortStory(text){
   return out;
 }
 
+/* hidden bits become little labels instead of black bars, so the sentence still reads:
+   "an investigator ⟨someone⟩ hunts…", "forms a ⟨the title⟩" */
+const NAME_TOK = "\u0001", TITLE_TOK = "\u0002";
 function redact(text, s){
   let t = String(text||"");
-  const bar = m=>"█".repeat(Math.min(9, Math.max(4, m.length)));
   const rx = n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  /* 1. the full title, and the names of the people in it */
+  t = t.replace(new RegExp("\\b"+rx(String(s.title))+"\\b", "gi"), TITLE_TOK);
   const names = [...(s.cast||[]), ...(s.roles||[]).flatMap(r=>String(r).split("/"))].map(x=>String(x||"").trim()).filter(x=>x.length>2);
-  const parts = new Set([String(s.title)]);
+  const parts = new Set();
   names.forEach(n=>{ parts.add(n); n.split(/\s+/).forEach(w=>{ if (w.length>2 && /^[A-Z]/.test(w)) parts.add(w); }); });
   [...parts].sort((a,b)=>b.length-a.length).forEach(n=>{
-    t = t.replace(new RegExp("\\b"+rx(n)+"\\b", "gi"), bar);
+    t = t.replace(new RegExp("\\b"+rx(n)+"\\b", "g"), NAME_TOK);
   });
-  /* 2. any Korean-style name the cast list missed: "Jung Hae-seong", "Oh Soo-ah", "Hae-seong" */
-  t = t.replace(/\b[A-Z][a-z]{0,4}\s+[A-Z][a-z]+-[a-z]+\b/g, bar).replace(/\b[A-Z][a-z]+-[a-z]+\b/g, bar);
-  /* 3. title words only when they're used as a name (capitalised, not starting a sentence) —
-     so "undercover at a high school" stays readable */
-  const COMMON = /^(the|a|an|of|in|on|and|to|my|your|our|is|be|it|for|with|you|me|love|day|days|high|school|man|woman|girl|boy|life|world|time|good|bad|king|queen|new|one|two|first|last|summer|spring|night|home|house|game|class|city|story|dear|mr|ms)$/i;
-  String(s.title).split(/[^A-Za-z']+/).filter(w=>w.length>3 && !COMMON.test(w)).forEach(w=>{
-    t = t.replace(new RegExp("([^.!?]\\s)"+rx(w)+"\\b", "g"), (m,pre)=>pre+bar(w));
-  });
+  t = t.replace(/\b[A-Z][a-z]{0,4}\s+[A-Z][a-z]+-[a-z]+\b/g, NAME_TOK).replace(/\b[A-Z][a-z]+-[a-z]+\b/g, NAME_TOK);
+  /* "Name Name" left over after a partial match collapses to one label */
+  t = t.replace(new RegExp(NAME_TOK+"(\\s+"+NAME_TOK+")+","g"), NAME_TOK);
   return t;
+}
+function redactHTML(text, s){
+  return esc(redact(text, s))
+    .split(NAME_TOK).join(`<span class="pl-hide">someone</span>`)
+    .split(TITLE_TOK).join(`<span class="pl-hide">the title</span>`);
 }
 
 const MAKERS = {
@@ -188,7 +193,7 @@ const MAKERS = {
     hints.push(esc([s.year, netsOf(s)[0]].filter(Boolean).join(" · ") || countryName(s.country)));
     if ((s.cast||[]).length) hints.push("Stars "+esc(s.cast[0]));
     return { points:3, hints, shown:0,
-      prompt:`<p class="pl-ask">Which drama is this?</p><blockquote class="pl-story">${esc(redact(shortStory(s.summary), s))}</blockquote>`,
+      prompt:`<p class="pl-ask">Which drama is this?</p><blockquote class="pl-story">${redactHTML(shortStory(s.summary), s)}</blockquote>`,
       options:titleOpts(s), reveal:card(s) };
   },
   char(used){
@@ -213,21 +218,19 @@ const MAKERS = {
         ...others(s,3).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`}))]), reveal };
   },
   ost(used){
-    /* easy mode: song title + artist, four posters to pick from, hints if you need them —
-       and the song plays the moment you answer */
+    /* heardle-style: listen for 3 seconds, then 5, then 10 — fewer listens, more points */
     const withSongs = DATA.shows.filter(x=>(x.ost||[]).some(o=>o && o.v));
     const s = pick(withSongs.filter(x=>!used.has(x.id))); if (!s) return null;
     used.add(s.id);
     const song = pick(s.ost.filter(o=>o && o.v));
-    const hints = [];
-    if ((s.cast||[]).length) hints.push("Stars "+esc(s.cast.slice(0,2).join(" & ")));
-    hints.push(esc([s.year, netsOf(s)[0], genresOf(s).slice(0,2).join(", ")].filter(Boolean).join(" · ")));
     const player = `<div class="pl-player"><iframe title="${esc(song.t)}" allow="autoplay; encrypted-media"
       src="https://www.youtube-nocookie.com/embed/${esc(song.v)}?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe></div>`;
-    return { points:2, hints, shown:0,
-      prompt:`<p class="pl-ask">Which drama's soundtrack is this song on?</p>
-        <p class="pl-big-name">♪ ${esc(song.t)}</p><p class="pl-artist">${esc(song.a||"")}</p>`,
-      options:shuffle([s, ...others(s, 3)]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
+    return { points:3, shown:0, snippet:{v:song.v, start:40},
+      prompt:`<p class="pl-ask">Listen… which drama is this song from?</p>
+        <div class="pl-snip"><div class="pl-snip-box" id="plSnipBox"><div id="plSnipHost"></div></div>
+          <button type="button" class="btn solid pl-snip-btn" data-pl="snip">▶ Play 3 seconds</button>
+          <p class="fine pl-snip-note">Guess any time. After 3 seconds it's worth 3 points, after 5 it's 2, after 10 it's 1.</p></div>`,
+      options:shuffle([s, ...others(s, 3, x=>(x.ost||[]).length>0)]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
       reveal:`<p class="pl-song">♪ <b>${esc(song.t)}</b> — ${esc(song.a||"")}</p>${player}${card(s)}` };
   },
   trivia(used){
@@ -430,6 +433,66 @@ async function tierImage(){
   } catch(e){ toast("Some posters can't go into an image from this browser — try a screenshot instead"); }
 }
 
+/* ═══ OST snippets ══════════════════════════════════════════════ */
+const SNIP = [3,5,10];
+let snip = null;      /* {player, q, stopTimer, want} */
+function ytReady(){
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  return new Promise(res=>{
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = ()=>{ if (prev) prev(); res(); };
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')){
+      const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+    }
+    const poll = setInterval(()=>{ if (window.YT && window.YT.Player){ clearInterval(poll); res(); } }, 200);
+  });
+}
+function snipKill(){
+  if (!snip) return;
+  clearTimeout(snip.stopTimer);
+  try { snip.player.destroy(); } catch(e){}
+  snip = null;
+}
+/* the player is made (paused) as soon as the round opens, so a tap can start it right away on phones;
+   it only shows while it's actually playing */
+function snipPrepare(q){
+  snipKill();
+  const host = document.getElementById("plSnipHost"); if (!host) return;
+  const mine = {q, player:null, ready:false, want:0, stopTimer:null};
+  snip = mine;
+  ytReady().then(()=>{
+    if (snip!==mine || !document.getElementById("plSnipHost")) return;
+    mine.player = new YT.Player("plSnipHost", {
+      width:320, height:180, videoId:q.snippet.v,
+      playerVars:{controls:0, disablekb:1, playsinline:1, rel:0, modestbranding:1, fs:0, iv_load_policy:3, start:q.snippet.start},
+      events:{
+        onReady:()=>{ mine.ready = true; },
+        onStateChange:e=>{
+          if (e.data===YT.PlayerState.PLAYING && mine.want){
+            clearTimeout(mine.stopTimer);
+            const d = mine.want; mine.want = 0;
+            mine.stopTimer = setTimeout(()=>{
+              try { mine.player.pauseVideo(); mine.player.seekTo(q.snippet.start, true); } catch(_){}
+              const box = document.getElementById("plSnipBox"); if (box) box.classList.remove("on");
+            }, d*1000);
+          }
+        }
+      }
+    });
+  });
+}
+function snipPlay(){
+  const q = game && game.qs[game.i]; if (!q || !snip || snip.q!==q) return;
+  if (!snip.ready){ toast("The song is still loading — tap again in a second"); return; }
+  const n = q.plays||0, d = SNIP[Math.min(n, SNIP.length-1)];
+  q.plays = n+1; q.shown = Math.min(n, 2);
+  snip.want = d;
+  const box = document.getElementById("plSnipBox"); if (box) box.classList.add("on");
+  try { snip.player.seekTo(q.snippet.start, true); snip.player.playVideo(); } catch(e){}
+  const btn = document.querySelector("[data-pl='snip']");
+  if (btn){ const nd = SNIP[Math.min(q.plays, SNIP.length-1)]; btn.textContent = q.plays>=SNIP.length ? "▶ Play 10 seconds again" : `▶ Play ${nd} seconds`; }
+}
+
 /* ═══ clicks ═════════════════════════════════════════════════════ */
 document.addEventListener("click", e=>{
   if (view!=="play") return;
@@ -439,9 +502,10 @@ document.addEventListener("click", e=>{
   if (t.dataset.opt!=null){ answer(+t.dataset.opt); return; }
   if (t.dataset.pool){ tierOpen(t.dataset.pool); return; }
   const a = t.dataset.pl;
-  if (a==="quit"){ game = null; renderPlay(); window.scrollTo({top:0}); return; }
+  if (a==="quit"){ snipKill(); game = null; renderPlay(); window.scrollTo({top:0}); return; }
   if (a==="again"){ start(game.k); return; }
   if (a==="next"){ game.i++; game.answered = false; renderRound(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  if (a==="snip"){ snipPlay(); return; }
   if (a==="hint"){ const q = game.qs[game.i]; q.shown = (q.shown||0)+1; renderRound(); return; }
   if (a==="tierback"){ game = {k:"tier", stage:"pick"}; renderTier(); return; }
   if (a==="tierreset"){ const all = tierSaved(); delete all[game.pool]; try { localStorage.setItem(TIER_KEY, JSON.stringify(all)); } catch(e){} tierOpen(game.pool); return; }
@@ -468,5 +532,5 @@ document.addEventListener("drop", e=>{
   e.preventDefault(); e.stopPropagation(); tierMove(id, d.dataset.row);
 }, true);
 
-addEventListener("hashchange", ()=>{ if (!/^#\/play/.test(location.hash)) { const pl = document.querySelector(".pl-player iframe"); if (pl) pl.remove(); } });
+addEventListener("hashchange", ()=>{ snipKill(); if (!/^#\/play/.test(location.hash)) { const pl = document.querySelector(".pl-player iframe"); if (pl) pl.remove(); } });
 })();
