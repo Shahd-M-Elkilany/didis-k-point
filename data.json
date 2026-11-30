@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -3655,7 +3655,7 @@
    "id": "merry-berry-love",
    "title": "merry berry love",
    "year": 2026,
-   "status": "L",
+   "status": "S",
    "tmdbId": 305551,
    "summary": "When star Korean spatial designer Lee Yubin loses everything, he heads off to a Japanese island. There, he meets Karin, a resilient strawberry farmer. Hailing from different worlds, their lives collide in a big misunderstanding. Buckle up for \"Merry Berry Love,\" a sweet and sour Korea-Japan rom-com.",
    "episodes": 10,
@@ -3708,7 +3708,7 @@
      "title": "Main Trailer [Subtitled]"
     }
    ],
-   "touched": "2026-10-28"
+   "touched": "2026-11-30"
   },
   {
    "id": "100-days-of-deception",
