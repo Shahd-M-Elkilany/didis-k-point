@@ -8,42 +8,14 @@
 (function(){
 "use strict";
 
-/* each answer nudges genres (g) and traits (t) */
-const QUESTIONS = [
-  { q:"It's 11pm and it's raining. Where are you?", a:[
-    {l:"🫖 Blanket, tea, a sad playlist on repeat",      g:{Melodrama:2, Tragedy:1.5, Romance:1, Drama:1}},
-    {l:"🔦 Under the covers, every light on, just in case", g:{Horror:2.5, Suspense:2, Thriller:2, Zombie:1.5}},
-    {l:"💃 Dancing in the kitchen in fuzzy socks",       g:{Comedy:2.5, Romance:1.5, Musical:1.5}, t:{light:1}},
-    {l:"🗝️ Plotting something. Quietly.",                 g:{Revenge:2.5, Crime:1.5, Psychological:2}} ]},
-  { q:"Pick your marathon snack.", a:[
-    {l:"🌶️ Tteokbokki, extra extra spicy",               g:{Action:2, Crime:1.5, Suspense:1}},
-    {l:"🍓 Strawberry milk and honey butter chips",      g:{Romance:2, Comedy:1.5, School:1.5}, t:{light:1}},
-    {l:"🍲 A bowl of grandma's soup",                     g:{Family:2.5, Drama:1.5, Medical:1}, t:{warm:1}},
-    {l:"🍜 3am ramyeon, eaten standing — no time to stop", g:{Suspense:2, Survival:2, Thriller:1.5}} ]},
-  { q:"A stranger slips you a mysterious letter. You…", a:[
-    {l:"✨ Open it right away. Destiny is calling",        g:{Fantasy:2.5, Romance:1}},
-    {l:"💌 Check if it's from a secret admirer",          g:{Romance:2.5, School:1}},
-    {l:"🕵️ Assume it's a trap and plan three steps ahead", g:{Crime:2, Psychological:2, Legal:1.5, Political:1.5}},
-    {l:"😴 Use it as a coaster and go back to your nap",  g:{Comedy:2, Workplace:1.5}, t:{light:1}} ]},
-  { q:"Which door do you walk through?", a:[
-    {l:"🏮 A palace gate glowing with lanterns",          g:{Historical:3, Fantasy:1}},
-    {l:"🌅 A school rooftop at golden hour",              g:{School:3, Romance:1}},
-    {l:"🏥 A hospital corridor at 3am",                   g:{Medical:3, Drama:1}},
-    {l:"🏢 A glass office tower on a Monday",             g:{Workplace:2.5, Legal:1, Comedy:1}} ]},
-  { q:"How many tissues should we pack?", a:[
-    {l:"🙅 None. I want to laugh until my face hurts",    g:{Comedy:2}, t:{light:2}},
-    {l:"🥹 A couple — the good, warm kind of crying",     g:{Romance:1.5, Family:1.5, Drama:1}, t:{warm:1}},
-    {l:"📦 The whole box. Destroy me",                    g:{Tragedy:3, Melodrama:2}},
-    {l:"🧤 Tissues are for wiping fingerprints",          g:{Crime:2, Thriller:2, Revenge:1.5}} ]},
-  { q:"How long can you stay in this world?", a:[
-    {l:"🌙 A weekend fling, nothing serious",             t:{short:2}},
-    {l:"🗓️ A whole season of my life, please",           t:{long:2}},
-    {l:"🌊 Doesn't matter. Take me",                      t:{}} ]},
-  { q:"And when should it be from?", a:[
-    {l:"🔥 Brand new, still warm",                         t:{fresh:2}},
-    {l:"📼 A comfy classic everyone's seen",              t:{classic:2}},
-    {l:"🎲 Surprise me",                                  t:{}} ]}
-];
+/* questions live in playdata.js; each run draws 4 whimsical ones + 1 practical one */
+let QUESTIONS = [];
+function draw(){
+  const sh = a=>{ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const fun = sh(window.KP_MOOD_QS||[]).slice(0,4);
+  const prac = sh(window.KP_MOOD_PRACTICAL||[]).slice(0,1);
+  QUESTIONS = [...fun, ...prac].map(q=>({q:q.q, a:sh(q.a)}));
+}
 
 const MOODS = {
   Romance:"heart-fluttering, hand-holding", Comedy:"giggly, kitchen-dancing", Melodrama:"rainy-window, soft-sobbing",
@@ -110,7 +82,7 @@ function paint(){
   if (step<0){
     el.innerHTML = `<div class="mood-start"><span class="mood-orb">🔮</span>
       <div><h2>What should I watch tonight?</h2>
-      <p>Answer a few silly questions, and I'll read your mood and pick from every drama on the site${mode()==="mine"?" you haven't seen yet":""}.</p></div>
+      <p>Answer five silly questions (different ones every time), and I'll read your mood and pick from every drama on the site${mode()==="mine"?" you haven't seen yet":""}.</p></div>
       <button type="button" class="btn solid" data-mood="go">Read my mood</button></div>`;
     return;
   }
@@ -128,7 +100,7 @@ function paint(){
   const items = results.list.slice(0, shown);
   el.innerHTML = `<div class="mood-res">
     <p class="label">Your mood reading</p>
-    <h2>You're in a <em>${esc(results.mood)}</em> mood.</h2>
+    <h2>You're in ${/^[aeiou]/i.test(results.mood)?"an":"a"} <em>${esc(results.mood)}</em> mood.</h2>
     <p class="fine">So here's what I'd put on${mode()==="mine"?" — nothing you've already finished":""}:</p>
     <div class="mood-list">${items.map(({s,why},i)=>{
       const p = mediaSrc(s.poster);
@@ -148,9 +120,9 @@ document.addEventListener("click", e=>{
   if (!b) return;
   e.stopPropagation();
   const m = b.dataset.mood;
-  if (m==="go"){ step = 0; picks = []; results = null; }
+  if (m==="go"){ draw(); step = 0; picks = []; results = null; }
   else if (m==="back"){ step = Math.max(0, step-1); picks = picks.slice(0, step); }
-  else if (m==="reset"){ step = 0; picks = []; results = null; }
+  else if (m==="reset"){ draw(); step = 0; picks = []; results = null; }
   else if (m==="more"){ shown += 5; }
   else if (b.dataset.ans!=null){
     picks[step] = +b.dataset.ans; step++;
@@ -164,7 +136,7 @@ document.addEventListener("click", e=>{
 const _render = window.renderSuggest;
 window.renderSuggest = function(){
   if (_render) _render.apply(this, arguments);
-  if (window.kpMoodStart){ window.kpMoodStart = false; step = 0; picks = []; results = null; }
+  if (window.kpMoodStart){ window.kpMoodStart = false; draw(); step = 0; picks = []; results = null; }
   paint();
 };
 })();

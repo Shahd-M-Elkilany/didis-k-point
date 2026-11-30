@@ -128,3 +128,6 @@
 #page .mini:hover{background:var(--oxblood); color:var(--gold-l); border-color:var(--oxblood)}
 .pl-show .mono, .mood-item .mono{font-size:11px; color:var(--ink-soft)}
 .pl-bar .fine{text-transform:none; letter-spacing:0; font-size:14px}
+.pl-clue{font-style:italic; font-size:20px}
+.pl-char-q{justify-content:center}
+.pl-char-q img{width:88px; height:88px}

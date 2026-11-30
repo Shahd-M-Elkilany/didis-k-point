@@ -43,9 +43,9 @@ function others(s, n, ok){
 const GAMES = [
   {k:"mood",  icon:"🔮", name:"What should I watch?", blurb:"A few whimsical questions read your mood, then I pick from every drama on the site."},
   {k:"drama", icon:"🕵️", name:"Guess the drama",       blurb:"The story's here, the names are blacked out. Ask for hints if you're stuck — fewer hints, more points."},
-  {k:"char",  icon:"🎭", name:"Who's that character?", blurb:"A character's name. Which drama are they from — and who played them?"},
-  {k:"ost",   icon:"🎧", name:"Name that OST",          blurb:"Match the songs to their dramas. Get it right and the song plays."},
-  {k:"trivia",icon:"🧠", name:"Drama trivia",           blurb:"Years, platforms, episode counts, leads — and whose score was higher."},
+  {k:"char",  icon:"🎭", name:"Who's that character?", blurb:"A silly little description of a character. Who is it — and which drama are they from?"},
+  {k:"ost",   icon:"🎧", name:"Name that OST",          blurb:"A song and its singer — pick the drama from four posters. Hints if you need them; the song plays when you answer."},
+  {k:"trivia",icon:"🧠", name:"Drama trivia",           blurb:"Years, platforms, leads, genres, which came first — a new mix every round."},
   {k:"tier",  icon:"🏆", name:"Tier list",              blurb:"Rank a stack of dramas from S to D. Drag them on a laptop, tap them on a phone."}
 ];
 let game = null;     /* current game state */
@@ -172,47 +172,46 @@ const MAKERS = {
       options:titleOpts(s), reveal:card(s) };
   },
   char(used){
-    const s = pick(DATA.shows.filter(x=>!used.has(x.id) && (x.roles||[]).some(Boolean) && (x.cast||[]).length));
-    if (!s) return null;
-    used.add(s.id);
-    const idx = [0,1,2].filter(i=>(s.roles||[])[i] && s.cast[i] && !/^(himself|herself|self|cameo)/i.test(s.roles[i]));
-    if (!idx.length) return null;
-    const i = pick(idx), role = s.roles[i].split("/")[0].trim(), actor = s.cast[i];
+    /* a whimsical clue, never the name: who is it — or which drama are they from? */
+    const bank = (window.KP_CHARACTERS||[]).filter(c=>get(c[0]));
+    const c = pick(bank.filter(x=>!used.has("c:"+x[1]+x[0])));
+    if (!c) return null;
+    used.add("c:"+c[1]+c[0]);
+    const [id, name, actor, clue] = c, s = get(id);
     const f = face(actor);
-    const reveal = `<div class="pl-char">${f?`<img src="${esc(f)}" alt="">`:""}<p><b>${esc(role)}</b> was played by <b>${esc(actor)}</b> in</p></div>${card(s)}`;
+    const reveal = `<div class="pl-char">${f?`<img src="${esc(f)}" alt="">`:""}<p>It's <b>${esc(name)}</b>, played by <b>${esc(actor)}</b>, in</p></div>${card(s)}`;
+    const prompt = q=>`<p class="pl-ask">${q}</p><blockquote class="pl-story pl-clue">${esc(clue)}</blockquote>`;
     if (Math.random()<.5){
-      return { prompt:`<p class="pl-ask">Which drama is this character from?</p><p class="pl-big-name">${esc(role)}</p>`,
-        options:titleOpts(s), reveal };
+      const decoys = shuffle(bank.filter(x=>x[0]!==id)).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,3);
+      if (decoys.length<3) return null;
+      return { prompt:prompt("Who is this character?"),
+        options:shuffle([{html:`<b>${esc(name)}</b> <span>${esc(s.title)}</span>`, ok:true},
+          ...decoys.map(x=>({html:`<b>${esc(x[1])}</b> <span>${esc(get(x[0]).title)}</span>`}))]), reveal };
     }
-    const pool = shuffle(DATA.shows.filter(x=>x.id!==s.id).flatMap(x=>(x.cast||[]).slice(0,2)))
-      .filter(n=>n!==actor && !(s.cast||[]).includes(n));
-    const opts = [...new Set(pool)].slice(0,3);
-    if (opts.length<3) return null;
-    return { prompt:`<p class="pl-ask">Who played <b>${esc(role)}</b> in <b>${esc(s.title)}</b>?</p>`,
-      options:shuffle([{label:actor, ok:true}, ...opts.map(n=>({label:n}))]), reveal };
+    return { prompt:prompt("Which drama is this character from?"),
+      options:shuffle([{html:`${thumb(s,"pl-opt-th")}<b>${esc(s.title)}</b>`, ok:true},
+        ...others(s,3).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`}))]), reveal };
   },
   ost(used){
+    /* easy mode: song title + artist, four posters to pick from, hints if you need them —
+       and the song plays the moment you answer */
     const withSongs = DATA.shows.filter(x=>(x.ost||[]).some(o=>o && o.v));
     const s = pick(withSongs.filter(x=>!used.has(x.id))); if (!s) return null;
     used.add(s.id);
-    const songs = s.ost.filter(o=>o && o.v), song = pick(songs);
+    const song = pick(s.ost.filter(o=>o && o.v));
+    const hints = [];
+    if ((s.cast||[]).length) hints.push("Stars "+esc(s.cast.slice(0,2).join(" & ")));
+    hints.push(esc([s.year, netsOf(s)[0], genresOf(s).slice(0,2).join(", ")].filter(Boolean).join(" · ")));
     const player = `<div class="pl-player"><iframe title="${esc(song.t)}" allow="autoplay; encrypted-media"
       src="https://www.youtube-nocookie.com/embed/${esc(song.v)}?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe></div>`;
-    const reveal = `<p class="pl-song">♪ <b>${esc(song.t)}</b> — ${esc(song.a||"")}</p>${player}${card(s)}`;
-    if (Math.random()<.55 || withSongs.length<4){
-      return { prompt:`<p class="pl-ask">Which drama's soundtrack is this on?</p>
+    return { points:2, hints, shown:0,
+      prompt:`<p class="pl-ask">Which drama's soundtrack is this song on?</p>
         <p class="pl-big-name">♪ ${esc(song.t)}</p><p class="pl-artist">${esc(song.a||"")}</p>`,
-        options:titleOpts(s, 3, x=>(x.ost||[]).length>0), reveal };
-    }
-    const decoys = shuffle(withSongs.filter(x=>x.id!==s.id).flatMap(x=>x.ost.filter(o=>o&&o.v)))
-      .filter(o=>!songs.some(m=>m.t===o.t)).slice(0,3);
-    if (decoys.length<3) return null;
-    return { prompt:`<p class="pl-ask">Which song is from this drama?</p>${`<div class="pl-show pl-show-q">${thumb(s,"pl-th")}<div><b>${esc(s.title)}</b><span class="mono">${esc(s.year||"")}</span></div></div>`}`,
-      options:shuffle([{html:`<b>${esc(song.t)}</b> <span>${esc(song.a||"")}</span>`, ok:true},
-        ...decoys.map(o=>({html:`<b>${esc(o.t)}</b> <span>${esc(o.a||"")}</span>`}))]), reveal };
+      options:shuffle([s, ...others(s, 3)]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
+      reveal:`<p class="pl-song">♪ <b>${esc(song.t)}</b> — ${esc(song.a||"")}</p>${player}${card(s)}` };
   },
   trivia(used){
-    const kinds = shuffle(["year","net","eps","lead","score"]);
+    const kinds = shuffle(["year","net","eps","lead","score","star","first","genre","country","year","lead","star"]);
     for (const k of kinds){
       const q = TRIVIA[k](used); if (q) return q;
     }
@@ -251,6 +250,49 @@ const TRIVIA = {
     return { prompt:`<p class="pl-ask">Who's the lead in <b>${esc(s.title)}</b>?</p>`,
       options:shuffle([{label:right, ok:true}, ...pool.slice(0,3).map(n=>({label:n}))]),
       reveal:`${f?`<div class="pl-char"><img src="${esc(f)}" alt=""><p><b>${esc(right)}</b></p></div>`:""}${card(s)}` };
+  },
+  star(used){
+    /* an actor → which drama are they in? */
+    const s = pick(DATA.shows.filter(x=>(x.cast||[]).length && !used.has("s:"+x.id))); if (!s) return null; used.add("s:"+s.id);
+    const actor = s.cast[0];
+    const opts = others(s, 12).filter(x=>!(x.cast||[]).includes(actor)).slice(0,3);
+    if (opts.length<3) return null;
+    const f = face(actor);
+    return { prompt:`<p class="pl-ask">Which drama stars <b>${esc(actor)}</b>?</p>${f?`<div class="pl-char pl-char-q"><img src="${esc(f)}" alt=""></div>`:""}`,
+      options:shuffle([s, ...opts]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})), reveal:card(s) };
+  },
+  first(used){
+    /* which came out first? */
+    const pool = DATA.shows.filter(x=>x.year);
+    for (let t=0;t<20;t++){
+      const a = pick(pool), b = pick(pool);
+      if (a.id===b.id || a.year===b.year || used.has("f:"+a.id+b.id)) continue;
+      used.add("f:"+a.id+b.id);
+      const w = a.year<b.year ? a : b;
+      return { prompt:`<p class="pl-ask">Which came out first?</p>`,
+        options:shuffle([a,b]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===w})),
+        reveal:`<p class="pl-song"><b>${esc(a.title)}</b>: ${a.year} · <b>${esc(b.title)}</b>: ${b.year}</p>` };
+    }
+    return null;
+  },
+  genre(used){
+    /* which one is a ___ drama? */
+    const gs = {};
+    DATA.shows.forEach(s=>genresOf(s).forEach(g=>{ (gs[g]=gs[g]||[]).push(s); }));
+    const g = pick(Object.keys(gs).filter(k=>gs[k].length>=4 && gs[k].length<DATA.shows.length*.5 && !used.has("g:"+k)));
+    if (!g) return null; used.add("g:"+g);
+    const s = pick(gs[g]);
+    const opts = shuffle(DATA.shows.filter(x=>!genresOf(x).includes(g))).slice(0,3);
+    return { prompt:`<p class="pl-ask">Which one is a <b>${esc(g.toLowerCase())}</b> drama?</p>`,
+      options:shuffle([s, ...opts]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
+      reveal:`<p class="pl-song">${esc(s.title)}: ${esc(genresOf(s).join(", "))}</p>${card(s)}` };
+  },
+  country(used){
+    const s = pick(DATA.shows.filter(x=>x.country && !used.has("k:"+x.id))); if (!s) return null; used.add("k:"+s.id);
+    const all = [...new Set(DATA.shows.map(x=>x.country).filter(Boolean))].filter(c=>c!==s.country);
+    if (all.length<2) return null;
+    return { prompt:`<p class="pl-ask">Where is <b>${esc(s.title)}</b> from?</p>`,
+      options:shuffle([s.country, ...shuffle(all).slice(0,3)]).map(c=>({label:countryName(c), ok:c===s.country})), reveal:card(s) };
   },
   score(used){
     const scored = DATA.shows.filter(x=>myScore(x)!=null);
