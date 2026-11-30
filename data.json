@@ -12872,7 +12872,7 @@
    "network": "Disney+",
    "genres": "Drama, Revenge, Suspense, Action, Tragedy",
    "country": "KR",
-   "status": "S",
+   "status": "W",
    "myRate": 4.5,
    "tmdbId": 215072,
    "summary": "A niece who lost her parents and grew up in the hands of an uncle who runs a shopping mall faces a new truth after her uncle's sudden death.",
@@ -12926,7 +12926,6 @@
      "job": "Writer"
     }
    ],
-   "progress": "ep 10",
    "touched": "2026-11-30",
    "watched": "2026-11"
   },
