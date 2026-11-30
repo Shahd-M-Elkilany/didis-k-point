@@ -220,12 +220,13 @@ const MAKERS = {
   ost(used){
     /* heardle-style: listen for 3 seconds, then 5, then 10 — fewer listens, more points */
     const withSongs = DATA.shows.filter(x=>(x.ost||[]).some(o=>o && o.v));
-    const s = pick(withSongs.filter(x=>!used.has(x.id))); if (!s) return null;
+    const bad = badVids();
+    const s = pick(withSongs.filter(x=>!used.has(x.id) && x.ost.some(o=>o && o.v && !bad.has(o.v)))); if (!s) return null;
     used.add(s.id);
-    const song = pick(s.ost.filter(o=>o && o.v));
+    const song = pick(s.ost.filter(o=>o && o.v && !bad.has(o.v)));
     const player = `<div class="pl-player"><iframe title="${esc(song.t)}" allow="autoplay; encrypted-media"
       src="https://www.youtube-nocookie.com/embed/${esc(song.v)}?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe></div>`;
-    return { points:3, shown:0, snippet:{v:song.v, start:40},
+    return { points:3, shown:0, sid:s.id, snippet:{v:song.v, start:40},
       prompt:`<p class="pl-ask">Listen… which drama is this song from?</p>
         <div class="pl-snip"><div class="pl-snip-box" id="plSnipBox"><div id="plSnipHost"></div></div>
           <button type="button" class="btn solid pl-snip-btn" data-pl="snip">▶ Play 3 seconds</button>
@@ -435,6 +436,25 @@ async function tierImage(){
 
 /* ═══ OST snippets ══════════════════════════════════════════════ */
 const SNIP = [3,5,10];
+const BAD_KEY = "kpoint.play.badvideos";
+function badVids(){ try { return new Set(JSON.parse(localStorage.getItem(BAD_KEY)||"[]")); } catch(e){ return new Set(); } }
+function markBad(v){ const b = badVids(); b.add(v); try { localStorage.setItem(BAD_KEY, JSON.stringify([...b])); } catch(e){} }
+/* a song YouTube won't play: swap in another from the same drama, or a whole new question */
+function snipFailed(q, code){
+  markBad(q.snippet.v);
+  /* on Didi's own diary, clear the dead link so the drama page shows "paste a link" for it */
+  if (editMode && [100,101,150].includes(code)){
+    DATA.shows.forEach(s=>(s.ost||[]).forEach(o=>{ if (o && o.v===q.snippet.v) o.v = ""; }));
+    markDirty();
+  }
+  const used = new Set(game.qs.map(x=>x.sid).filter(Boolean));
+  let nq = null;
+  for (let i=0;i<30 && !nq;i++) nq = MAKERS.ost(used);
+  if (!nq){ toast("That song won't play here — skipping it"); game.qs.splice(game.i,1); renderRound(); return; }
+  game.qs[game.i] = nq;
+  toast("That song won't play on YouTube — here's another one");
+  renderRound();
+}
 let snip = null;      /* {player, q, stopTimer, want} */
 function ytReady(){
   if (window.YT && window.YT.Player) return Promise.resolve();
@@ -467,6 +487,11 @@ function snipPrepare(q){
       playerVars:{controls:0, disablekb:1, playsinline:1, rel:0, modestbranding:1, fs:0, iv_load_policy:3, start:q.snippet.start},
       events:{
         onReady:()=>{ mine.ready = true; },
+        onError:e=>{
+          if (snip!==mine) return;
+          const box = document.getElementById("plSnipBox"); if (box) box.classList.remove("on");
+          snipKill(); snipFailed(q, e.data);
+        },
         onStateChange:e=>{
           if (e.data===YT.PlayerState.PLAYING && mine.want){
             clearTimeout(mine.stopTimer);
