@@ -33,7 +33,7 @@ const LAYOUTS = [["standard","Standard"],["poster","Poster-led"],
                  ["essay","Photo essay"],["quick","Quick take"]];
 const VIEWS = [["library","The library"],["diary","The diary"],["ranking","The ranking"],
                ["numbers","The numbers"],["people","The people"],
-               ["suggest","Suggestions"],["next","Next up"]];
+               ["suggest","Suggestions"],["play","Play"],["next","Next up"]];
 const BANDS = [["45","4.5 and up"],["4","4 to 4.5"],["35","3.5 to 4"],
                ["3","3 to 3.5"],["lt3","Under 3"],["none","Not scored"]];
 const INK_PAIRS = [
@@ -527,6 +527,7 @@ function renderView(){
   else if (view==="numbers") renderNumbers();
   else if (view==="people") (window.renderPeople ? renderPeople() : notReady("The people"));
   else if (view==="suggest") (window.renderSuggest ? renderSuggest() : notReady("Suggestions"));
+  else if (view==="play") (window.renderPlay ? renderPlay() : notReady("Play"));
   syncStatBand();
 }
 function syncStatBand(){
