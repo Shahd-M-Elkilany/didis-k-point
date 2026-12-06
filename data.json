@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-05",
+ "updated": "2026-12-06",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -3777,9 +3777,9 @@
      "title": "Official Trailer [Subtitled]"
     }
    ],
-   "touched": "2026-12-05",
+   "touched": "2026-12-06",
    "genres": "Romance, Action, Drama",
-   "progress": "ep 14"
+   "progress": "ep 15"
   },
   {
    "id": "take-charge-over-my-heart",
