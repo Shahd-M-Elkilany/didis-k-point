@@ -3428,14 +3428,43 @@
   "Jang Young-gyu": {
    "p": "/rfYABsdLHLwGGtJYQlbk3TxngdT.jpg"
   },
-  "Son Sang-bum": {}
+  "Son Sang-bum": {},
+  "Yang Chaoyue": {
+   "p": "/vwzuCGmg99Fh66Re5sbpSoBrWAO.jpg"
+  },
+  "Winwin": {
+   "p": "/vvYUbbfjLAYYogInHhHPHs1PqNz.jpg"
+  }
  },
  "shows": [
   {
    "id": "sunshine-through-the-rain",
    "title": "Sunshine through the rain",
    "year": 2026,
-   "status": "S"
+   "status": "S",
+   "tmdbId": 307853,
+   "summary": "Two struggling biology students, initially rivals for a scholarship, find mutual support and solace, transforming their relationship from competition to companionship.",
+   "genres": "Romance, Drama, School",
+   "episodes": 24,
+   "firstAir": "2026-11-06",
+   "lastAir": "2026-11-17",
+   "country": "CN",
+   "network": "Hunan Television, Mango TV",
+   "cast": [
+    "Yang Chaoyue",
+    "Winwin"
+   ],
+   "roles": [
+    "Zheng Yu",
+    "Chen Yanzhou"
+   ],
+   "poster": "images/sunshine-through-the-rain-1796722734676-yfr5.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=W71Q5mz69uA",
+     "title": "Trailer [Subtitled]"
+    }
+   ]
   },
   {
    "id": "dead-end-job",
