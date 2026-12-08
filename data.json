@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -3431,6 +3431,12 @@
   "Son Sang-bum": {}
  },
  "shows": [
+  {
+   "id": "sunshine-through-the-rain",
+   "title": "Sunshine through the rain",
+   "year": 2026,
+   "status": "S"
+  },
   {
    "id": "dead-end-job",
    "title": "DEAD END JOB",
