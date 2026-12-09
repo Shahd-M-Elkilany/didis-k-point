@@ -16507,7 +16507,6 @@
    "genres": "Suspense, School, Crime",
    "country": "KR",
    "status": "W",
-   "myRate": 3.8,
    "watched": "2026-01",
    "tmdbId": 214994,
    "summary": "Kim Hye-in has to transfer to Cheongdam International High School after witnessing a murder. She crosses paths with Baek Je-na, a bully who happens to be connected to the case.",
@@ -16547,6 +16546,13 @@
      "name": "Jung Sung-eun",
      "job": "Creator"
     }
+   ],
+   "scores": [
+    3.9,
+    3.9,
+    3.9,
+    3.9,
+    3.9
    ]
   },
   {
