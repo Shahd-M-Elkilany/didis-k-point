@@ -3440,9 +3440,68 @@
   },
   "Jo Yoo-jin": {
    "p": "/xrUwSWX6CZkxLWxFxA46PKQeMr0.jpg"
-  }
+  },
+  "Lee Kyoo-hyung": {
+   "p": "/8F7s9MNKfks21VMTsW8iTc9VK09.jpg"
+  },
+  "Lee Jae-gon": {}
  },
  "shows": [
+  {
+   "id": "mousetrap",
+   "title": "Mousetrap",
+   "year": 2026,
+   "status": "S",
+   "tmdbId": 290193,
+   "summary": "A reclusive writer wakes to find his identity stolen — and must ally with a ruthless loan shark to reclaim his life from a man known as \"The Rat.\"",
+   "genres": "Crime, Drama, Suspense, Psychological",
+   "episodes": 10,
+   "firstAir": "2026-08-28",
+   "lastAir": "2026-08-28",
+   "country": "KR",
+   "network": "Netflix",
+   "cast": [
+    "Ryu Jun-yeol",
+    "Sul Kyung-gu",
+    "Lee Kyoo-hyung",
+    "Kim Seung-oh",
+    "Hyun Bong-sik",
+    "Moo Jin-sung"
+   ],
+   "roles": [
+    "Je Moon-jae / The Rat",
+    "Noja",
+    "Sun-yong",
+    "Seung-gyu",
+    "Myung-su",
+    "Son Su-hyun"
+   ],
+   "crew": [
+    {
+     "name": "Lee Jae-gon",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Hong-sun",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Hong-sun",
+     "job": "Director"
+    },
+    {
+     "name": "Lee Jae-gon",
+     "job": "Writer"
+    }
+   ],
+   "poster": "images/mousetrap-1796844286510-tv0w.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=UCTSqqHeMHw",
+     "title": "Official Trailer [ENG SUB]"
+    }
+   ]
+  },
   {
    "id": "blue-road",
    "title": "Blue road",
