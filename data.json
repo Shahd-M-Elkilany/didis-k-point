@@ -9541,7 +9541,7 @@
    "network": "tvN",
    "genres": "Suspense, Action, Fantasy",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 116043,
    "summary": "Ji-O has a special power and a secret, but he doesn't know who he really is. He is chased by mysterious figures, while he tries to find answers to numerous questions that surround him. Goo-Reum is a detective. When she decides on a course of action, she won't change no matter what. Her parents disappeared when she was only a young child. Goo-Reum chases after the truth behind her parents' disappearance. She meets Ji-O and her life changes.",
    "episodes": 12,
@@ -9573,7 +9573,8 @@
      "job": "Writer"
     }
    ],
-   "poster": "images/luca-the-beginning-1793200205993-doh8.jpg"
+   "poster": "images/luca-the-beginning-1793200205993-doh8.jpg",
+   "touched": "2026-12-09"
   },
   {
    "id": "sisyphus-the-myth",
