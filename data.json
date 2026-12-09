@@ -7894,7 +7894,7 @@
    "network": "KBS",
    "genres": "Comedy, Drama, Romance, Fantasy",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 88974,
    "summary": "To regain his place in Heaven, a mischievous angel must find love for a cold-hearted ballerina – but he ends up falling for her.",
    "episodes": 32,
@@ -7936,7 +7936,8 @@
      "url": "https://www.youtube.com/watch?v=SmgTBpQ_eQQ",
      "title": "Angel's Last Mission : Love I 단, 하나의 사랑 [Teaser-Ver.4]"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "hotel-del-luna",
