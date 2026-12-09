@@ -11487,7 +11487,7 @@
    "network": "ENA",
    "genres": "Drama",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 197067,
    "summary": "With a genius-level IQ, Woo Young-woo learns to embrace her extraordinary self while forming a tight-knit community of friends and allies.",
    "episodes": 16,
@@ -11537,7 +11537,8 @@
      "name": "Lee Sang-baek",
      "job": "Producer"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "big-mouth",
