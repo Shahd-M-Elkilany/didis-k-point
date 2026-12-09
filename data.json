@@ -3434,6 +3434,12 @@
   },
   "Winwin": {
    "p": "/vvYUbbfjLAYYogInHhHPHs1PqNz.jpg"
+  },
+  "Eita Nagayama": {
+   "p": "/10Q2xdJyMJ4Bngx8NDYtFbBcWLQ.jpg"
+  },
+  "Jo Yoo-jin": {
+   "p": "/xrUwSWX6CZkxLWxFxA46PKQeMr0.jpg"
   }
  },
  "shows": [
@@ -3441,7 +3447,52 @@
    "id": "blue-road",
    "title": "Blue road",
    "year": 2026,
-   "status": "S"
+   "status": "S",
+   "tmdbId": 300523,
+   "summary": "Two detectives join forces when brutal murders and cryptic messages surface across borders — but the deadly truth lurks dangerously close.",
+   "genres": "Crime, Suspense",
+   "episodes": 8,
+   "firstAir": "2026-11-20",
+   "lastAir": "2026-11-20",
+   "country": "KR",
+   "network": "Netflix",
+   "cast": [
+    "Son Suk-ku",
+    "Eita Nagayama"
+   ],
+   "roles": [
+    "Kim Seok",
+    "Inose"
+   ],
+   "crew": [
+    {
+     "name": "Jo Yoo-jin",
+     "job": "Creator"
+    },
+    {
+     "name": "Han Jun-hee",
+     "job": "Creator"
+    },
+    {
+     "name": "Han Jun-hee",
+     "job": "Director"
+    },
+    {
+     "name": "Jo Yoo-jin",
+     "job": "Writer"
+    },
+    {
+     "name": "Han Jun-hee",
+     "job": "Writer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/cVbilrgtgKi7gN74KK4voyV7iDR.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=n1omQI6g3v0",
+     "title": "Official Trailer [Subtitled]"
+    }
+   ]
   },
   {
    "id": "sunshine-through-the-rain",
