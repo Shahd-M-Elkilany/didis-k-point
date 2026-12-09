@@ -10802,7 +10802,7 @@
    "network": "tvN",
    "genres": "Drama, Romance, Fantasy",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "progress": "ep 6",
    "tmdbId": 116386,
    "summary": "A woman with only a short time to live and a man with the supernatural power to bring the world to an end discover the true meaning of life and love.",
@@ -10845,7 +10845,8 @@
      "url": "https://www.youtube.com/watch?v=I4E-o1zmqQo",
      "title": "DOOM AT YOUR SERVICE - Trailer 2 (English Subs)"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "all-of-us-are-dead",
