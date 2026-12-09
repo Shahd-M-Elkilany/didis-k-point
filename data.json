@@ -11370,7 +11370,7 @@
    "network": "Netflix",
    "genres": "Drama, Musical, Fantasy",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 123349,
    "summary": "An enigmatic magician living in an abandoned amusement park introduces magic into the life of a high schooler struggling with harsh realities.",
    "episodes": 6,
@@ -11420,7 +11420,8 @@
      "url": "https://www.youtube.com/watch?v=GaVW093-cSw",
      "title": "The Sound of Magic | Official Teaser | Netflix [ENG SUB]"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "alchemy-of-souls",
