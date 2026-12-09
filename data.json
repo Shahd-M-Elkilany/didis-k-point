@@ -10590,7 +10590,7 @@
    "network": "SBS",
    "genres": "Drama, Romance",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 135897,
    "summary": "Years after filming a viral documentary in high school, two bickering ex-lovers get pulled back in front of the camera — and into each other's lives.",
    "episodes": 16,
@@ -10655,7 +10655,8 @@
      "a": "V",
      "v": "lj8TV9q59P4"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "bad-and-crazy",
