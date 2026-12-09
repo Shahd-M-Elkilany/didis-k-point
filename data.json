@@ -10664,7 +10664,7 @@
    "network": "tvN",
    "genres": "Comedy, Action, Fantasy, Psychological",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 132979,
    "summary": "A superhero drama about Soo-yeol who has lived his whole life as a materialistic police detective, but changes into a champion for justice and fights against police corruption when a hidden persona called \"K\" awakens inside him.",
    "episodes": 12,
@@ -10706,7 +10706,8 @@
      "url": "https://www.youtube.com/watch?v=VLSIGKr7f9E",
      "title": "Trailer: Ryu Su Yeol & K, an unlikely duo unites to regain humanity | Bad and Crazy | iQiyi Original"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "snowdrop",
