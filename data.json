@@ -9584,7 +9584,7 @@
    "network": "JTBC",
    "genres": "Drama, Action, Romance, Fantasy",
    "country": "KR",
-   "status": "S",
+   "status": "D",
    "tmdbId": 113622,
    "summary": "An unfathomable incident introduces a genius engineer to dangerous secrets of the world — and to a woman from the future who's come looking for him.",
    "episodes": 16,
@@ -9626,7 +9626,8 @@
      "url": "https://www.youtube.com/watch?v=-qMlwHnQmGM",
      "title": "Sisyphus | Official Trailer | Netflix"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "beyond-evil",
