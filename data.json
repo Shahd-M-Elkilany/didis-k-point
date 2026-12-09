@@ -19509,7 +19509,7 @@
    "id": "the-apartment-job",
    "title": "The Apartment Job",
    "year": 2026,
-   "status": "S",
+   "status": "D",
    "tmdbId": 300727,
    "summary": "Desperate for cash, a former gang boss teams up with an aspiring lawyer to steal an apartment complex's reserve fund — only to uncover deep corruption.",
    "episodes": 12,
@@ -19555,7 +19555,8 @@
      "job": "Writer"
     }
    ],
-   "genres": "Drama, Comedy, Crime, Revenge"
+   "genres": "Drama, Comedy, Crime, Revenge",
+   "touched": "2026-12-09"
   },
   {
    "id": "bloody-flower",
