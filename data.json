@@ -3507,7 +3507,7 @@
    "id": "blue-road",
    "title": "Blue road",
    "year": 2026,
-   "status": "S",
+   "status": "L",
    "tmdbId": 300523,
    "summary": "Two detectives join forces when brutal murders and cryptic messages surface across borders — but the deadly truth lurks dangerously close.",
    "genres": "Crime, Suspense",
@@ -3552,7 +3552,8 @@
      "url": "https://www.youtube.com/watch?v=n1omQI6g3v0",
      "title": "Official Trailer [Subtitled]"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "sunshine-through-the-rain",
