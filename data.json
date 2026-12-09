@@ -3451,7 +3451,7 @@
    "id": "mousetrap",
    "title": "Mousetrap",
    "year": 2026,
-   "status": "S",
+   "status": "L",
    "tmdbId": 290193,
    "summary": "A reclusive writer wakes to find his identity stolen — and must ally with a ruthless loan shark to reclaim his life from a man known as \"The Rat.\"",
    "genres": "Crime, Drama, Suspense, Psychological",
@@ -3500,7 +3500,8 @@
      "url": "https://www.youtube.com/watch?v=UCTSqqHeMHw",
      "title": "Official Trailer [ENG SUB]"
     }
-   ]
+   ],
+   "touched": "2026-12-09"
   },
   {
    "id": "blue-road",
