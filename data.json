@@ -3761,7 +3761,7 @@
    "id": "100-days-of-deception",
    "title": "100 days of deception",
    "year": 2026,
-   "status": "S",
+   "status": "W",
    "tmdbId": 293607,
    "summary": "Hoping for freedom, Gyeongseong's top pickpocket infiltrates the Japanese colonial government to steal secrets — only to fall for her target's son.",
    "episodes": 16,
@@ -3814,9 +3814,9 @@
      "title": "Official Trailer [Subtitled]"
     }
    ],
-   "touched": "2026-12-06",
+   "touched": "2026-12-09",
    "genres": "Romance, Action, Drama",
-   "progress": "ep 15"
+   "watched": "2026-12"
   },
   {
    "id": "take-charge-over-my-heart",
