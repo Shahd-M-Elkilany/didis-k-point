@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-09",
+ "updated": "2026-12-11",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -4299,7 +4299,7 @@
    "id": "agent-kim",
    "title": "agent kim",
    "year": 2026,
-   "status": "L",
+   "status": "S",
    "tmdbId": 296206,
    "summary": "When an unassuming dad's daughter goes missing, he dusts off his old black-ops skills to track her down — only to attract the wrong kind of attention.",
    "episodes": 10,
@@ -4351,7 +4351,9 @@
      "name": "Lee Sung-young",
      "job": "Director"
     }
-   ]
+   ],
+   "touched": "2026-12-11",
+   "progress": "ep 2"
   },
   {
    "id": "we-are-all-trying-here",
