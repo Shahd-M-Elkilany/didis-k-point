@@ -182,3 +182,17 @@ every load.
 | `+` | One more episode |
 | `T` | Play the trailer |
 
+
+---
+
+## Letting everyone look up dramas
+
+Readers with their own diary can add any drama and get its poster, story, cast and trailer.
+The lookups go through a small Supabase function so the TMDB key never appears on the site.
+Set it up once in the [Supabase dashboard](https://supabase.com/dashboard/project/pbamqurelijpasquvmte):
+
+1. **Edge Functions → Secrets**: add one called `TMDB_KEY` and paste your TMDB key as the value.
+2. **Edge Functions → Deploy a new function → Via Editor**: name it exactly `tmdb`, replace
+   the sample code with everything in `supabase/functions/tmdb/index.ts`, and deploy.
+3. Open the function's settings and turn **Verify JWT** off, then save. Signed-out visitors
+   use it too, and the function only answers this site's own read-only lookups.
