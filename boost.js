@@ -1084,7 +1084,7 @@ window.renderSuggest = function(){
               <p>${esc(x.overview||"No summary on TMDB.")}</p>
               <div class="acts">
                 <button class="mini solid" data-loveadd="${x.id}" data-kind="${x.kind}" data-t="${esc(x.title)}" data-y="${esc(x.year||"")}" data-c="${esc(x.country||"")}">+ Watchlist</button>
-                <button class="mini" data-addshort2="${esc(x.title)}">+ Shortlist</button></div>
+                ${gh && gh.token?`<button class="mini" data-addshort2="${esc(x.title)}">+ Shortlist</button>`:""}</div>
             </div></div>`).join("")}</div></div>`).join("")
         : `<p class="noyet">TMDB had nothing new for your favourites — you've already got them all.</p>`)
       : `<div class="sugnote"><button class="btn solid" id="loveGo" type="button">${loveBusy?"Looking…":"Find shows like your favourites"}</button>
@@ -1102,9 +1102,8 @@ window.renderSuggest = function(){
   page.querySelectorAll("[data-addshort2]").forEach(b=>b.onclick = ()=>addToShortlist(b.dataset.addshort2));
   page.querySelectorAll("[data-loveadd]").forEach(b=>b.onclick = async ()=>{
     const title = b.dataset.t;
-    let id = slugify(title), n = 1;
-    while (get(id)) { n++; id = slugify(title)+"-"+n; }
-    const show = { id, title, status:"L" };
+    const show = window.kpNewShow ? kpNewShow(title) : { id:slugify(title), title, status:"L" };
+    if (!show) return;
     if (b.dataset.y) show.year = parseInt(b.dataset.y,10);
     if (b.dataset.kind==="movie") show.kind = "film";
     DATA.shows.unshift(show); markDirty(); renderChrome();

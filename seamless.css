@@ -69,7 +69,7 @@ body.editing .card:hover .quick, body.editing .card:focus-within .quick{opacity:
 body.user .quick [data-setposter], body.user .quick [data-clearposter], body.user .quick [data-tolist],
 body.user #delBtn, body.user #posterDrop, body.user #posterSwap, body.user #posterRm, body.user #galDrop,
 body.user [data-rmimg], body.user [data-rmvid], body.user #vidUrl, body.user #vidAdd, body.user .attn,
-body.user [data-lay], body.user #studioBtn, body.user #fetchOne, body.user .board-hint{display:none !important}
+body.user [data-lay], body.user #studioBtn, body.user .board-hint{display:none !important}
 body.user .field:has(#f-kind), body.user .field:has(#f-year), body.user .field:has(#f-country),
 body.user .field:has(#f-network), body.user .field:has(#f-imdb), body.user .field:has(#f-comment){display:none}
 .people-list{display:grid; gap:8px; margin-top:14px}

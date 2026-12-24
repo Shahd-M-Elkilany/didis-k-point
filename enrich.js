@@ -275,10 +275,22 @@ function refreshDesk(){
 /* ── TMDB ───────────────────────────────────────────────────── */
 /* TMDB throws the occasional 500 or 429 under load. Those are worth
    waiting out — a wrong key or a missing title never is. */
+/* Didi's browser uses its own key. Everyone else goes through the shared lookup
+   (supabase/functions/tmdb), which keeps the key on the server. */
+const canLook = ()=>!!(keys.tmdb || window.kpLookup);
+const isDidi = ()=>typeof gh!=="undefined" && !!(gh && gh.token);
+const diaryMode = ()=>window.kpMode ? kpMode() : "didi";
+/* whose details can be filled in here: Didi's by Didi, your own additions by you */
+function canFill(s){
+  const m = diaryMode();
+  if (m==="mine") return !!s.custom && canLook();
+  return m==="didi" && (isDidi() || !!keys.tmdb);
+}
 async function tmdb(path, params){
-  if (!keys.tmdb) throw new Error("No TMDB key yet — open the research desk and add one.");
-  const u = new URL(TMDB+path);
-  u.searchParams.set("api_key", keys.tmdb);
+  if (!canLook()) throw new Error("No TMDB key yet — open the research desk and add one.");
+  const shared = !keys.tmdb;
+  const u = new URL((shared ? window.kpLookup : TMDB)+path);
+  if (!shared) u.searchParams.set("api_key", keys.tmdb);
   Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));
 
   let lastStatus = 0;
@@ -289,10 +301,14 @@ async function tmdb(path, params){
     catch(e){ lastStatus = 0; continue; }
     if (r.ok) return r.json();
     lastStatus = r.status;
+    if (shared && r.status !== 429 && r.status < 500) break;
     if (r.status === 401) throw new Error("TMDB rejected that key.");
     if (r.status === 404) throw new Error("TMDB has no record at that address.");
     if (r.status !== 429 && r.status < 500) throw new Error("TMDB said "+r.status);
   }
+  if (shared) throw new Error(lastStatus === 429
+    ? "Lots of people are looking things up — wait a minute and try again."
+    : "Couldn't look that up right now. Try again in a little while.");
   throw new Error(lastStatus === 429
     ? "TMDB is rate-limiting you — wait a minute and run it again."
     : lastStatus >= 500
@@ -389,6 +405,7 @@ async function imdbRating(imdbId){
   } catch(e){ return null; }
 }
 async function grabPoster(s, url){
+  if (diaryMode()==="mine") return url;      /* readers can't save pictures to the site, so link it */
   try {
     const r = await fetch(url, {mode:"cors"});
     if (!r.ok) throw new Error("no");
@@ -407,6 +424,7 @@ function rememberPerson(name, photo){
 
 async function apply(s, d){
   const touched = [];
+  if (get(s.id)!==s) return touched;         /* the diary was switched while we were looking */
   s.tmdbId = d.tmdbId;
   if (d.isFilm && !s.kind){ s.kind = "film"; touched.push("film"); }
   if (d.summary && !s.summary){ s.summary = d.summary; touched.push("summary"); }
@@ -414,6 +432,7 @@ async function apply(s, d){
   if (d.episodes && !s.episodes){ s.episodes = d.episodes; touched.push("episodes"); }
   if (d.seasons && d.seasons>1 && !s.seasons) s.seasons = d.seasons;
   if (d.firstAir && !s.firstAir) s.firstAir = d.firstAir;
+  if (d.firstAir && !s.year) s.year = parseInt(d.firstAir,10) || undefined;
   if (d.lastAir && !s.lastAir) s.lastAir = d.lastAir;
   if (d.country && !s.country){ s.country = d.country; touched.push("country"); }
   if (!s.network){
@@ -425,6 +444,10 @@ async function apply(s, d){
     s.roles = d.cast.map(p=>p.role||"").filter(Boolean).length ? d.cast.map(p=>p.role||"") : undefined;
     d.cast.forEach(p=>rememberPerson(p.name, p.photo));
     touched.push("cast");
+  }
+  if (s.custom){                             /* faces travel with the drama in a reader's own diary */
+    s.faces = {};
+    d.cast.concat(d.crew).forEach(p=>{ if (p.photo) s.faces[p.name] = p.photo; });
   }
   if (d.crew.length && !(s.crew||[]).length){
     s.crew = d.crew.map(p=>({name:p.name, job:p.job}));
@@ -459,7 +482,7 @@ function reviewOne(s, cands, why){
   const el = sheet("pickSheet", `
     <div class="sec-h"><h2>Which one is it?</h2><div class="rule"></div>
       <button class="x big" data-x type="button" aria-label="Close">×</button></div>
-    <p class="fine"><b>${E(s.title)}</b>${s.year?` · your sheet says ${s.year}`:""} —
+    <p class="fine"><b>${E(s.title)}</b>${s.year?` · ${s.custom?"you said":"your sheet says"} ${s.year}`:""} —
       ${E(why||"needs a look")}.${queue.length?` ${queue.length} more after this.`:""}</p>
     <div style="margin-top:16px">
       ${cands.length ? cands.map((c,i)=>`
@@ -484,7 +507,10 @@ function reviewOne(s, cands, why){
   el.querySelectorAll("[data-pick]").forEach(b=>b.onclick = async ()=>{
     b.disabled = true; b.textContent = "Fetching…";
     try {
-      const t = await apply(s, await details(cands[+b.dataset.pick]));
+      const pick = cands[+b.dataset.pick];
+      const got = await details(pick);
+      if (s.custom && pick.title) s.title = pick.title;
+      const t = await apply(s, got);
       toast(t.length ? s.title+": "+t.join(", ") : s.title+": nothing missing to fill");
     } catch(err){ toast(String(err.message).slice(0,120)); }
     close("pickSheet");
@@ -810,19 +836,21 @@ function sugCard(x, owned){
       <h4>${E(x.title)}</h4>
       <div class="m">${E(x.year||"—")} · ${x.country==="KR"?"Korean":"Chinese"} · ${x.vote?x.vote.toFixed(1):"—"} on TMDB</div>
       <p>${E(x.overview||"No summary on TMDB.")}</p>
-      ${have
+      ${have && have.status==="N"
+        ? `<div class="acts"><a class="mini" href="#/show/${encodeURIComponent(have.id)}">On the site — open it</a></div>`
+        : have
         ? `<span class="own">✓ Already in your library — ${E(STATUS[have.status].name)}</span>`
         : `<div class="acts">
              <button class="mini solid" data-addlib="${E(x.title)}" data-y="${E(x.year||"")}"
                data-c="${E(x.country)}" data-tid="${x.id}">+ Watchlist</button>
-             <button class="mini" data-addshort="${E(x.title)}">+ Shortlist</button>
+             ${isDidi()?`<button class="mini" data-addshort="${E(x.title)}">+ Shortlist</button>`:""}
            </div>`}
     </div></div>`;
 }
 window.renderSuggest = function(){
   const owned = ownedIndex();
   const page = document.getElementById("page");
-  const body = !keys.tmdb
+  const body = !canLook()
     ? `<p class="noyet">This page runs on TMDB. Open <b>Studio → Research desk</b> and add a TMDB
        key — it's free and takes a minute.</p>`
     : !sugCache
@@ -866,9 +894,8 @@ window.renderSuggest = function(){
     addToShortlist(b.dataset.addshort); });
   page.querySelectorAll("[data-addlib]").forEach(b=>b.onclick = async ()=>{
     const title = b.dataset.addlib;
-    let id = slugify(title), n = 1;
-    while (get(id)) { n++; id = slugify(title)+"-"+n; }
-    const show = { id, title, status:"L" };
+    const show = window.kpNewShow ? kpNewShow(title) : { id:slugify(title), title, status:"L" };
+    if (!show) return;
     if (b.dataset.y) show.year = parseInt(b.dataset.y,10);
     if (b.dataset.c) show.country = b.dataset.c;
     DATA.shows.unshift(show);
@@ -892,11 +919,11 @@ function decorate(){
   const bar = document.querySelector("#reader .r-bar-in"); if (!bar) return;
   const anchor = bar.querySelector(".label");
 
-  if (!document.getElementById("fetchOne")){
+  if (canFill(s) && !document.getElementById("fetchOne")){
     const b = document.createElement("button");
     b.className = "btn"; b.id = "fetchOne"; b.type = "button"; b.textContent = "⚡ Fetch details";
     b.onclick = async ()=>{
-      if (!keys.tmdb) return openKeys(true);
+      if (!canLook()) return openKeys(true);
       b.disabled = true; b.textContent = "Looking…";
       try {
         const r = await fetchOne(s, true);
@@ -989,7 +1016,7 @@ if (typeof openGh === "function"){
 
 /* what boost.js is allowed to borrow */
 window.KP = {
-  hasTmdb: ()=>!!keys.tmdb,
+  hasTmdb: canLook,
   hasGemini: ()=>!!keys.gemini,
   /* Gemini with Google Search switched on, for questions that need today's web */
   nextModel: ()=>nextModel(),
