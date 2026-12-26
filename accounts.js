@@ -19,6 +19,8 @@ const sb = window.supabase.createClient(SB_URL, SB_KEY, {
 });
 window.kpSupabase = sb;
 window.kpMode = ()=>mode;
+/* drama lookups for everyone: a small function on Supabase that keeps the TMDB key hidden */
+window.kpLookup = SB_URL+"/functions/v1/tmdb";
 
 const PF = ["status","scores","myRate","progress","watched","review","pick","touched"];
 let user = null, profile = null;
@@ -115,10 +117,32 @@ function rowToFields(r){
   if (r.updated_at) o.touched = String(r.updated_at).slice(0,10);
   return o;
 }
+/* a drama someone added themselves. Used when saving AND when reading, because
+   anyone can open anyone's diary: only plain, expected values get through. */
+const HTTPS = /^https:\/\/[^\s'"<>()\\`]+$/, DAY = /^\d{4}(-\d\d){0,2}$/;
 function customShow(s){
   const o = {};
-  ["title","year","episodes","country","kind","network","genres"].forEach(k=>{ if (s[k]!=null && s[k]!=="") o[k]=s[k]; });
-  if (/^https:\/\//.test(s.poster||"")) o.poster = s.poster;
+  const text = (k, max)=>{ if (typeof s[k]==="string" && s[k].trim()) o[k] = s[k].trim().slice(0, max); };
+  const num = (k, max)=>{ const n = Number(s[k]); if (s[k]!=null && s[k]!=="" && n>0 && n<=max) o[k] = n; };
+  const names = (list, max)=>Array.isArray(list) ? list.slice(0, max).map(x=>String(x==null?"":x).slice(0,120)) : [];
+  text("title",200); text("network",200); text("genres",200); text("summary",4000);
+  num("year",2100); num("episodes",9999); num("seasons",200); num("tmdbId",999999999); num("imdb",10);
+  if (/^\w{2,12}$/.test(s.country||"")) o.country = s.country;
+  if (/^\w{2,12}$/.test(s.kind||"")) o.kind = s.kind;
+  if (HTTPS.test(s.poster||"")) o.poster = s.poster;
+  if (DAY.test(s.firstAir||"")) o.firstAir = s.firstAir;
+  if (DAY.test(s.lastAir||"")) o.lastAir = s.lastAir;
+  const cast = names(s.cast, 6), roles = names(s.roles, 6);
+  if (cast.length){ o.cast = cast; if (roles.some(Boolean)) o.roles = roles; }
+  const crew = (Array.isArray(s.crew) ? s.crew : []).slice(0,5).filter(c=>c && c.name)
+    .map(c=>({name:String(c.name).slice(0,120), job:String(c.job||"").slice(0,60)}));
+  if (crew.length) o.crew = crew;
+  const faces = {};
+  Object.entries(s.faces||{}).slice(0,12).forEach(([n,p])=>{ if (/^\/[\w.-]+$/.test(p)) faces[n.slice(0,120)] = p; });
+  if (Object.keys(faces).length) o.faces = faces;
+  const vids = (Array.isArray(s.videos) ? s.videos : []).slice(0,3).filter(v=>v && ytId(v.url))
+    .map(v=>({url:"https://www.youtube.com/watch?v="+ytId(v.url), title:String(v.title||"Trailer").slice(0,200)}));
+  if (vids.length) o.videos = vids;
   return o;
 }
 function toRow(s){
@@ -147,14 +171,17 @@ function buildMine(rows, readOnly){
     return s;
   });
   const known = new Set(CATALOG.shows.map(c=>c.id));
+  const people = Object.assign({}, CATALOG.people);
   rows.filter(r=>!known.has(r.show_id) && r.show).forEach(r=>{
-    shows.unshift(Object.assign({id:r.show_id, custom:true}, r.show, rowToFields(r)));
+    const own = customShow(r.show);
+    Object.entries(own.faces||{}).forEach(([n,p])=>{ if (!people[n] || !people[n].p) people[n] = Object.assign({}, people[n], {p}); });
+    shows.unshift(Object.assign({id:r.show_id, custom:true, title:"Untitled"}, own, rowToFields(r)));
   });
   if (!readOnly){
     synced = new Map();
     shows.forEach(s=>{ if (s.status!=="N") synced.set(s.id, keyOf(s)); });
   }
-  return Object.assign({}, CATALOG, {shows, scratch:[]});
+  return Object.assign({}, CATALOG, {shows, people, scratch:[]});
 }
 
 /* ── switching between Didi's diary and yours ─────────────────── */
@@ -172,7 +199,7 @@ async function enterMine(){
 }
 /* someone else's diary: everyone can read it, nobody but them can change it */
 async function showOther(id, name){
-  if (user && id===user.id) return enterMine();
+  if (user && id===user.id) return role==="owner" ? showDidi() : enterMine();
   if (mode==="mine") await flush();
   const { data, error } = await sb.from("diary").select("*").eq("user_id", id);
   if (error){ toast("Couldn't open that diary: "+error.message); return; }
@@ -323,21 +350,50 @@ renderReader = function(){
 
 /* the "+ Add a show" button on the home page, for everyone */
 window.kpAddShow = async function(){
-  if (isOwner()){ if (mode!=="didi") await showDidi(); window.kpOwnerAdd(); return; }
-  if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return; }
+  if (window.kpFind) window.kpFind(); else window.kpAddByHand();
+};
+/* just the name, for a drama the search can't find */
+window.kpAddByHand = async function(name){
+  if (!(await window.kpReady())) return;
+  if (isOwner()) window.kpOwnerAdd(name); else addOwn(name);
+};
+/* go to the diary this person can add to; false if they need to sign in first */
+window.kpReady = async function(){
+  if (isOwner() || role==="owner"){ if (mode!=="didi") await showDidi(); return isOwner(); }
+  if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return false; }
   if (mode!=="mine") await enterMine();
-  addOwn();
+  return mode==="mine";
+};
+
+/* a blank watchlist entry for whoever is adding it, or null if they can't add here */
+window.kpNewShow = function(title){
+  const own = mode==="mine";
+  if (!own && !(isOwner() && mode==="didi")){
+    if (!user && !isOwner()){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); }
+    else toast("Switch to your own diary first, then add it there");
+    return null;
+  }
+  const base = (own?"u-":"")+slugify(title);
+  let id = base, n = 1;
+  while (get(id)) { n++; id = base+"-"+n; }
+  return Object.assign({ id, title, status:"L" }, own ? {custom:true} : {});
 };
 
 /* adding a drama that isn't on Didi's list */
-function addOwn(){
-  const t = prompt("What's the drama called?"); if (!t || !t.trim()) return;
+async function addOwn(name){
+  const t = name || prompt("What's the drama called?"); if (!t || !t.trim()) return;
   const yr = parseInt(prompt("What year did it come out? (leave empty if you're not sure)")||"",10);
-  let id = "u-"+slugify(t), n = 1;
-  while (get(id)) { n++; id = "u-"+slugify(t)+"-"+n; }
-  DATA.shows.unshift({ id, title:t.trim(), year: yr>1900 ? yr : undefined, status:"L", custom:true, touched:new Date().toISOString().slice(0,10) });
-  markDirty(); renderChrome(); go("show/"+id);
-  toast(t.trim()+" added to your watchlist");
+  const show = window.kpNewShow(t.trim()); if (!show) return;
+  if (yr>1900) show.year = yr;
+  show.touched = new Date().toISOString().slice(0,10);
+  DATA.shows.unshift(show);
+  markDirty(); renderChrome(); go("show/"+show.id);
+  toast(show.title+" added — looking up its details…");
+  /* the drama is already saved; the poster, story and cast are a bonus */
+  try {
+    const r = await window.KP.fetchOne(show, true);
+    if (r.status==="filled" && openId===show.id) renderReader();
+  } catch(e){ toast("Added. "+e.message); }
 }
 
 /* ── the account button + sign-in sheet ───────────────────────── */
