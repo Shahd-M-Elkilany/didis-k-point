@@ -47,7 +47,7 @@ function setEp(s, n){
   const max = s.episodes || 999;
   n = clamp(n, 0, max);
   s.progress = n ? "ep "+n : undefined;
-  if (s.status!=="S" && s.status!=="D" && n) s.status = "S";
+  if (s.status!=="S" && s.status!=="D" && n){ const was = s.status; s.status = "S"; dateStatus(s, was); }
   touch(s); markDirty();
   if (s.episodes && n>=s.episodes && s.status!=="W"){
     setTimeout(()=>{
@@ -178,7 +178,7 @@ document.addEventListener("click", e=>{
 /* ═══ the "Finished it" sheet ═══════════════════════════════════ */
 function openFinish(s){
   const ms = myScore(s);
-  const w = s.watched ? String(s.watched) : thisMonth();
+  const w = s.watched && !/^[DS]$/.test(s.status) ? String(s.watched) : thisMonth();
   const hasMonth = w.includes("-");
   const hasReview = !!(s.review||"").trim();
   let score = ms;
@@ -280,6 +280,7 @@ const NEEDS = {
   poster:{label:"No poster",        test:s=>!mediaSrc(s.poster)},
   date:  {label:"Watched, no date", test:s=>s.status==="W" && !s.watched},
   drop:  {label:"Dropped, no date", test:s=>s.status==="D" && !s.watched},
+  start: {label:"Watching, no start date", test:s=>s.status==="S" && !s.watched},
   score: {label:"Watched, no score",test:s=>s.status==="W" && myScore(s)==null},
   ep:    {label:"Watching, no episode", test:s=>s.status==="S" && !epOf(s)}
 };
@@ -329,7 +330,7 @@ function openFixList(tab){
     if (fixTab==="poster") ctl = `
       <button class="btn ghost" data-fxup="${esc(s.id)}" type="button">Upload</button>
       ${k&&k.hasTmdb()?`<button class="btn ghost" data-fxfind="${esc(s.id)}" type="button">⚡ Find</button>`:""}`;
-    if (fixTab==="date" || fixTab==="drop") ctl = `<input type="month" data-fxdate="${esc(s.id)}" aria-label="Month you ${fixTab==="drop"?"dropped":"finished"} ${esc(s.title)}">
+    if (/^(date|drop|start)$/.test(fixTab)) ctl = `<input type="month" data-fxdate="${esc(s.id)}" aria-label="Month you ${{drop:"dropped", start:"started"}[fixTab]||"finished"} ${esc(s.title)}">
       <button class="btn ghost" data-fxyear="${esc(s.id)}" type="button" title="Just the year">${thisYear()}</button>`;
     if (fixTab==="score") ctl = starsHTML(null, "data-fxs");
     if (fixTab==="ep") ctl = `<label class="fx-ep">ep <input type="number" min="0" max="${s.episodes||999}" data-fxep="${esc(s.id)}" value="${epOf(s)||""}" placeholder="0"></label>
@@ -354,6 +355,7 @@ function openFixList(tab){
     </div>`:""}
     <p class="fine" style="margin-top:10px">${list.length
       ? {poster:"Upload one, or let TMDB look.", date:"Pick the month — it saves as you go.", drop:"Pick the month you dropped it — it saves as you go.",
+         start:"Pick the month you started it — it saves as you go.",
          score:"Tap a star. Changes save as you go.", ep:"Type how far you got, and the total if it's missing."}[fixTab]
       : "Nothing left here."}</p>
     <div class="fx-list">${list.map(row).join("")}</div>`, true);
@@ -855,7 +857,7 @@ function decorateArticle2(s){
 const _renderDiary = renderDiary;
 renderDiary = function(){
   _renderDiary.apply(this, arguments);
-  const logged = DATA.shows.filter(s=>s.watched && s.status!=="D");
+  const logged = DATA.shows.filter(s=>s.watched && !/^[DS]$/.test(s.status));
   if (!logged.length) return;
   const grid = {};
   logged.forEach(s=>{

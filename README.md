@@ -148,7 +148,7 @@ Everything lives in `data.json`. One entry per show:
 - `status` — `W` watched, `S` watching, `L` watchlist, `U` unsure
 - `scores` — plot, sequence, characters, chemistry, impact. The average is worked out for you
 - `myRate` — used instead of `scores` where only one overall number came across from the sheet
-- `watched` — `2026-03` or just `2026`. For a dropped drama it's when you dropped it. This is what the *Watched in* filter reads
+- `watched` — `2026-03` or just `2026`. For a dropped drama it's when you dropped it, and for one you're still watching, when you started. This is what the *Watched in* filter reads
 - `year` — when it came out, which is a different filter
 
 You can edit `data.json` by hand on GitHub if you ever want to. The page reads it fresh

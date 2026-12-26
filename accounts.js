@@ -543,8 +543,9 @@ function openAuth(tab){
     try {
       if (tab==="in"){
         sayA("Signing in…");
-        const { error } = await sb.auth.signInWithPassword({ email:email.trim(), password:pw });
+        const { data, error } = await sb.auth.signInWithPassword({ email:email.trim(), password:pw });
         if (error) throw error;
+        if (!user && data.user) signedIn(data.user);      /* signed in before the page had finished starting */
         el.classList.remove("on");
       }
       if (tab==="up"){
