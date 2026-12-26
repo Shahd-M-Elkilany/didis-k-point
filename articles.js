@@ -111,6 +111,7 @@ function renderList(){
       : `<p class="empty">${canEdit()
         ? "Nothing here yet. Write one, or open a drama and tap “Add to Articles” beside your write-up or your verdict."
         : "No articles yet. Check back soon."}</p>`}`;
+  hook("articleRows");
 }
 function rowHTML(a){
   const p = piecesOf(a), pic = imgTag(coverOf(a),"",""), t = teaser(a);
@@ -122,6 +123,7 @@ function rowHTML(a){
       <span class="ar-name">${esc(titleOf(a))}</span>
       ${t?`<span class="ar-tease">${esc(t)}</span>`:""}
       <span class="mono ar-meta">${meta.map(esc).join(" · ")}</span>
+      ${isLive(a)?`<span class="mono ar-meta" data-counts="${esc(a.id)}"></span>`:""}
     </span>
     ${p.score!=null?`<span class="ar-score">${p.score}<small>/5</small></span>`:""}
   </a>`;
@@ -155,7 +157,9 @@ function renderArticle(a){
       ${paras?`<section class="sec"><div class="prose">${paras}</div></section>`:""}
       ${p.score!=null?verdictHTML(p):""}
       ${p.s?dramaHTML(p.s):""}
+      ${live?`<section class="sec" id="arSocial"></section>`:""}
     </article>`;
+  if (live) hook("articlePage", a);
 }
 function verdictHTML(p){
   return `<section class="sec"><div class="sec-h"><h2>The verdict</h2><div class="rule"></div></div>

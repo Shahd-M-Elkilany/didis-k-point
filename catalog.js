@@ -112,10 +112,10 @@ async function put(x, d, status){
   if (!s){
     s = window.kpNewShow(x.title); if (!s) return;
     s.touched = new Date().toISOString().slice(0,10);
-    s.status = status;
+    s.status = status; dateStatus(s, "N");
     DATA.shows.unshift(s);
     await KP.apply(s, d);
-  } else if (s.status==="N"){ s.status = status; markDirty(); }
+  } else if (s.status==="N"){ s.status = status; dateStatus(s, "N"); markDirty(); }
   shut("dramaSheet"); shut("findSheet");
   renderChrome(); go("show/"+s.id);
   toast(s.title+" · "+STATUS[s.status].name);

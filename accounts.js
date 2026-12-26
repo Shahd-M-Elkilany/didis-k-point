@@ -19,6 +19,10 @@ const sb = window.supabase.createClient(SB_URL, SB_KEY, {
 });
 window.kpSupabase = sb;
 window.kpMode = ()=>mode;
+/* whose diary is on screen, for the recap */
+window.kpWho = ()=>({ mode, user:!!user, catalog:CATALOG,
+  id: mode==="mine" ? user && user.id : mode==="other" ? other.id : null,
+  name: mode==="other" ? other.name : "Didi" });
 /* drama lookups for everyone: a small function on Supabase that keeps the TMDB key hidden */
 window.kpLookup = SB_URL+"/functions/v1/tmdb";
 
