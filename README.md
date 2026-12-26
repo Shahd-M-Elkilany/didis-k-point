@@ -91,7 +91,7 @@ Unsaved work is kept in your browser, so closing the tab by accident won't lose 
 
 ---
 
-## The five pages
+## The pages
 
 Each one has its own link, so you can send someone straight to it.
 
@@ -102,8 +102,14 @@ Each one has its own link, so you can send someone straight to it.
 | The ranking | `#/ranking` | Everything scored, in one table. Tap a column to rank by plot, chemistry, anything |
 | The numbers | `#/numbers` | Your taste, counted — genres, platforms, score drift, you vs. IMDb |
 | Next up | `#/next` | The watchlist, plus a shuffle button |
+| Articles | `#/articles` | Longer writing about K-drama, plus any review or verdict you add to it |
 
 Individual shows have links too: `#/show/vincenzo`.
+
+**Articles:** tap **+ Write an article** for something general, or open a drama and tap
+**+ Add to Articles** beside your write-up or your verdict. A write-up or verdict you add is the
+same text as on the drama's page, so editing it there updates both. Drafts don't show on the
+site, but like everything else they're stored in `data.json`, which is public on GitHub.
 
 **Library filters:** search, status, needs-a-write-up, release year, watched-in (down to
 the month), score band, country, genre, platform, and thirteen sort orders — including
