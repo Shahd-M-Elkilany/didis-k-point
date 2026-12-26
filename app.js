@@ -214,6 +214,10 @@ async function idbAll(){
     setTimeout(()=>toast(Object.keys(stored).length+" picture(s) still waiting to be saved"), 900);
   }
 
+  /* the other scripts add themselves to this start-up, so on a slow connection wait for them */
+  if (document.readyState==="loading")
+    await new Promise(ok=>document.addEventListener("DOMContentLoaded", ok, {once:true}));
+
   wireChrome();
   renderTabs(); renderChrome();
   window.addEventListener("hashchange", route);
