@@ -31,7 +31,10 @@ function build(shows){
   /* a 2026 release marked watched with no date can only have been watched this year */
   const done = shows.filter(s=>s.status==="W" && (dated(s) || (!s.watched && +s.year===YEAR && inTime(s))));
   const r = {
-    done, dropped: shows.filter(s=>s.status==="D" && dated(s)),
+    done,
+    /* dropping a drama doesn't date it, so go by the day it was last changed */
+    dropped: shows.filter(s=>s.status==="D" && (dated(s) || (!s.watched && inTime(s) &&
+      (+s.year===YEAR || String(s.touched||"") >= YEAR+"-01-01")))),
     watching: shows.filter(s=>s.status==="S" && inTime(s)),
     list: shows.filter(s=>s.status==="L" && inTime(s))
   };
@@ -133,6 +136,8 @@ function slides(v){
     <div class="rc-duo">
       ${r.episodes ? `<div class="rc-sticker rc-pop" style="--d:.5s;--r:-4deg">${num(r.episodes,"episodes")}</div>`:""}
       ${r.hours ? `<div class="rc-sticker gold rc-pop" style="--d:.7s;--r:3deg">${num(r.hours,"hours, roughly")}</div>`:""}
+      ${r.watching.length ? `<div class="rc-sticker rc-pop" style="--d:.9s;--r:3deg">${num(r.watching.length,"still watching")}</div>`:""}
+      ${r.dropped.length ? `<div class="rc-sticker gold rc-pop" style="--d:1.05s;--r:-3deg">${num(r.dropped.length,"dropped")}</div>`:""}
     </div>
     ${r.hours>=24 ? `<p class="rc-say rc-in" style="--d:1s">That's ${plural(Math.round(r.hours/24),"full day")} of “just one more episode”.</p>`:""}`);
 
@@ -174,6 +179,17 @@ function slides(v){
       <h2 class="rc-title rc-in" style="--d:.9s">${esc(s.title)}</h2>`});
   }
 
+  /* a page of posters with their names underneath */
+  const named = (look, name, kick, list, say, note)=>{ if (list.length) S(look, name, `<div class="rc-head">
+      <p class="rc-kick rc-in">${kick}</p>
+      <div class="rc-count rc-pop" style="--d:.15s">${num(list.length, list.length===1?"drama":"dramas")}</div>
+      <p class="rc-say rc-in" style="--d:.35s">${say}</p></div>
+    <div class="rc-scroll rc-fit" tabindex="0" aria-label="${name}"><div class="rc-names">${list.map((s,i)=>
+      `<div class="rc-pop" style="--d:${Math.min(.45+i*.07,1.4)}s">${poster(s,"",true)}<b>${esc(s.title)}</b>${note(s)?`<small>${esc(note(s))}</small>`:""}</div>`).join("")}</div></div>`); };
+  const ep = s=>{ const m = String(s.progress||"").match(/\d+/); return m ? "ep "+m[0]+(s.episodes?" of "+s.episodes:"") : ""; };
+  named("sapphire", "Still watching", `${esc(v.They)} ${v.you?"are":"is"} still watching`, r.watching, "The story isn't over yet.", ep);
+  named("plum", "Dropped", `${esc(v.They)} dropped`, r.dropped, "It's not you, it's the plot.", s=>ep(s) && "stopped at "+ep(s).split(" of ")[0]);
+
   const shelf = (label, list, max)=>list.length ? `<h3>${label} <b>${list.length}</b></h3>
     <div class="rc-wall">${list.slice(0,max).map((s,i)=>`<span class="rc-pop" style="--d:${Math.min(i*.04,1)}s">${poster(s,"",true)}</span>`).join("")}</div>
     ${list.length>max?`<p class="rc-more">and ${list.length-max} more</p>`:""}` : "";
@@ -183,6 +199,8 @@ function slides(v){
 
   S("fuchsia", "See you in "+(YEAR+1), `${n?`<div class="rc-ticket rc-pop"><p class="rc-kick">${esc(v.whose)} ${YEAR}</p>
       <dl><div><dt>Finished</dt><dd>${n}</dd></div>
+      ${r.watching.length?`<div><dt>Still watching</dt><dd>${r.watching.length}</dd></div>`:""}
+      ${r.dropped.length?`<div><dt>Dropped</dt><dd>${r.dropped.length}</dd></div>`:""}
       ${r.avg!=null?`<div><dt>Average score</dt><dd>${r.avg.toFixed(1)}</dd></div>`:""}
       ${r.genres.length?`<div><dt>Top genre</dt><dd>${esc(r.genres[0][0])}</dd></div>`:""}
       ${r.top.length?`<div><dt>Drama of the year</dt><dd>${esc(r.top[0].title)}</dd></div>`:""}</dl></div>`
@@ -202,6 +220,27 @@ box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true");
 document.body.appendChild(box);
 let kind = null, view_ = null, deck = [], at = 0, fromCatalog = null, lastFocus = null, oldOverflow = "", countRun = 0;
 
+/* the story turns its own pages; the pause button (or Space) holds any page as long as you like */
+const pageTime = ()=>box.querySelector(".rc-scroll") ? 12000 : 7000;      /* longer where there are names to read */
+let paused = false, spent = 0, tickAt = 0, timer = 0;
+function setPaused(p){
+  paused = p; const b = box.querySelector("[data-rc=pause]"); if (!b) return;
+  b.innerHTML = p ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Play`
+                  : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause`;
+  b.setAttribute("aria-label", p ? "Play the recap" : "Pause on this page");
+}
+function runClock(){
+  clearInterval(timer); tickAt = performance.now();
+  timer = setInterval(()=>{
+    const t = performance.now(), dt = Math.min(t-tickAt, 250); tickAt = t;
+    if (kind!=="story"){ clearInterval(timer); return; }
+    if (paused || document.hidden || at===deck.length-1) return;
+    spent += dt;
+    const seg = box.querySelectorAll(".rc-segs i")[at]; if (seg) seg.style.setProperty("--p", Math.min(1, spent/pageTime()));
+    if (spent>=pageTime()) paint(at+1);
+  }, 60);
+}
+
 function show(k){
   if (box.hidden){
     lastFocus = document.activeElement; oldOverflow = document.body.style.overflow;
@@ -211,7 +250,7 @@ function show(k){
 }
 function close(){
   if (box.hidden) return;
-  box.hidden = true; box.innerHTML = ""; kind = null; fromCatalog = null; countRun++;
+  box.hidden = true; box.innerHTML = ""; kind = null; fromCatalog = null; countRun++; clearInterval(timer);
   document.body.style.overflow = oldOverflow;
   if (/^#\/?recap/.test(location.hash)) history.replaceState(null, "", location.pathname+location.search+"#/library");
   if (lastFocus && lastFocus.isConnected && lastFocus.focus) lastFocus.focus({preventScroll:true});
@@ -249,20 +288,21 @@ function openStory(catalog){
   box.innerHTML = `<button type="button" class="rc-side" data-rc="prev" aria-label="Back">‹</button>
     <div class="rc-card"><div class="rc-segs" aria-hidden="true">${deck.map(()=>"<i></i>").join("")}</div>
       <button type="button" class="rc-x" data-rc="close" aria-label="Close the recap">×</button>
-      <div class="rc-slide" aria-live="polite"></div>
-      <div class="rc-nav"><button type="button" data-rc="prev">Back</button><span></span><button type="button" data-rc="next">Next</button></div></div>
+      <div class="rc-slide"></div>
+      <div class="rc-nav"><button type="button" data-rc="prev">Back</button><button type="button" class="rc-pause" data-rc="pause"></button><button type="button" data-rc="next">Next</button></div></div>
     <button type="button" class="rc-side" data-rc="next" aria-label="Next">›</button>`;
-  paint(0);
+  setPaused(still()); paint(0); runClock();
   box.focus({preventScroll:true});
 }
 function paint(i){
-  at = i; const s = deck[i], last = i===deck.length-1, el = box.querySelector(".rc-slide");
+  at = i; spent = 0; const s = deck[i], last = i===deck.length-1, el = box.querySelector(".rc-slide");
   box.querySelector(".rc-card").dataset.look = s.look;
   el.innerHTML = s.html;
   /* a new element each time, so the entrance plays again */
   el.replaceWith(el.cloneNode(true));
-  box.querySelectorAll(".rc-segs i").forEach((x,j)=>x.classList.toggle("on", j<=i));
-  box.querySelector(".rc-nav span").textContent = s.name;
+  box.querySelectorAll(".rc-segs i").forEach((x,j)=>x.style.setProperty("--p", j<i || last ? 1 : 0));
+  box.querySelector(".rc-slide").setAttribute("aria-label", s.name);
+  box.querySelector(".rc-pause").style.visibility = last ? "hidden" : "";
   box.querySelectorAll("[data-rc=prev]").forEach(b=>b.disabled = !i);
   box.querySelector(".rc-nav [data-rc=next]").textContent = last ? "Done" : "Next";
   box.querySelector(".rc-side[data-rc=next]").disabled = last;
@@ -303,13 +343,19 @@ box.addEventListener("click", e=>{
   if (a==="close") close();
   if (a==="open") openStory();
   if (a==="didi") openStory(who().catalog);
+  if (a==="pause") setPaused(!paused);
   if (a==="next") step(1);
   if (a==="prev") step(-1);
-  if (a==="again") paint(0);
+  if (a==="again"){ setPaused(still()); paint(0); }
   if (a==="share") share(b);
   if (a==="join"){ close(); if (window.kpAuth) window.kpAuth("up"); }
   if (a==="add"){ close(); if (window.kpAddShow) window.kpAddShow(); }
 });
+/* looking through a long list holds the page */
+["wheel","touchmove"].forEach(n=>box.addEventListener(n, e=>{
+  const l = kind==="story" && !paused && e.target.closest && e.target.closest(".rc-scroll");
+  if (l && l.scrollHeight>l.clientHeight+4 && (n==="wheel" || Math.abs(e.touches[0].clientY-sy)>12)) setPaused(true);
+}, {passive:true}));
 /* swipe */
 let sx = null, sy = 0;
 box.addEventListener("touchstart", e=>{ sx = e.touches.length===1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, {passive:true});
@@ -328,6 +374,7 @@ window.addEventListener("keydown", e=>{
     const i = f.indexOf(document.activeElement);
     if (i<0 || (e.shiftKey ? i===0 : i===f.length-1)){ e.preventDefault(); f[e.shiftKey?f.length-1:0].focus(); }
   }
+  if (kind==="story" && e.key===" " && !/^BUTTON$/.test(document.activeElement.tagName)){ e.preventDefault(); setPaused(!paused); }
   if (kind==="story" && e.key==="ArrowRight" && at<deck.length-1) step(1);
   if (kind==="story" && e.key==="ArrowLeft") step(-1);
   if (!e.metaKey && !e.ctrlKey) e.stopPropagation();       /* page shortcuts wait */

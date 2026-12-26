@@ -24,7 +24,8 @@
   border:1px solid var(--gold); box-shadow:0 0 0 6px var(--oxblood),0 30px 80px #000a; overflow:hidden}
 .rc-segs{display:flex; gap:4px; padding:14px 64px 0 16px}
 .rc-segs i{flex:1; height:3px; border-radius:3px; background:color-mix(in srgb,var(--fg) 28%,transparent)}
-.rc-segs i.on{background:var(--hi)}
+.rc-segs i{overflow:hidden}
+.rc-segs i::after{content:""; display:block; height:100%; background:var(--hi); transform:scaleX(var(--p,0)); transform-origin:left}
 .rc-x{position:absolute; z-index:5; top:8px; right:8px; width:44px; height:44px; border:0; border-radius:50%;
   background:transparent; color:var(--fg); font:300 30px/1 "Jost",sans-serif}
 .rc-x:hover{background:#0003}
@@ -33,7 +34,8 @@
 .rc-nav{display:flex; align-items:center; justify-content:space-between; padding:6px 12px 12px}
 .rc-nav button{min-width:76px; min-height:44px; border:0; background:none; color:var(--hi); font:500 14px "Jost",sans-serif}
 .rc-nav button:disabled{opacity:0}
-.rc-nav span{font:400 13px "Jost",sans-serif; opacity:.85}
+.rc-nav .rc-pause{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:112px; border:1px solid currentColor; border-radius:40px}
+.rc-pause svg{width:15px; height:15px; fill:currentColor}
 .rc-side{flex:none; width:52px; height:52px; border-radius:50%; border:1px solid var(--gold); background:var(--oxblood);
   color:var(--gold-l); font:300 32px/1 "Jost",sans-serif; padding-bottom:5px}
 .rc-side:hover:not(:disabled){background:var(--pink)}
@@ -121,6 +123,17 @@ button.rc-poster:hover{transform:translateY(-4px)}
 .rc-wall{display:grid; grid-template-columns:repeat(4,1fr); gap:9px}
 .rc-more{margin:10px 0 0; font:400 15px "Jost",sans-serif; text-align:left}
 
+/* still watching, dropped */
+.rc-head{display:flex; flex-direction:column; align-items:center; gap:6px}
+.rc-count{display:flex; align-items:baseline; gap:10px}
+.rc-count .rc-num{font-size:68px; color:var(--hi); text-shadow:0 4px 0 #0004}
+.rc-count .rc-unit{font-size:21px}
+.rc-fit{flex:0 1 auto}
+.rc-names{display:flex; flex-wrap:wrap; justify-content:center; gap:16px 12px}
+.rc-names > div{width:calc((100% - 24px)/3); display:flex; flex-direction:column; gap:4px}
+.rc-names b{margin-top:4px; font:500 15px/1.2 "Jost",sans-serif; overflow-wrap:anywhere}
+.rc-names small{font:400 14px/1.2 "Jost",sans-serif; color:var(--hi)}
+
 /* the last card */
 .rc-ticket{width:100%; padding:22px 22px 10px; background:#fffaf0; color:var(--ink); border-radius:16px; box-shadow:0 12px 30px #0005; rotate:-1.2deg}
 .rc-ticket .rc-kick{color:var(--pink); font:800 23px "Cinzel",serif}
@@ -189,6 +202,8 @@ body.fx-on .rc-cta::after{animation:rcShine 5s ease-in-out 1.5s infinite}
   .rc-slide{gap:10px; padding-top:12px}
   .rc-fan{height:180px} .rc-fanin{width:100px; margin-left:-50px}
   .rc-year{font-size:72px}
+  .rc-count .rc-num{font-size:48px} .rc-duo{gap:9px} .rc-sticker{padding:8px 15px} .rc-sticker .rc-num{font-size:26px}
+  .rc-big .rc-num{font-size:92px} .rc-ticket{padding:14px 18px 4px} .rc-ticket dl div{padding:6px 0}
   .rc-crown{width:200px}
   .rc-face{width:120px; height:120px; font-size:44px}
   .rc-rank li{grid-template-columns:30px 52px 1fr auto}
