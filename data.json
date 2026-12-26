@@ -3445,7 +3445,19 @@
    "p": "/8F7s9MNKfks21VMTsW8iTc9VK09.jpg"
   },
   "Lee Jae-gon": {},
-  "Hyeon Choong-yeol": {}
+  "Hyeon Choong-yeol": {},
+  "Seo Eun-soo": {
+   "p": "/zJij5erzwFxjnSJwncleOI1QQ3I.jpg"
+  },
+  "Cha Been": {
+   "p": "/g8wiqzo6zaHNNvGgiOMXo5hUzyc.jpg"
+  },
+  "Han Si-hyun": {
+   "p": "/f6qnI5whM2Ix6DEM39CF1Mx5SPe.jpg"
+  },
+  "Kim Tae-gyu": {},
+  "Hae Joo": {},
+  "Moon Min-jung": {}
  },
  "articles": [
   {
@@ -3461,6 +3473,68 @@
   }
  ],
  "shows": [
+  {
+   "id": "gift",
+   "title": "Gift",
+   "status": "S",
+   "touched": "2026-12-26",
+   "watched": "2026-12",
+   "tmdbId": 302987,
+   "summary": "When a struggling coach becomes strangely gifted at predicting baseball talent, he takes on the task of guiding a failing high school team to victory.",
+   "genres": "Drama, School, Fantasy",
+   "episodes": 12,
+   "firstAir": "2026-12-05",
+   "year": 2026,
+   "lastAir": "2026-12-20",
+   "country": "KR",
+   "network": "tvN",
+   "cast": [
+    "Kim Woo-bin",
+    "Seo Eun-soo",
+    "Cha Been",
+    "Han Si-hyun",
+    "Seo Hyun-woo",
+    "Kim Won-hae"
+   ],
+   "roles": [
+    "Jung Min-yong",
+    "Yoon Seo-jin",
+    "Heo Seung-il",
+    "Cha Tae-hoon",
+    "An Gi-man",
+    "Principal"
+   ],
+   "crew": [
+    {
+     "name": "Ham Seung-hoon",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Tae-gyu",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Kyu-tae",
+     "job": "Director"
+    },
+    {
+     "name": "Hae Joo",
+     "job": "Writer"
+    },
+    {
+     "name": "Moon Min-jung",
+     "job": "Writer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/jqHyLazMYJ370X4zoOfhFjhwfVt.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=pBKCq3m-f8s",
+     "title": "Official Trailer [Subtitled]"
+    }
+   ],
+   "progress": "ep 1"
+  },
   {
    "id": "the-remarried-empress",
    "title": "The Remarried Empress",
