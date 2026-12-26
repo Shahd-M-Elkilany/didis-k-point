@@ -204,3 +204,13 @@ Set it up once in the [Supabase dashboard](https://supabase.com/dashboard/projec
    the sample code with everything in `supabase/functions/tmdb/index.ts`, and deploy.
 3. Open the function's settings and turn **Verify JWT** off, then save. Signed-out visitors
    use it too, and the function only answers this site's own read-only lookups.
+
+---
+
+## Likes, comments and reposts on articles
+
+Anyone can read them; adding one takes a free diary account. A repost puts the article in that
+person's own diary, under **The diary**. People can remove their own comments, and the owner and
+admins (see `supabase/ADMINS.md`) can remove anyone's.
+Set it up once: in Supabase open **SQL Editor → New query**, paste everything in
+`supabase/articles-social.sql` and run it. Until then the buttons simply don't show.
