@@ -1,0 +1,230 @@
+/* ═══ the 2026 recap ══════════════════════════════════════════════
+   The site's own silks, cut into candy stripes, with sticker labels
+   and a bow borrowed from the monthly wrap-up posts. */
+.rc-defs{position:absolute; width:0; height:0}
+.rc{position:fixed; inset:0; z-index:690; display:flex; align-items:center; justify-content:center; gap:18px;
+  padding:16px; background:#170710d9; backdrop-filter:blur(5px); overflow:auto; animation:rcFade .3s both}
+.rc[hidden],.rc-home[hidden]{display:none}
+.rc button{cursor:pointer}
+.rc:focus{outline:none}
+.rc :focus-visible{outline:3px solid var(--butter); outline-offset:3px}
+
+/* ground colours */
+.rc-card,.rc-pop-card{--a:#3A1020; --b:#471628; --fg:var(--paper-2); --hi:var(--gold-l);
+  color:var(--fg); background:repeating-linear-gradient(90deg,var(--a) 0 26px,var(--b) 26px 52px)}
+.rc-card[data-look=fuchsia]{--a:#8F184D; --b:#A01D57}
+.rc-card[data-look=sapphire]{--a:#22396F; --b:#2A4480}
+.rc-card[data-look=emerald]{--a:#174F3D; --b:#1C5C47}
+.rc-card[data-look=plum]{--a:#4E1A40; --b:#5B214B}
+.rc-card[data-look=persimmon]{--a:#98400F; --b:#A64813; --hi:#FFE2A3}
+.rc-card[data-look=champagne]{--a:#F2E6D0; --b:#E7D3B2; --fg:var(--ink); --hi:var(--pink)}
+
+/* the story card */
+.rc-card{position:relative; width:min(440px,100%); height:min(800px,100%); display:flex; flex-direction:column;
+  border:1px solid var(--gold); box-shadow:0 0 0 6px var(--oxblood),0 30px 80px #000a; overflow:hidden}
+.rc-segs{display:flex; gap:4px; padding:14px 64px 0 16px}
+.rc-segs i{flex:1; height:3px; border-radius:3px; background:color-mix(in srgb,var(--fg) 28%,transparent)}
+.rc-segs i{overflow:hidden}
+.rc-segs i::after{content:""; display:block; height:100%; background:var(--hi); transform:scaleX(var(--p,0)); transform-origin:left}
+.rc-x{position:absolute; z-index:5; top:8px; right:8px; width:44px; height:44px; border:0; border-radius:50%;
+  background:transparent; color:var(--fg); font:300 30px/1 "Jost",sans-serif}
+.rc-x:hover{background:#0003}
+.rc-slide{flex:1; min-height:0; padding:22px 26px 10px; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; text-align:center; gap:16px}
+.rc-nav{display:flex; align-items:center; justify-content:space-between; padding:6px 12px 12px}
+.rc-nav button{min-width:76px; min-height:44px; border:0; background:none; color:var(--hi); font:500 14px "Jost",sans-serif}
+.rc-nav button:disabled{opacity:0}
+.rc-nav .rc-pause{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:112px; border:1px solid currentColor; border-radius:40px}
+.rc-pause svg{width:15px; height:15px; fill:currentColor}
+.rc-side{flex:none; width:52px; height:52px; border-radius:50%; border:1px solid var(--gold); background:var(--oxblood);
+  color:var(--gold-l); font:300 32px/1 "Jost",sans-serif; padding-bottom:5px}
+.rc-side:hover:not(:disabled){background:var(--pink)}
+.rc-side:disabled{opacity:.25; cursor:default}
+
+/* words */
+.rc-kick{margin:0; font:500 17px/1.35 "Jost",sans-serif; color:var(--hi)}
+.rc-year{font:800 clamp(76px,24vw,116px)/.9 "Cinzel",serif; color:var(--fg); letter-spacing:-.02em; text-shadow:0 4px 0 #0004}
+.rc-title{font:800 clamp(27px,8vw,38px)/1.12 "Cinzel",serif; color:var(--fg); overflow-wrap:anywhere}
+.rc-say{margin:0; max-width:30ch; font:400 18px/1.45 "Jost",sans-serif}
+.rc-say small{font-size:15px; opacity:.88}
+.rc-big{display:flex; flex-direction:column; align-items:center}
+.rc-num{font:800 1em/1 "Cinzel",serif; font-variant-numeric:tabular-nums}
+.rc-big .rc-num{font-size:clamp(110px,36vw,168px); color:var(--hi); text-shadow:0 5px 0 #0004}
+.rc-unit{font:400 18px "Jost",sans-serif}
+.rc-big .rc-unit{font-size:24px}
+.rc-duo{display:flex; flex-wrap:wrap; justify-content:center; gap:14px}
+.rc-sticker{display:inline-flex; flex-direction:column; align-items:center; padding:12px 20px; border-radius:20px;
+  background:#fffaf0; color:var(--ink); rotate:var(--r,0deg); box-shadow:0 6px 16px #0004}
+.rc-sticker .rc-num{font-size:34px}
+.rc-sticker .rc-unit{font-size:15px}
+.rc-sticker.gold{background:var(--butter)}
+
+/* posters */
+.rc-poster{position:relative; display:grid; place-items:center; width:100%; aspect-ratio:3/4; padding:6px; border:0;
+  overflow:hidden; border-radius:6px; box-shadow:0 6px 16px #0006}
+.rc-poster img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.rc-ptitle{font:600 12px/1.2 "Cinzel",serif; text-align:center; hyphens:auto; overflow-wrap:break-word; min-width:0; max-width:100%}
+.rc-wall .rc-ptitle,.rc-row .rc-ptitle,.rc-rank .rc-ptitle{font-size:10px}
+button.rc-poster{transition:transform .2s}
+button.rc-poster:hover{transform:translateY(-4px)}
+.rc-fan{position:relative; width:100%; height:216px}
+.rc-fanin{position:absolute; left:50%; top:22px; width:122px; margin-left:-61px;
+  transform:translateX(calc(var(--i)*56px)) translateY(calc(var(--i)*var(--i)*7px)) rotate(calc(var(--i)*9deg));
+  animation:rcDeal .75s cubic-bezier(.2,1.2,.3,1) calc(.15s + var(--n)*.09s) both}
+.rc-fanin .rc-poster{outline:4px solid #fffaf0}
+
+/* months */
+.rc-bars{display:flex; align-items:stretch; gap:5px; width:100%; height:230px}
+.rc-bar{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px;
+  font:500 14px "Jost",sans-serif}
+.rc-bar i{width:100%; height:calc(var(--h)*165px); min-height:3px; border-radius:5px 5px 0 0; background:#b9c8f0;
+  transform-origin:bottom; animation:rcGrow .7s cubic-bezier(.2,1.1,.3,1) var(--d) both}
+.rc-bar.top i{background:var(--gold-l)}
+.rc-bar.top span{color:var(--gold-l)}
+.rc-bar em{font-style:normal; opacity:.85}
+
+/* genres */
+.rc-genres{list-style:none; margin:8px 0 0; padding:0; width:100%; display:grid; gap:15px; text-align:left}
+.rc-genres li{display:grid; grid-template-columns:1fr auto; gap:6px; font:400 18px/1.2 "Jost",sans-serif}
+.rc-genres b{font-weight:600}
+.rc-genres i{grid-column:1/-1; height:9px; border-radius:9px; background:var(--pistachio); width:calc(var(--w)*100%);
+  transform-origin:left; animation:rcWide .8s ease-out var(--d) both}
+.rc-genres li:first-child i{background:var(--butter)}
+
+/* the face */
+.rc-face{position:relative; width:180px; height:180px; border-radius:50%; overflow:hidden; display:grid; place-items:center;
+  background:var(--rose); color:var(--oxblood); border:6px solid #fffaf0; box-shadow:0 10px 26px #0006; font:800 64px "Cinzel",serif}
+.rc-face img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 20%}
+.rc-row{display:flex; justify-content:center; gap:10px; width:100%}
+.rc-row > span{width:76px}
+
+/* 5 to 2 */
+.rc-rank{list-style:none; margin:0; padding:0; width:100%; display:grid; gap:12px}
+.rc-rank li{display:grid; grid-template-columns:34px 66px 1fr auto; align-items:center; gap:13px; text-align:left;
+  font:500 17px/1.25 "Jost",sans-serif}
+.rc-rank li > b{font:800 34px/1 "Cinzel",serif; color:var(--pink); text-align:center}
+.rc-rank li > span{overflow-wrap:anywhere}
+.rc-rank em{font:600 16px "Jost",sans-serif; background:var(--oxblood); color:var(--butter); border-radius:20px; padding:5px 11px; white-space:nowrap}
+
+/* the one */
+.rc-crown{position:relative; margin-top:30px; width:min(270px,68%); padding:18px 16px; border-radius:18px;
+  background:repeating-linear-gradient(90deg,#fffaf0 0 14px,var(--butter) 14px 28px); box-shadow:0 14px 34px #0007; rotate:-2deg}
+.rc-wavy{clip-path:url(#rcWavy)}
+.rc-wavy .rc-poster{border-radius:0; box-shadow:none}
+.rc-bow{position:absolute; z-index:3; top:-34px; left:50%; width:112px; margin-left:-56px; color:var(--pink);
+  filter:drop-shadow(0 2px 0 #fffaf0) drop-shadow(0 3px 4px #0005)}
+.rc-score{position:absolute; right:-22px; bottom:20px; --r:7deg; font:700 24px "Jost",sans-serif}
+
+/* everything */
+.rc-scroll{flex:1; min-height:0; width:100%; overflow-y:auto; overscroll-behavior:contain; padding:4px 6px 20px 2px}
+.rc-scroll h3{font:600 18px "Jost",sans-serif; text-align:left; margin:18px 0 10px}
+.rc-scroll h3:first-child{margin-top:0}
+.rc-scroll h3 b{color:var(--hi); margin-left:4px}
+.rc-wall{display:grid; grid-template-columns:repeat(4,1fr); gap:9px}
+.rc-more{margin:10px 0 0; font:400 15px "Jost",sans-serif; text-align:left}
+
+/* still watching, dropped */
+.rc-head{display:flex; flex-direction:column; align-items:center; gap:6px}
+.rc-count{display:flex; align-items:baseline; gap:10px}
+.rc-count .rc-num{font-size:68px; color:var(--hi); text-shadow:0 4px 0 #0004}
+.rc-count .rc-unit{font-size:21px}
+.rc-fit{flex:0 1 auto}
+.rc-names{display:flex; flex-wrap:wrap; gap:16px 12px}
+.rc-names > div{width:calc((100% - 24px)/3); display:flex; flex-direction:column; gap:4px}
+.rc-names b{margin-top:4px; font:500 15px/1.2 "Jost",sans-serif; overflow-wrap:anywhere}
+.rc-names small{font:400 14px/1.2 "Jost",sans-serif; color:var(--hi)}
+
+/* K-drama or C-drama */
+.rc-versus{display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%}
+.rc-versus > div{display:flex; flex-direction:column; align-items:center; gap:7px; padding:16px 10px; border-radius:18px;
+  background:#fffaf0; color:var(--ink); box-shadow:0 8px 20px #0004; rotate:-1.5deg}
+.rc-versus > div + div{background:var(--butter); rotate:1.5deg}
+.rc-versus h3{font:600 19px "Jost",sans-serif}
+.rc-versus .rc-num{font-size:60px; color:var(--oxblood)}
+.rc-versus .rc-unit{font-size:16px}
+.rc-versus p{margin:0; font:400 16px/1.35 "Jost",sans-serif}
+.rc-best{width:min(96px,70%); margin-top:4px}
+.rc-versus small{font:400 14px/1.3 "Jost",sans-serif; overflow-wrap:anywhere}
+.rc-versus small b{font-weight:600}
+.rc-rank small{display:block; font:400 14px "Jost",sans-serif}
+.rc-scroll h4{margin:18px 0 10px; font:500 16px "Jost",sans-serif; text-align:left; color:var(--hi)}
+.rc-scroll > h4:first-child{margin-top:0}
+.rc-scroll h3 + h4{margin-top:0}
+
+/* the last card */
+.rc-ticket{width:100%; padding:22px 22px 10px; background:#fffaf0; color:var(--ink); border-radius:16px; box-shadow:0 12px 30px #0005; rotate:-1.2deg}
+.rc-ticket .rc-kick{color:var(--pink); font:800 23px "Cinzel",serif}
+.rc-ticket dl{margin:12px 0 0}
+.rc-ticket dl div{display:flex; justify-content:space-between; align-items:baseline; gap:18px; padding:10px 0; border-top:1px dashed #3a102055; text-align:left}
+.rc-ticket dt{font:400 16px "Jost",sans-serif; flex:none}
+.rc-ticket dd{margin:0; font:600 18px/1.2 "Jost",sans-serif; text-align:right; overflow-wrap:anywhere}
+.rc-acts{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
+.rc-btn{min-height:46px; padding:10px 22px; border-radius:40px; border:1px solid currentColor; background:transparent;
+  color:var(--fg); font:500 16px "Jost",sans-serif; transition:transform .15s}
+.rc-btn:hover{transform:translateY(-2px)}
+.rc-btn.gold{background:var(--butter); border-color:var(--butter); color:var(--oxblood)}
+
+/* the pop-up */
+.rc-pop-card{position:relative; margin:auto; width:min(430px,100%); padding:44px 26px 28px; display:flex; flex-direction:column;
+  align-items:center; gap:13px; text-align:center; border:1px solid var(--gold); border-radius:22px;
+  box-shadow:0 0 0 7px var(--oxblood),0 0 0 8px var(--gold),0 34px 90px #000c; animation:rcDrop .8s cubic-bezier(.2,1.25,.35,1) both}
+.rc-ribbon{position:absolute; inset:0 0 auto; color:var(--rose)}
+.rc-ribbon .rc-bow{color:var(--rose); width:134px; margin-left:-67px; top:-42px; filter:drop-shadow(0 4px 6px #0008);
+  transform-origin:50% 40%; animation:rcSwing 3.2s ease-in-out infinite}
+.rc-pop-card .rc-btn.gold{animation:rcNudge 2.6s ease-in-out 2s infinite}
+
+/* the ticket on the home page */
+.rc-home{max-width:var(--w); margin:24px auto 0; padding:0 20px}
+.rc-cta{position:relative; overflow:hidden; width:100%; display:flex; align-items:center; gap:22px; padding:16px 24px; text-align:left;
+  cursor:pointer; border:1px solid var(--gold); border-radius:16px; color:var(--paper-2);
+  background:repeating-linear-gradient(90deg,#8F184D 0 26px,#A01D57 26px 52px); box-shadow:0 10px 26px #3a102047; transition:transform .2s}
+.rc-cta:hover{transform:translateY(-3px)}
+.rc-cta-y{font:800 clamp(30px,6vw,46px)/1 "Cinzel",serif; color:var(--butter)}
+.rc-cta-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.rc-cta-t b{font:600 20px/1.2 "Jost",sans-serif}
+.rc-cta-t small{font:400 15px/1.35 "Jost",sans-serif}
+.rc-cta-go{flex:none; padding:10px 22px; border-radius:40px; background:var(--butter); color:var(--oxblood); font:600 16px "Jost",sans-serif}
+.rc-cta::after{content:""; position:absolute; inset:0 auto 0 -40%; width:30%; transform:skewX(-20deg); pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff5,transparent)}
+body.fx-on .rc-cta::after{animation:rcShine 5s ease-in-out 1.5s infinite}
+
+/* entrances */
+.rc-in{animation:rcRise .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+.rc-pop{animation:rcPop .65s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
+.rc.still,.rc.still *{animation:none!important}
+@keyframes rcFade{from{opacity:0}}
+@keyframes rcRise{from{opacity:0; transform:translateY(22px)}}
+@keyframes rcPop{from{opacity:0; transform:scale(.5)}}
+@keyframes rcDrop{from{opacity:0; transform:translateY(-70vh) rotate(-9deg)}}
+@keyframes rcDeal{from{opacity:0; transform:translateY(130px) rotate(0) scale(.6)}}
+@keyframes rcGrow{from{transform:scaleY(0)}}
+@keyframes rcWide{from{transform:scaleX(0)}}
+@keyframes rcSwing{0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)}}
+@keyframes rcNudge{0%,84%,100%{transform:none} 90%{transform:scale(1.07) rotate(-1.5deg)} 95%{transform:scale(1.04) rotate(1.5deg)}}
+@keyframes rcShine{0%,55%{left:-40%} 85%,100%{left:120%}}
+
+@media (max-width:640px){
+  .rc-side{display:none}
+  .rc{padding:0}
+  .rc-card{width:100%; height:100%; border:0; box-shadow:none}
+  .rc-pop-card{width:calc(100% - 44px)}
+  .rc-fanin{width:108px; margin-left:-54px;
+    transform:translateX(calc(var(--i)*46px)) translateY(calc(var(--i)*var(--i)*7px)) rotate(calc(var(--i)*8deg))}
+  .rc-cta{gap:14px; padding:14px 16px}
+  .rc-cta-t b{font-size:17px}
+  .rc-cta-t small{font-size:14px}
+  .rc-cta-go{padding:9px 16px}
+}
+@media (max-height:700px){
+  .rc-slide{gap:10px; padding-top:12px}
+  .rc-fan{height:180px} .rc-fanin{width:100px; margin-left:-50px}
+  .rc-year{font-size:72px}
+  .rc-count .rc-num{font-size:48px} .rc-duo{gap:9px} .rc-sticker{padding:8px 15px} .rc-sticker .rc-num{font-size:26px}
+  .rc-big .rc-num{font-size:92px} .rc-ticket{padding:14px 18px 4px} .rc-ticket dl div{padding:6px 0}
+  .rc-versus > div{padding:9px 8px; gap:3px} .rc-versus .rc-num{font-size:40px} .rc-best{width:62px} .rc-ticket dt,.rc-ticket dd{font-size:15px}
+  .rc-acts{gap:7px} .rc-btn{min-height:42px; padding:7px 18px}
+  .rc-crown{width:200px}
+  .rc-face{width:120px; height:120px; font-size:44px}
+  .rc-rank li{grid-template-columns:30px 52px 1fr auto}
+  .rc-bars{height:190px} .rc-bar i{height:calc(var(--h)*125px)}
+}

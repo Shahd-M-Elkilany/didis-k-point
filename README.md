@@ -111,6 +111,11 @@ Individual shows have links too: `#/show/vincenzo`.
 same text as on the drama's page, so editing it there updates both. Drafts don't show on the
 site, but like everything else they're stored in `data.json`, which is public on GitHub.
 
+**The 2026 recap:** a ticket on the home page and a pop-up each time the site opens, both playing
+back the year of whichever diary is on screen. It's worked out live from the diary, counts dramas
+watched in 2026 (anything marked watched on 1 January 2027 is filed under December), and hides itself
+after 31 January 2027. `#/recap` links straight to it. Everything is in `recap.js` and `recap.css`.
+
 **Library filters:** search, status, needs-a-write-up, release year, watched-in (down to
 the month), score band, country, genre, platform, and thirteen sort orders — including
 each of the five marks on its own, and the gap between your score and IMDb's.
@@ -143,7 +148,7 @@ Everything lives in `data.json`. One entry per show:
 - `status` — `W` watched, `S` watching, `L` watchlist, `U` unsure
 - `scores` — plot, sequence, characters, chemistry, impact. The average is worked out for you
 - `myRate` — used instead of `scores` where only one overall number came across from the sheet
-- `watched` — `2026-03` or just `2026`. This is what the *Watched in* filter reads
+- `watched` — `2026-03` or just `2026`. For a dropped drama it's when you dropped it. This is what the *Watched in* filter reads
 - `year` — when it came out, which is a different filter
 
 You can edit `data.json` by hand on GitHub if you ever want to. The page reads it fresh
