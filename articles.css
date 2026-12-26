@@ -84,3 +84,5 @@
 .so-role{font-family:"Jost",sans-serif; font-size:12px; padding:0 9px; border-radius:20px; background:var(--gold); color:var(--coal)}
 .so-rm{margin-left:auto; font-size:15px}
 .r-body .so-send{margin:12px 0 0}
+.so-send .fine{margin:0}
+b.so-name{color:var(--ink-soft)}
