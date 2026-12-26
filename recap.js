@@ -34,7 +34,8 @@ function build(shows){
     done,
     /* dated when it was marked dropped; an old undated one could be from any year, so it's left out */
     dropped: shows.filter(s=>s.status==="D" && (dated(s) || (!s.watched && +s.year===YEAR && inTime(s)))),
-    watching: shows.filter(s=>s.status==="S" && inTime(s)),
+    /* started this year; an undated one only counts if it came out this year */
+    watching: shows.filter(s=>s.status==="S" && (dated(s) || (!s.watched && +s.year===YEAR))),
     list: shows.filter(s=>s.status==="L" && inTime(s))
   };
   r.empty = !(done.length || r.dropped.length || r.watching.length || r.list.length);
@@ -209,7 +210,7 @@ function slides(v){
     <div class="rc-scroll rc-fit" tabindex="0" aria-label="${name}">${split(list, l=>`<div class="rc-names">${l.map((s,i)=>
       `<div class="rc-pop" style="--d:${Math.min(.45+i*.07,1.4)}s">${poster(s,"",true)}<b>${esc(s.title)}</b>${note(s)?`<small>${esc(note(s))}</small>`:""}</div>`).join("")}</div>`)}</div>`); };
   const ep = s=>{ const m = String(s.progress||"").match(/\d+/); return m ? "ep "+m[0]+(s.episodes?" of "+s.episodes:"") : ""; };
-  named("sapphire", "Still watching", `${esc(v.They)} ${v.you?"are":"is"} still watching`, r.watching, "The story isn't over yet.", ep);
+  named("sapphire", "Still watching", `${esc(v.They)} ${v.you?"are":"is"} still watching`, r.watching, `Started in ${YEAR}, and the story isn't over yet.`, ep);
   named("plum", "Dropped", `${esc(v.They)} dropped`, r.dropped, "It's not you, it's the plot.", s=>ep(s) && "stopped at "+ep(s).split(" of ")[0]);
 
   const shelf = (label, list, max)=>list.length ? `<h3>${label} <b>${list.length}</b></h3>

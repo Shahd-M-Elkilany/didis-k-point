@@ -103,16 +103,16 @@ function logMonth(){
   return y+"-"+String(m).padStart(2,"0");
 }
 /* Every status change comes through here so the date looks after itself. `watched` is the
-   month a drama was finished or, while it's marked Dropped, the month it was dropped. */
+   month it got the status it has: finished when Watched, started when Watching, dropped when Dropped. */
 function dateStatus(s, was){
   if (s.status===was) return;
-  if (s.status==="D") s.watched = logMonth();
+  if (s.status==="D" || s.status==="S") s.watched = logMonth();
   else {
-    if (was==="D") s.watched = undefined;        /* picked up again: the drop date no longer applies */
+    if (was==="D" || was==="S") s.watched = undefined;        /* that date was the drop or the start, not the finish */
     if (s.status==="W" && !s.watched) s.watched = logMonth();
   }
 }
-const dateWord = s=>s.status==="D" ? "Dropped" : "Watched";
+const dateWord = s=>s.status==="D" ? "Dropped" : s.status==="S" ? "Started" : "Watched";
 /* boost.js plugs extra pieces into cards and pages through these hooks */
 function hook(name, ...args){
   const f = window["kp_"+name];
@@ -610,7 +610,7 @@ function renderGrid(){
 
 /* ── the diary ──────────────────────────────────────────────── */
 function renderDiary(){
-  const logged = DATA.shows.filter(s=>s.watched && s.status!=="D");
+  const logged = DATA.shows.filter(s=>s.watched && !/^[DS]$/.test(s.status));
   const unlogged = DATA.shows.filter(s=>s.status==="W" && !s.watched);
   const byYear = {};
   logged.forEach(s=>{
@@ -1507,7 +1507,7 @@ function wireChrome(){
     const t = name || prompt("What's it called?"); if (!t || !t.trim()) return;
     let id = slugify(t), n = 1;
     while (get(id)) { n++; id = slugify(t)+"-"+n; }
-    DATA.shows.unshift({ id, title:t.trim(), year:thisYear(), status:"S" });
+    DATA.shows.unshift({ id, title:t.trim(), year:thisYear(), status:"S", watched:logMonth() });
     setEdit(true); markDirty(); renderChrome(); go("show/"+id);
   };
   $("#addShowBtn").addEventListener("click", ()=>{
