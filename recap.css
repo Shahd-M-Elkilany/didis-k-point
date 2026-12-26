@@ -129,10 +129,27 @@ button.rc-poster:hover{transform:translateY(-4px)}
 .rc-count .rc-num{font-size:68px; color:var(--hi); text-shadow:0 4px 0 #0004}
 .rc-count .rc-unit{font-size:21px}
 .rc-fit{flex:0 1 auto}
-.rc-names{display:flex; flex-wrap:wrap; justify-content:center; gap:16px 12px}
+.rc-names{display:flex; flex-wrap:wrap; gap:16px 12px}
 .rc-names > div{width:calc((100% - 24px)/3); display:flex; flex-direction:column; gap:4px}
 .rc-names b{margin-top:4px; font:500 15px/1.2 "Jost",sans-serif; overflow-wrap:anywhere}
 .rc-names small{font:400 14px/1.2 "Jost",sans-serif; color:var(--hi)}
+
+/* K-drama or C-drama */
+.rc-versus{display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%}
+.rc-versus > div{display:flex; flex-direction:column; align-items:center; gap:7px; padding:16px 10px; border-radius:18px;
+  background:#fffaf0; color:var(--ink); box-shadow:0 8px 20px #0004; rotate:-1.5deg}
+.rc-versus > div + div{background:var(--butter); rotate:1.5deg}
+.rc-versus h3{font:600 19px "Jost",sans-serif}
+.rc-versus .rc-num{font-size:60px; color:var(--oxblood)}
+.rc-versus .rc-unit{font-size:16px}
+.rc-versus p{margin:0; font:400 16px/1.35 "Jost",sans-serif}
+.rc-best{width:min(96px,70%); margin-top:4px}
+.rc-versus small{font:400 14px/1.3 "Jost",sans-serif; overflow-wrap:anywhere}
+.rc-versus small b{font-weight:600}
+.rc-rank small{display:block; font:400 14px "Jost",sans-serif}
+.rc-scroll h4{margin:18px 0 10px; font:500 16px "Jost",sans-serif; text-align:left; color:var(--hi)}
+.rc-scroll > h4:first-child{margin-top:0}
+.rc-scroll h3 + h4{margin-top:0}
 
 /* the last card */
 .rc-ticket{width:100%; padding:22px 22px 10px; background:#fffaf0; color:var(--ink); border-radius:16px; box-shadow:0 12px 30px #0005; rotate:-1.2deg}
@@ -204,6 +221,8 @@ body.fx-on .rc-cta::after{animation:rcShine 5s ease-in-out 1.5s infinite}
   .rc-year{font-size:72px}
   .rc-count .rc-num{font-size:48px} .rc-duo{gap:9px} .rc-sticker{padding:8px 15px} .rc-sticker .rc-num{font-size:26px}
   .rc-big .rc-num{font-size:92px} .rc-ticket{padding:14px 18px 4px} .rc-ticket dl div{padding:6px 0}
+  .rc-versus > div{padding:9px 8px; gap:3px} .rc-versus .rc-num{font-size:40px} .rc-best{width:62px} .rc-ticket dt,.rc-ticket dd{font-size:15px}
+  .rc-acts{gap:7px} .rc-btn{min-height:42px; padding:7px 18px}
   .rc-crown{width:200px}
   .rc-face{width:120px; height:120px; font-size:44px}
   .rc-rank li{grid-template-columns:30px 52px 1fr auto}

@@ -102,6 +102,17 @@ function logMonth(){
   if (y===2027 && m===1 && n.getDate()===1) return "2026-12";
   return y+"-"+String(m).padStart(2,"0");
 }
+/* Every status change comes through here so the date looks after itself. `watched` is the
+   month a drama was finished or, while it's marked Dropped, the month it was dropped. */
+function dateStatus(s, was){
+  if (s.status===was) return;
+  if (s.status==="D") s.watched = logMonth();
+  else {
+    if (was==="D") s.watched = undefined;        /* picked up again: the drop date no longer applies */
+    if (s.status==="W" && !s.watched) s.watched = logMonth();
+  }
+}
+const dateWord = s=>s.status==="D" ? "Dropped" : "Watched";
 /* boost.js plugs extra pieces into cards and pages through these hooks */
 function hook(name, ...args){
   const f = window["kp_"+name];
@@ -571,7 +582,7 @@ function cardHTML(s){
   netsOf(s).forEach(n=>bits.push(`<button type="button" class="tag-f" data-f="net:${esc(n)}" title="Show everything on ${esc(n)}">${esc(n)}</button>`));
   if (s.imdb) bits.push("IMDb "+s.imdb);
   if (s.episodes) bits.push(s.episodes+" eps");
-  if (s.watched) bits.push("watched "+esc(watchLabel(s.watched)));
+  if (s.watched) bits.push(dateWord(s).toLowerCase()+" "+esc(watchLabel(s.watched)));
   if (s.progress) bits.push(esc(s.progress));
   if ((s.review||"").trim()) bits.push("✎ written up");
   const st = STATUS[s.status]||STATUS.L;
@@ -595,7 +606,7 @@ function renderGrid(){
 
 /* ── the diary ──────────────────────────────────────────────── */
 function renderDiary(){
-  const logged = DATA.shows.filter(s=>s.watched);
+  const logged = DATA.shows.filter(s=>s.watched && s.status!=="D");
   const unlogged = DATA.shows.filter(s=>s.status==="W" && !s.watched);
   const byYear = {};
   logged.forEach(s=>{
@@ -968,7 +979,7 @@ function articleHTML(s){
   if (s.country) facts.push(countryName(s.country));
   if (s.network) facts.push(s.network);
   if (s.imdb) facts.push("IMDb "+s.imdb);
-  if (s.watched) facts.push("Watched "+watchLabel(s.watched));
+  if (s.watched) facts.push(dateWord(s)+" "+watchLabel(s.watched));
   if (s.progress) facts.push(s.progress);
   if (s.comment) facts.push(s.comment);
 
@@ -1010,10 +1021,10 @@ function articleHTML(s){
           <input id="f-imdb" type="number" step="0.1" min="0" max="10" value="${s.imdb||""}"></label>
         <label class="field"><span class="label">Status</span>
           <select id="f-status">${ORDER.map(k=>`<option value="${k}"${s.status===k?" selected":""}>${STATUS[k].name} — ${esc(STATUS[k].hint)}</option>`).join("")}</select></label>
-        <label class="field"><span class="label">Watched — year</span>
+        <label class="field"><span class="label">${dateWord(s)} — year</span>
           <input id="f-wyear" type="number" min="1990" max="2040" placeholder="${thisYear()}"
             value="${s.watched?String(s.watched).split("-")[0]:""}"></label>
-        <label class="field"><span class="label">Watched — month</span>
+        <label class="field"><span class="label">${dateWord(s)} — month</span>
           <select id="f-wmonth"><option value="">—</option>${MONTHS.map((m,i)=>{
             const v = String(i+1).padStart(2,"0");
             const cur = s.watched ? String(s.watched).split("-")[1] : "";
@@ -1166,10 +1177,9 @@ function wireArticle(s){
     const was = s.status;
     s.status = e.target.value;
     s.touched = new Date().toISOString().slice(0,10);
-    if (s.status==="W" && !s.watched){
-      s.watched = logMonth();
-      toast("Dated as "+watchLabel(s.watched)+" — change it in Details");
-    }
+    const before = s.watched;
+    dateStatus(s, was);
+    if (s.watched && s.watched!==before) toast(dateWord(s)+" "+watchLabel(s.watched)+" — change it in Details");
     markDirty(); renderChrome(); renderReader();
     if (s.status==="W" && was!=="W") hook("finish", s);
   });
@@ -1388,10 +1398,9 @@ function wireChrome(){
     const cyc = e.target.closest("[data-cycle]");
     if (cyc){ e.stopPropagation();
       const s = get(cyc.dataset.cycle);
-      s.status = ORDER[(ORDER.indexOf(s.status)+1)%ORDER.length];
-      if (s.status==="W" && !s.watched){
-        s.watched = logMonth();
-      }
+      const was = s.status;
+      s.status = ORDER[(ORDER.indexOf(was)+1)%ORDER.length];
+      dateStatus(s, was);
       markDirty(); renderChrome(); renderView(); return; }
     const pk = e.target.closest("[data-pickit]");
     if (pk){ e.stopPropagation();

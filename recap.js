@@ -32,9 +32,8 @@ function build(shows){
   const done = shows.filter(s=>s.status==="W" && (dated(s) || (!s.watched && +s.year===YEAR && inTime(s))));
   const r = {
     done,
-    /* dropping a drama doesn't date it, so go by the day it was last changed */
-    dropped: shows.filter(s=>s.status==="D" && (dated(s) || (!s.watched && inTime(s) &&
-      (+s.year===YEAR || String(s.touched||"") >= YEAR+"-01-01")))),
+    /* dated when it was marked dropped; an old undated one could be from any year, so it's left out */
+    dropped: shows.filter(s=>s.status==="D" && (dated(s) || (!s.watched && +s.year===YEAR && inTime(s)))),
     watching: shows.filter(s=>s.status==="S" && inTime(s)),
     list: shows.filter(s=>s.status==="L" && inTime(s))
   };
@@ -53,7 +52,7 @@ function build(shows){
 
   const scored = done.filter(s=>myScore(s)!=null)
     .sort((a,b)=>myScore(b)-myScore(a) || (b.pick?1:0)-(a.pick?1:0) || String(b.watched||"").localeCompare(String(a.watched||"")));
-  r.top = scored.slice(0,5);
+  r.ranked = scored; r.top = scored.slice(0,5);
   r.avg = scored.length ? scored.reduce((n,s)=>n+myScore(s),0)/scored.length : null;
 
   const f = {};
@@ -74,6 +73,15 @@ function subject(catalog){
 }
 
 /* ── pieces ───────────────────────────────────────────────────── */
+/* K-dramas and C-dramas, kept apart */
+const KINDS_OF = [["KR","K-drama"],["CN","C-drama"],["JP","J-drama"],["OT","Other"]];
+const kindOf = s=>(KINDS_OF.find(k=>k[0]===s.country) || KINDS_OF[3]);
+const from = (list, k)=>list.filter(s=>kindOf(s)[0]===k);
+const many = (label, n)=>label==="Other" ? label : label+(n===1?"":"s");
+/* one list, split under a small heading for each kind */
+const split = (list, html)=>KINDS_OF.map(([k,label])=>[label, from(list,k)]).filter(x=>x[1].length)
+  .map(([label,l])=>`<h4>${many(label,l.length)} <b>${l.length}</b></h4>${html(l)}`).join("");
+
 /* a wavy-edged frame, like the stickers in the monthly wrap-ups */
 (function(){
   const pts = [], N = 360, waves = 34;
@@ -141,6 +149,19 @@ function slides(v){
     </div>
     ${r.hours>=24 ? `<p class="rc-say rc-in" style="--d:1s">That's ${plural(Math.round(r.hours/24),"full day")} of “just one more episode”.</p>`:""}`);
 
+  const K = from(r.done,"KR"), C = from(r.done,"CN");
+  if (K.length || C.length){
+    const col = (k, label, list, d)=>{
+      const best = r.ranked.find(s=>s.country===k) || list[0];
+      const w = from(r.watching,k).length, x = from(r.dropped,k).length;
+      return `<div class="rc-side-${k.toLowerCase()} rc-pop" style="--d:${d}s"><h3>${label}</h3>${num(list.length,"finished")}
+        <p>${w} watching<br>${x} dropped</p>
+        ${best?`<div class="rc-best">${poster(best,"",true)}</div><small>${r.ranked.includes(best)?"The favourite":"Finished"}: <b>${esc(best.title)}</b></small>`:""}</div>`; };
+    S("persimmon", "K-drama or C-drama", `<p class="rc-kick rc-in">K-drama or C-drama?</p>
+      <h2 class="rc-title rc-in" style="--d:.1s">${K.length===C.length ? "A perfect tie" : K.length>C.length ? "Team K-drama" : "Team C-drama"}</h2>
+      <div class="rc-versus">${col("KR","K-dramas",K,.3)}${col("CN","C-dramas",C,.55)}</div>`);
+  }
+
   if (r.topMonth>=0 && n>1){
     const max = r.months[r.topMonth], tops = MONTHS.filter((m,i)=>r.months[i]===max), loose = n - r.months.reduce((a,b)=>a+b,0);
     S("sapphire", "The months", `<p class="rc-kick rc-in">${tops.length>1?"The busiest months, tied":"The busiest month"}</p>
@@ -169,14 +190,15 @@ function slides(v){
 
   if (r.top.length>1) S("champagne", "The runners-up", `<p class="rc-kick rc-in">So close to the crown</p>
     <ol class="rc-rank">${r.top.slice(1).map((s,i,a)=>`<li class="rc-in" style="--d:${.2+(a.length-1-i)*.4}s">
-      <b>${i+2}</b>${poster(s,"",true)}<span>${esc(s.title)}</span><em>★ ${myScore(s)}</em></li>`).join("")}</ol>`);
+      <b>${i+2}</b>${poster(s,"",true)}<span>${esc(s.title)}${s.country?`<small>${kindOf(s)[1]}</small>`:""}</span><em>★ ${myScore(s)}</em></li>`).join("")}</ol>`);
 
   if (r.top.length){
     const s = r.top[0];
     out.push({look:"persimmon", name:"The one", party:true, html:`<p class="rc-kick rc-in">${esc(v.whose)} drama of the year</p>
       <div class="rc-crown rc-pop" style="--d:.5s">${BOW}<div class="rc-wavy">${poster(s,"",true)}</div>
         <span class="rc-sticker gold rc-score">★ ${myScore(s)}</span></div>
-      <h2 class="rc-title rc-in" style="--d:.9s">${esc(s.title)}</h2>`});
+      <h2 class="rc-title rc-in" style="--d:.9s">${esc(s.title)}</h2>
+      ${s.country?`<p class="rc-say rc-in" style="--d:1s">${kindOf(s)[1]}</p>`:""}`});
   }
 
   /* a page of posters with their names underneath */
@@ -184,14 +206,14 @@ function slides(v){
       <p class="rc-kick rc-in">${kick}</p>
       <div class="rc-count rc-pop" style="--d:.15s">${num(list.length, list.length===1?"drama":"dramas")}</div>
       <p class="rc-say rc-in" style="--d:.35s">${say}</p></div>
-    <div class="rc-scroll rc-fit" tabindex="0" aria-label="${name}"><div class="rc-names">${list.map((s,i)=>
-      `<div class="rc-pop" style="--d:${Math.min(.45+i*.07,1.4)}s">${poster(s,"",true)}<b>${esc(s.title)}</b>${note(s)?`<small>${esc(note(s))}</small>`:""}</div>`).join("")}</div></div>`); };
+    <div class="rc-scroll rc-fit" tabindex="0" aria-label="${name}">${split(list, l=>`<div class="rc-names">${l.map((s,i)=>
+      `<div class="rc-pop" style="--d:${Math.min(.45+i*.07,1.4)}s">${poster(s,"",true)}<b>${esc(s.title)}</b>${note(s)?`<small>${esc(note(s))}</small>`:""}</div>`).join("")}</div>`)}</div>`); };
   const ep = s=>{ const m = String(s.progress||"").match(/\d+/); return m ? "ep "+m[0]+(s.episodes?" of "+s.episodes:"") : ""; };
   named("sapphire", "Still watching", `${esc(v.They)} ${v.you?"are":"is"} still watching`, r.watching, "The story isn't over yet.", ep);
   named("plum", "Dropped", `${esc(v.They)} dropped`, r.dropped, "It's not you, it's the plot.", s=>ep(s) && "stopped at "+ep(s).split(" of ")[0]);
 
   const shelf = (label, list, max)=>list.length ? `<h3>${label} <b>${list.length}</b></h3>
-    <div class="rc-wall">${list.slice(0,max).map((s,i)=>`<span class="rc-pop" style="--d:${Math.min(i*.04,1)}s">${poster(s,"",true)}</span>`).join("")}</div>
+    ${split(list.slice(0,max), l=>`<div class="rc-wall">${l.map((s,i)=>`<span class="rc-pop" style="--d:${Math.min(i*.04,1)}s">${poster(s,"",true)}</span>`).join("")}</div>`)}
     ${list.length>max?`<p class="rc-more">and ${list.length-max} more</p>`:""}` : "";
   S("ox", "Every title", `<div class="rc-scroll" tabindex="0" aria-label="Every drama in this recap">
     ${shelf("Finished", r.done, 400)}${shelf("Still watching", r.watching, 400)}
@@ -199,6 +221,7 @@ function slides(v){
 
   S("fuchsia", "See you in "+(YEAR+1), `${n?`<div class="rc-ticket rc-pop"><p class="rc-kick">${esc(v.whose)} ${YEAR}</p>
       <dl><div><dt>Finished</dt><dd>${n}</dd></div>
+      ${K.length||C.length?`<div><dt>K-drama / C-drama</dt><dd>${K.length} / ${C.length}</dd></div>`:""}
       ${r.watching.length?`<div><dt>Still watching</dt><dd>${r.watching.length}</dd></div>`:""}
       ${r.dropped.length?`<div><dt>Dropped</dt><dd>${r.dropped.length}</dd></div>`:""}
       ${r.avg!=null?`<div><dt>Average score</dt><dd>${r.avg.toFixed(1)}</dd></div>`:""}
