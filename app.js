@@ -1483,8 +1483,8 @@ function wireChrome(){
     if(el) el.addEventListener("change", e=>{ state[sel[k]]=e.target.value; renderView(); }); });
 
   /* + Add a show — the button sits on the home page, next to search */
-  window.kpOwnerAdd = ()=>{
-    const t = prompt("What's it called?"); if (!t || !t.trim()) return;
+  window.kpOwnerAdd = name=>{
+    const t = name || prompt("What's it called?"); if (!t || !t.trim()) return;
     let id = slugify(t), n = 1;
     while (get(id)) { n++; id = slugify(t)+"-"+n; }
     DATA.shows.unshift({ id, title:t.trim(), year:thisYear(), status:"S" });
