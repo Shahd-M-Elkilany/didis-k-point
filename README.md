@@ -187,7 +187,9 @@ every load.
 
 ## Letting everyone look up dramas
 
-Readers with their own diary can add any drama and get its poster, story, cast and trailer.
+**+ Add a show** searches every drama and film on TMDB. Anyone can open a result to see its poster,
+story, cast and trailer, and signed-in readers can put it in their own diary. Dramas that readers
+add also show up for everyone under the library. None of this changes Didi's own journal.
 The lookups go through a small Supabase function so the TMDB key never appears on the site.
 Set it up once in the [Supabase dashboard](https://supabase.com/dashboard/project/pbamqurelijpasquvmte):
 

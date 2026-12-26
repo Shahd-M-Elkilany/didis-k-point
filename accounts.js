@@ -272,10 +272,19 @@ renderReader = function(){
 
 /* the "+ Add a show" button on the home page, for everyone */
 window.kpAddShow = async function(){
-  if (isOwner()){ if (mode!=="didi") await showDidi(); window.kpOwnerAdd(); return; }
-  if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return; }
+  if (window.kpFind) window.kpFind(); else window.kpAddByHand();
+};
+/* just the name, for a drama the search can't find */
+window.kpAddByHand = async function(name){
+  if (!(await window.kpReady())) return;
+  if (isOwner()) window.kpOwnerAdd(name); else addOwn(name);
+};
+/* go to the diary this person can add to; false if they need to sign in first */
+window.kpReady = async function(){
+  if (isOwner()){ if (mode!=="didi") await showDidi(); return true; }
+  if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return false; }
   if (mode!=="mine") await enterMine();
-  addOwn();
+  return mode==="mine";
 };
 
 /* a blank watchlist entry for whoever is adding it, or null if they can't add here */
@@ -293,8 +302,8 @@ window.kpNewShow = function(title){
 };
 
 /* adding a drama that isn't on Didi's list */
-async function addOwn(){
-  const t = prompt("What's the drama called?"); if (!t || !t.trim()) return;
+async function addOwn(name){
+  const t = name || prompt("What's the drama called?"); if (!t || !t.trim()) return;
   const yr = parseInt(prompt("What year did it come out? (leave empty if you're not sure)")||"",10);
   const show = window.kpNewShow(t.trim()); if (!show) return;
   if (yr>1900) show.year = yr;
