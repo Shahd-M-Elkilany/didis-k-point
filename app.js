@@ -1584,6 +1584,15 @@ function ghHeaders(g){
   return { Authorization:"Bearer "+((g||gh).token), Accept:"application/vnd.github+json",
            "X-GitHub-Api-Version":"2022-11-28" };
 }
+/* Every read and write of the site's files goes through here. A browser with its own
+   GitHub token talks to GitHub directly; an admin signed in with an email has no token,
+   so theirs goes through the site's own function (see accounts.js). */
+function ghFetch(path, opts){
+  opts = opts || {};
+  if (gh.account) return window.kpAccountFetch(path, opts);
+  return fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`,
+    Object.assign({}, opts, {headers: Object.assign(ghHeaders(), opts.headers)}));
+}
 function b64text(str){
   const bytes = new TextEncoder().encode(str);
   let bin = ""; bytes.forEach(b=>bin += String.fromCharCode(b));
@@ -1605,17 +1614,16 @@ const shaCache = Object.create(null);
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function remoteSha(path){
   try {
-    const head = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`+
-      `?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {headers: ghHeaders(), cache:"no-store"});
+    const head = await ghFetch(path+`?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {cache:"no-store"});
     if (head.ok) return (await head.json()).sha;
   } catch(e){}
   return undefined;
 }
-async function putFile(path, contentB64, message){
+async function putFile(path, contentB64, message, once){
   let sha = shaCache[path] || await remoteSha(path);
   for (let attempt=0; ; attempt++){
-    const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`, {
-      method:"PUT", headers: Object.assign({"Content-Type":"application/json"}, ghHeaders()),
+    const r = await ghFetch(path, {
+      method:"PUT", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ message, content:contentB64, branch:gh.branch, sha })
     });
     if (r.ok){
@@ -1625,7 +1633,8 @@ async function putFile(path, contentB64, message){
     }
     const j = await r.json().catch(()=>({}));
     const conflict = r.status===409 || (r.status===422 && /sha/i.test(j.message||""));
-    if (conflict && attempt < 4){
+    /* the journal is never pushed over a newer copy: saveAll merges again instead */
+    if (conflict && !once && attempt < 4){
       delete shaCache[path];
       await sleep(1200*(attempt+1));
       sha = await remoteSha(path);
@@ -1637,21 +1646,19 @@ async function putFile(path, contentB64, message){
   }
 }
 async function deleteFile(path){
-  const head = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}?ref=${gh.branch}`,
-    {headers: ghHeaders(), cache:"no-store"});
+  const head = await ghFetch(`${path}?ref=${gh.branch}`, {cache:"no-store"});
   if (!head.ok) return;
   const sha = (await head.json()).sha;
   delete shaCache[path];
-  await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`, {
-    method:"DELETE", headers: Object.assign({"Content-Type":"application/json"}, ghHeaders()),
+  await ghFetch(path, {
+    method:"DELETE", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ message:"Remove "+path, sha, branch:gh.branch })
   });
 }
 /* Read GitHub's current data.json, so a save from the phone and one from the
    laptop don't wipe each other out. */
 async function fetchRemoteData(){
-  const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/data.json`+
-    `?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {headers: ghHeaders(), cache:"no-store"});
+  const r = await ghFetch(`data.json?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`, {cache:"no-store"});
   if (r.status===404) return null;
   if (!r.ok){ const e = new Error("GitHub said "+r.status+" while reading data.json"); e.status = r.status; throw e; }
   const j = await r.json();
@@ -1660,8 +1667,8 @@ async function fetchRemoteData(){
   if (j.content && j.encoding==="base64"){
     text = new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,"")), c=>c.charCodeAt(0)));
   } else {
-    const raw = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/data.json?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`,
-      {headers: Object.assign(ghHeaders(), {Accept:"application/vnd.github.raw"}), cache:"no-store"});
+    const raw = await ghFetch(`data.json?ref=${encodeURIComponent(gh.branch)}&_=${Date.now()}`,
+      {headers:{Accept:"application/vnd.github.raw"}, cache:"no-store"});
     text = await raw.text();
   }
   const data = JSON.parse(text);
@@ -1719,7 +1726,7 @@ async function saveAll(quiet){
     }
     btn.textContent = "Saving…";
     let merged = JSON.parse(startSnap);
-    for (let attempt=0; attempt<3; attempt++){
+    for (let attempt=0; attempt<6; attempt++){
       const remote = await fetchRemoteData();
       merged = remote ? mergeData(JSON.parse(BASE), JSON.parse(startSnap), remote) : JSON.parse(startSnap);
       /* safety net: a save must never quietly lose a big chunk of the journal */
@@ -1727,8 +1734,8 @@ async function saveAll(quiet){
       if (merged.shows.length < had*0.8 && had - merged.shows.length > 3)
         throw new Error("That save would have removed "+(had-merged.shows.length)+" shows at once, so it was stopped. Nothing was lost.");
       merged.updated = new Date().toISOString().slice(0,10);
-      try { await putFile("data.json", b64text(JSON.stringify(merged,null,1)+"\n"), "Update the journal"); break; }
-      catch(err){ if (!err.conflict || attempt===2) throw err; delete shaCache["data.json"]; await sleep(1500); }
+      try { await putFile("data.json", b64text(JSON.stringify(merged,null,1)+"\n"), "Update the journal", true); break; }
+      catch(err){ if (!err.conflict || attempt===5) throw err; delete shaCache["data.json"]; await sleep(1200*(attempt+1)+Math.random()*600); }
     }
     const mergedSnap = JSON.stringify(merged);
     /* keep anything typed while the save was running, take the rest from the merge */

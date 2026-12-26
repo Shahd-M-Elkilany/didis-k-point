@@ -5,6 +5,7 @@
    picks and write-ups, saved to Supabase where only they can read them.
    Didi's diary stays on GitHub; her take shows on every drama page, and
    one tap flips back to browsing her diary.
+   Admins sign in the same way and edit Didi's journal itself, on any device.
    ═══════════════════════════════════════════════════════════════ */
 (function(){
 "use strict";
@@ -25,7 +26,79 @@ let CATALOG = null;               /* Didi's data.json */
 let mode = "didi";                /* "mine" = your own diary, "other" = reading someone else's */
 let other = null;                 /* {id, name} of the diary being read */
 let synced = new Map();           /* show_id → what the database has */
+/* can this browser change Didi's journal right now? */
 const isOwner = ()=>!!(gh && gh.token);
+let role = null;                  /* "owner" / "admin" when this account may edit Didi's journal */
+
+/* ── admins ───────────────────────────────────────────────────────
+   An admin signs in with an email, so there is no GitHub token in the browser.
+   Saves go to a small Supabase function (supabase/functions/journal) that checks
+   the admins table and holds the token itself. gh.token is only a marker here, and
+   it is switched off whenever a personal diary is on screen, so nothing from a
+   personal diary can ever be written into Didi's. */
+const SITE_REPO = { owner:"Shahd-M-Elkilany", repo:"didis-k-point", branch:"main" };
+function power(on){
+  if (on && role && !isOwner()) gh = Object.assign({token:"account", account:true}, SITE_REPO);
+  else if (!on && gh.account) gh = { owner:"", repo:"", branch:"main", token:"" };
+  document.body.classList.toggle("acct-admin", !!gh.account);
+}
+window.kpAccountFetch = async function(path, opts){
+  const { data } = await sb.auth.getSession();      /* renews itself when it has run out */
+  if (!data || !data.session){ const e = new Error("You're signed out — sign in again to save"); e.status = 401; throw e; }
+  const r = await fetch(SB_URL+"/functions/v1/journal/"+path, Object.assign({}, opts, {
+    headers: Object.assign({}, opts.headers, { Authorization:"Bearer "+data.session.access_token, apikey:SB_KEY }) }));
+  if (r.status===503){
+    const j = await r.json().catch(()=>({}));
+    const e = new Error(j.message || "The site can't reach GitHub right now"); e.status = 503; e.siteKey = j.code==="site_key";
+    throw e;
+  }
+  return r;
+};
+async function loadRole(){
+  role = null;
+  for (let i=0; i<2; i++){
+    const { data, error } = await sb.from("admins").select("role").eq("user_id", user.id);
+    if (!error){ role = (data && data[0] && data[0].role) || null; return; }
+    if (/^(PGRST205|42P01|42501)$/.test(error.code||"")) return;      /* admins not set up yet */
+    await sleep(800);
+  }
+}
+/* pick up edits this device hadn't managed to save last time */
+function restoreDraft(){
+  if (Object.keys(pending).some(p=>!pending[p].done)) dirty = true;
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"), b = JSON.parse(localStorage.getItem(DRAFT_KEY+".base")||"null");
+    if (dirty && !d) return;
+    if (!d || !b || !Array.isArray(d.shows) || !d.shows.length || !Array.isArray(b.shows)) return;
+    const now = JSON.stringify(DATA), merged = mergeData(b, d, JSON.parse(now));
+    if (JSON.stringify(merged)===now) return;
+    DATA = merged; dirty = true;
+    toast("Unsaved changes from last time were restored");
+  } catch(e){}
+}
+async function becomeAdmin(){
+  power(true);
+  if (!isOwner()) return;
+  document.body.classList.add("user-didi");
+  restoreDraft();
+  hook("owner");
+  renderAcct();
+}
+/* before another diary goes on screen: finish saving Didi's, and remember its newest version */
+async function leaveDidi(){
+  if (mode!=="didi") return true;
+  if (isOwner()){
+    for (let i=0; i<60 && saving; i++) await sleep(250);
+    if (dirty) await saveAll(true);
+    if (dirty || saving){ toast("Still saving Didi's journal — try again in a moment"); return false; }
+    CATALOG = DATA;
+  } else {
+    CATALOG = dirty ? JSON.parse(BASE) : DATA;       /* unsaved admin edits stay in the draft, not on screen */
+    dirty = false;
+  }
+  power(false);
+  return true;
+}
 
 STATUS.N = { name:"Not in my diary", cls:"n", color:"transparent", on:"transparent",
              hint:"Not in your diary yet" };
@@ -86,15 +159,15 @@ function buildMine(rows, readOnly){
 
 /* ── switching between Didi's diary and yours ─────────────────── */
 async function enterMine(){
-  if (!user || isOwner()) return;
+  if (!user || (isOwner() && !gh.account)) return;
   const { data, error } = await sb.from("diary").select("*").eq("user_id", user.id);
   if (error){ toast("Couldn't load your diary: "+error.message); return; }
-  if (!CATALOG) CATALOG = DATA;
+  if (!(await leaveDidi())) return;
   DATA = buildMine(data||[]);
   mode = "mine"; other = null; setUrlDiary(null);
   document.body.classList.add("user"); document.body.classList.remove("user-didi","user-other");
   setEdit(true);
-  if (window.kp_merged) window.kp_merged();
+  hook("switched");
   repaint();
 }
 /* someone else's diary: everyone can read it, nobody but them can change it */
@@ -107,7 +180,7 @@ async function showOther(id, name){
     const p = await sb.from("profiles").select("display_name").eq("id", id).maybeSingle();
     name = (p.data && p.data.display_name) || "Someone";
   }
-  if (!CATALOG) CATALOG = DATA;
+  if (!(await leaveDidi())) return;
   DATA = buildMine(data||[], true);
   mode = "other"; other = {id, name};
   document.body.classList.remove("user","user-didi"); document.body.classList.add("user-other");
@@ -123,12 +196,16 @@ function setUrlDiary(id){
 }
 async function showDidi(){
   if (mode==="mine") await flush();
-  if (CATALOG) DATA = CATALOG;
+  const was = mode;
+  if (was!=="didi" && CATALOG) DATA = CATALOG;
   mode = "didi"; other = null; setUrlDiary(null);
   document.body.classList.remove("user","user-other");
   document.body.classList.toggle("user-didi", !!user);
+  power(true);
   setEdit(isOwner());
+  if (was!=="didi") hook("switched");
   repaint();
+  if (was!=="didi" && gh.account) hook("owner");      /* fetches the newest journal */
 }
 function repaint(){
   renderChrome();
@@ -140,6 +217,7 @@ function repaint(){
 /* ── saving: only what changed, a moment after you stop ───────── */
 const _markDirty = markDirty;
 markDirty = function(){
+  if (mode==="other") return;                        /* someone else's diary is never ours to save */
   if (mode!=="mine") return _markDirty();
   editRev++;
   hook("dirty", JSON.stringify(DATA));
@@ -271,17 +349,23 @@ function renderAcct(){
     corner.insertBefore(box, corner.firstChild);
   }
   const people = `<button type="button" class="acct-add" data-acct="people" aria-pressed="${mode==="other"}">${mode==="other"?esc(other.name)+"'s diary":"Everyone's diaries"}</button>`;
-  if (isOwner()){ box.innerHTML = people + (mode==="other"?`<button type="button" class="acct-add" data-acct="didi">Back to mine</button>`:""); return; }
+  const name = user ? esc((profile && profile.display_name) || user.email.split("@")[0]) : "";
+  const me = user ? `<button type="button" class="acct-me" data-acct="menu" title="${esc(user.email)}">${name} ▾</button>` : "";
+  /* Didi herself: the site's journal is her diary, so there is nothing to switch between */
+  if (role==="owner" || (isOwner() && !gh.account)){
+    box.innerHTML = people + (mode!=="didi"?`<button type="button" class="acct-add" data-acct="didi">Back to mine</button>`:"") +
+      (me || `<button type="button" class="acct-add" data-acct="in">Sign in</button>`);
+    return;
+  }
   if (!user){
     box.innerHTML = people + (mode==="other"?`<button type="button" class="acct-add" data-acct="didi">Didi's diary</button>`:"") +
       `<button type="button" class="studiobtn acct-btn" data-acct="in">Start your own diary</button>`;
     return;
   }
-  const name = esc((profile && profile.display_name) || user.email.split("@")[0]);
   box.innerHTML = people + `<div class="acct-switch" role="group" aria-label="Whose diary">
       <button type="button" data-acct="mine" aria-pressed="${mode==="mine"}">My diary</button>
       <button type="button" data-acct="didi" aria-pressed="${mode==="didi"}">Didi's</button></div>
-    <button type="button" class="acct-me" data-acct="menu" title="${esc(user.email)}">${name} ▾</button>`;
+    ${me}`;
 }
 document.addEventListener("click", async e=>{
   const b = e.target.closest && e.target.closest("[data-acct]"); if (!b) return;
@@ -292,17 +376,77 @@ document.addEventListener("click", async e=>{
   if (a==="add") addOwn();
   if (a==="people") openPeople();
   if (a==="read") { const el = $("#peopleSheet"); if (el) el.classList.remove("on"); showOther(b.dataset.id, b.dataset.name); }
-  if (a==="menu"){
-    const what = prompt(`Signed in as ${user.email}\n\nType a new display name to change it, or type  logout  to sign out.`,
-      (profile && profile.display_name) || "");
-    if (what==null) return;
-    if (what.trim().toLowerCase()==="logout"){ await flush(); await sb.auth.signOut(); return; }
-    if (what.trim()){
-      const { error } = await sb.from("profiles").update({display_name:what.trim().slice(0,40)}).eq("id", user.id);
-      if (!error){ profile = Object.assign(profile||{}, {display_name:what.trim().slice(0,40)}); renderAcct(); toast("Name saved"); }
-    }
-  }
+  if (a==="menu") openMe();
 });
+
+/* ── your account: name, sign out, and (for the owner) who else is an admin ── */
+function openMe(){
+  let el = $("#meSheet");
+  if (!el){
+    el = document.createElement("div");
+    el.className = "sheet"; el.id = "meSheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true");
+    document.body.appendChild(el);
+    el.addEventListener("click", e=>{ if (e.target===el) el.classList.remove("on"); });
+  }
+  const tokenHere = isOwner() && !gh.account;
+  el.innerHTML = `<div class="sheet-card auth-card">
+    <div class="sec-h"><h2>Your account</h2><div class="rule"></div>
+      <button class="x big" type="button" data-mx aria-label="Close">×</button></div>
+    <p class="fine">Signed in as <b>${esc(user.email)}</b>.${
+      role==="owner" ? " This is the owner's account: it can edit the whole journal and choose the admins."
+      : role ? " You're an admin: open Didi's diary and you can edit it. Your own diary stays yours." : ""}</p>
+    <label class="field"><span class="label">Display name</span><input id="meName" maxlength="40" autocomplete="nickname" value="${esc((profile && profile.display_name)||"")}"></label>
+    <div class="row" style="margin-top:14px">
+      <button class="btn solid" type="button" id="meSave">Save name</button>
+      <button class="btn ghost" type="button" id="meOut">Sign out on this device</button></div>
+    ${role==="owner" ? `<div class="sec-h" style="margin-top:26px"><h2>Admins</h2><div class="rule"></div></div>
+      <p class="fine">Admins can edit everything in your journal, including your write-ups and scores. Only you can add or remove them.</p>
+      <div class="people-list" id="adList"><p class="fine">Loading…</p></div>
+      <label class="field"><span class="label">Add someone by email</span><input id="adEmail" type="email" autocomplete="off" placeholder="The email they signed up here with"></label>
+      <div class="row" style="margin-top:14px"><button class="btn solid" type="button" id="adAdd">Make admin</button></div>
+      <p class="fine" id="adSay"></p>` : ""}
+    ${!role && !tokenHere ? `<p class="fine auth-links">Have Didi's passcode? <button type="button" class="linkish" id="meUnlock">Unlock this device</button></p>` : ""}</div>`;
+  const shut = ()=>el.classList.remove("on");
+  el.querySelector("[data-mx]").onclick = shut;
+  $("#meSave").onclick = async ()=>{
+    const n = $("#meName").value.trim().slice(0,40); if (!n) return;
+    const { error } = await sb.from("profiles").update({display_name:n}).eq("id", user.id);
+    if (error) return toast("Couldn't save your name — try again");
+    profile = Object.assign(profile||{}, {display_name:n}); renderAcct(); toast("Name saved");
+  };
+  $("#meOut").onclick = async ()=>{
+    if (mode==="mine") await flush();
+    if (gh.account && !(await leaveDidi())) return;
+    shut();
+    await sb.auth.signOut({scope:"local"});          /* only here — your other devices stay signed in */
+  };
+  if ($("#meUnlock")) $("#meUnlock").onclick = ()=>{ shut(); window.kpVault("unlock"); };
+  if (role==="owner"){
+    $("#adAdd").onclick = async ()=>{
+      const email = $("#adEmail").value.trim(), say = m=>{ $("#adSay").textContent = m; };
+      if (!email) return say("Type their email first.");
+      say("Adding…");
+      const { error } = await sb.rpc("add_admin", {person_email:email});
+      if (error) return say(error.message);
+      $("#adEmail").value = ""; say("Done. They're an admin the next time they open the site."); listAdmins();
+    };
+    listAdmins();
+  }
+  el.classList.add("on");
+}
+async function listAdmins(){
+  const { data, error } = await sb.rpc("list_admins");
+  const box = $("#adList"); if (!box) return;
+  if (error){ box.innerHTML = `<p class="fine">Couldn't load the list: ${esc(error.message)}</p>`; return; }
+  box.innerHTML = (data||[]).map(a=>`<div class="person-row admin-row"><div><b>${esc(a.display_name||"Someone")}</b><br><span>${esc(a.email)}</span></div>
+    ${a.role==="owner" ? "<span>Owner</span>" : `<button type="button" class="btn ghost" data-unadmin="${esc(a.user_id)}">Remove</button>`}</div>`).join("");
+  box.querySelectorAll("[data-unadmin]").forEach(b=>b.onclick = async ()=>{
+    b.disabled = true;
+    const { error } = await sb.rpc("remove_admin", {person:b.dataset.unadmin});
+    if (error){ b.disabled = false; return toast(error.message); }
+    listAdmins();
+  });
+}
 
 function openAuth(tab){
   let el = $("#authSheet");
@@ -415,9 +559,12 @@ async function loadProfile(){
 async function signedIn(u){
   const fresh = !user;
   user = u;
-  await loadProfile().catch(()=>{});
+  await Promise.all([loadProfile(), loadRole()].map(p=>p.catch(()=>{})));
   renderAcct();
-  if (fresh && !isOwner()){
+  if (fresh && role && !isOwner() && mode==="didi"){
+    await becomeAdmin();
+    toast("Welcome back"+(profile && profile.display_name ? ", "+profile.display_name : "")+" — you can edit the journal here");
+  } else if (fresh && !isOwner()){
     await enterMine();
     toast("Welcome"+(profile && profile.display_name ? ", "+profile.display_name : "")+" — this is your diary now");
   }
@@ -439,7 +586,7 @@ window.kp_booted = async function(){
   sb.auth.onAuthStateChange((ev, session)=>{
     if (ev==="PASSWORD_RECOVERY"){ openAuth("newpw"); return; }
     if (ev==="SIGNED_IN" && session && (!user || user.id!==session.user.id)){ user = null; signedIn(session.user); }
-    if (ev==="SIGNED_OUT"){ user = null; profile = null; showDidi(); toast("Signed out"); }
+    if (ev==="SIGNED_OUT"){ user = null; profile = null; role = null; power(false); showDidi(); toast("Signed out"); }
   });
 };
 

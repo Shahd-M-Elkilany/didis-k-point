@@ -47,11 +47,15 @@ window.kp_dirty = function(snap){
   schedule();
 };
 window.kp_merged = function(){ lastSnap = JSON.stringify(DATA); };
+/* a different diary is on screen now: nothing from the last one may be undone or saved into it */
+window.kp_switched = function(){
+  clearTimeout(timer); undoStack = []; lastSnap = JSON.stringify(DATA); pill("idle");
+};
 window.kp_owner = function(){
   syncOwner(); if (openId) renderReader(); else renderView(); schedule(800); addStudioButtons();
   /* just unlocked: swap in GitHub's newest copy, so nothing is edited on top of an old one */
   if (isOwner() && !dirty) freshData().then(d=>{
-    if (!d || dirty) return;
+    if (!d || dirty || !isOwner() || (window.kpMode && kpMode()!=="didi")) return;
     DATA = d; BASE = JSON.stringify(d); lastSnap = BASE;
     renderChrome(); if (openId) renderReader(); else renderView();
   });
@@ -71,7 +75,7 @@ function undo(){
 window.kpUndo = undo;
 
 /* ── autosave ─────────────────────────────────────────────────── */
-let timer = null, retryMs = 15000;
+let timer = null, retryMs = 15000, failed = false;
 function schedule(ms){
   clearTimeout(timer);
   if (!isOwner()) return;
@@ -85,14 +89,16 @@ async function run(){
   if (typingInField() && document.activeElement && document.activeElement.isContentEditable){
     schedule(3000); return;            /* wait for a pause in the typing */
   }
+  failed = false;
   await saveAll(true);
-  if (dirty) schedule(1500);
+  if (dirty && !failed) schedule(1500);      /* a failed save sets its own, slower retry */
 }
 window.kp_saving = on=>{ if (on) pill("saving"); };
 window.kp_saved = ()=>{ retryMs = 15000; window.kpOldDraft = false; if (!dirty) pill("saved"); };
 window.kp_saveFailed = err=>{
+  failed = true;
   const auth = err && (err.status===401 || err.status===403);
-  pill(auth ? "auth" : "failed");
+  pill(err && err.siteKey ? "sitekey" : auth ? (gh.account ? "signin" : "auth") : "failed");
   if (!auth){ clearTimeout(timer); timer = setTimeout(run, retryMs); retryMs = Math.min(retryMs*2, 120000); }
 };
 window.kp_removed = title=>toast("Removed "+title+" — press Undo to bring it back");
@@ -110,11 +116,12 @@ function pill(st){
   clearTimeout(hideTimer);
   const msg = { pending:"Saving in a moment…", saving:"Saving…", saved:"Saved ✓",
     failed:"Couldn't save — trying again soon", auth:"GitHub key expired — Studio → GitHub",
+    signin:"Not saved — sign in again", sitekey:"Not saved — the site's GitHub key in Supabase needs renewing",
     draft:"Unsaved changes from an earlier visit", idle:"" }[st];
   txt.textContent = msg;
   bar.dataset.st = st;
   u.hidden = !undoStack.length;
-  sv.hidden = !(st==="failed" || st==="auth" || st==="draft");
+  sv.hidden = !(st==="failed" || st==="auth" || st==="signin" || st==="sitekey" || st==="draft");
   const dc = $("#discardBtn"); if (dc) dc.hidden = st!=="draft";
   bar.classList.toggle("on", st!=="idle");
   if (st==="saved") hideTimer = setTimeout(()=>{ if (pillState==="saved") bar.classList.remove("on"); }, 6000);
@@ -130,7 +137,10 @@ updateSaveBar = function(){
   if (work && pillState==="idle" && window.kpOldDraft) pill("draft");
 };
 $("#undoBtn").addEventListener("click", undo);
-$("#saveBtn").addEventListener("click", ()=>{ if (pillState==="auth") openGh(); }, true);
+$("#saveBtn").addEventListener("click", e=>{
+  if (pillState==="auth") openGh();
+  if (pillState==="signin"){ e.stopImmediatePropagation(); window.kpAuth("in"); }
+}, true);
 
 document.addEventListener("keydown", e=>{
   if ((e.metaKey||e.ctrlKey) && !e.shiftKey && (e.key==="z"||e.key==="Z") && !typingInField()){
@@ -209,6 +219,11 @@ async function unlockVault(pass){
       await vaultKey(pass, fromB64(v.salt)), fromB64(v.data));
   } catch(e){ throw new Error("wrong"); }
   const o = JSON.parse(dec.decode(plain));
+  /* right passcode, but the GitHub token inside may have run out since it was locked */
+  try {
+    const t = await fetch(`https://api.github.com/repos/${o.gh.owner}/${o.gh.repo}`, {headers: ghHeaders(o.gh), cache:"no-store"});
+    if (t.status===401) throw new Error("expired");
+  } catch(e){ if (e.message==="expired") throw e; }
   localStorage.setItem(GH_KEY, JSON.stringify(o.gh));
   localStorage.setItem(KEYS_KEY, JSON.stringify(Object.assign(
     (()=>{ try { return JSON.parse(localStorage.getItem(KEYS_KEY)||"{}"); } catch(e){ return {}; } })(), o.keys||{})));
@@ -249,6 +264,7 @@ function passSheet(mode){
       say("Unlocking…");
       try { await unlockVault(p1); say("Unlocked ✓"); setTimeout(()=>location.reload(), 600); }
       catch(e){ say(e.message==="wrong" ? "That passcode didn't work." :
+                    e.message==="expired" ? "The passcode is right, but the GitHub key saved with it has expired. On your laptop: Studio → GitHub for a new key, then Studio → Lock keys for my phone." :
                     e.message==="novault" ? "No keys have been locked yet — do it from the laptop first." : e.message); }
     }
   };
@@ -258,14 +274,17 @@ function passSheet(mode){
   setTimeout(()=>$("#vp1").focus(), 30);
 }
 
-function addStudioButtons(){
-  const into = $("#studioTools"); if (!into) return;
-  into.querySelectorAll("[data-vault]").forEach(b=>b.remove());
+function addVaultButton(into){
   const b = document.createElement("button");
   b.type = "button"; b.className = "btn"; b.dataset.vault = isOwner() ? "lock" : "unlock";
   b.textContent = isOwner() ? "🔒 Lock keys for my phone" : "🔑 Unlock with passcode";
   b.onclick = ()=>{ closeSheet("studioSheet"); passSheet(b.dataset.vault); };
   into.insertBefore(b, into.firstChild);
+}
+function addStudioButtons(){
+  const into = $("#studioTools"); if (!into) return;
+  into.querySelectorAll("[data-vault]").forEach(b=>b.remove());
+  if (!gh.account) addVaultButton(into);
   if (isOwner() && !into.querySelector("[data-attn]")){
     const a = document.createElement("button");
     a.type = "button"; a.className = "btn"; a.dataset.attn = "1";

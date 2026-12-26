@@ -83,3 +83,8 @@ body.user .field:has(#f-network), body.user .field:has(#f-imdb), body.user .fiel
 /* + Add a show — on the home page, next to search */
 .addshow{white-space:nowrap}
 @media (max-width:560px){ .controls-in .addshow{order:-1; flex:1 1 100%; justify-content:center; padding:12px} }
+
+/* admins signed in with an email have no GitHub key of their own to manage */
+body.acct-admin #ghBtn{display:none}
+.admin-row{cursor:default; align-items:center}
+.admin-row > div{min-width:0; overflow-wrap:anywhere}
