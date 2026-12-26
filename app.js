@@ -1699,6 +1699,22 @@ function mergeData(base, local, remote){
   return out;
 }
 
+/* A save or an undo builds a fresh copy of everything. Pour it back into the
+   objects already in use, so an open page or writing screen keeps editing the
+   real show and not a leftover copy whose changes never get saved. */
+function keepRefs(old, next){
+  const pour = (into, from)=>{
+    Object.keys(into).forEach(k=>{ if (!(k in from)) delete into[k]; });
+    return Object.assign(into, from);
+  };
+  ["shows","articles"].forEach(k=>{
+    if (!Array.isArray(next[k])) return;
+    const was = new Map((old[k]||[]).map(x=>[x.id,x]));
+    next[k] = next[k].map(x=>was.has(x.id) ? pour(was.get(x.id), x) : x);
+  });
+  return pour(old, next);
+}
+
 let saving = false;
 async function saveAll(quiet){
   if (saving){ if (!quiet) toast("Already saving — hang on a second"); return; }
@@ -1732,7 +1748,7 @@ async function saveAll(quiet){
     }
     const mergedSnap = JSON.stringify(merged);
     /* keep anything typed while the save was running, take the rest from the merge */
-    DATA = mergeData(JSON.parse(startSnap), JSON.parse(JSON.stringify(DATA)), merged);
+    DATA = keepRefs(DATA, mergeData(JSON.parse(startSnap), JSON.parse(JSON.stringify(DATA)), merged));
     BASE = mergedSnap;
     hook("merged");
 
