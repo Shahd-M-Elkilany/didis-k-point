@@ -95,6 +95,13 @@ function watchLabel(w){
 }
 function needsWriteUp(s){ return (s.status==="W") && myScore(s)!=null && !(s.review||"").trim(); }
 function thisYear(){ return new Date().getFullYear(); }
+/* The month a drama is logged under when you mark it watched. 1 January 2027 still
+   counts as December, so it makes it into the 2026 recap (recap.js). */
+function logMonth(){
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth()+1;
+  if (y===2027 && m===1 && n.getDate()===1) return "2026-12";
+  return y+"-"+String(m).padStart(2,"0");
+}
 /* boost.js plugs extra pieces into cards and pages through these hooks */
 function hook(name, ...args){
   const f = window["kp_"+name];
@@ -1160,8 +1167,7 @@ function wireArticle(s){
     s.status = e.target.value;
     s.touched = new Date().toISOString().slice(0,10);
     if (s.status==="W" && !s.watched){
-      const now = new Date();
-      s.watched = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+      s.watched = logMonth();
       toast("Dated as "+watchLabel(s.watched)+" — change it in Details");
     }
     markDirty(); renderChrome(); renderReader();
@@ -1384,8 +1390,7 @@ function wireChrome(){
       const s = get(cyc.dataset.cycle);
       s.status = ORDER[(ORDER.indexOf(s.status)+1)%ORDER.length];
       if (s.status==="W" && !s.watched){
-        const n = new Date();
-        s.watched = n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");
+        s.watched = logMonth();
       }
       markDirty(); renderChrome(); renderView(); return; }
     const pk = e.target.closest("[data-pickit]");

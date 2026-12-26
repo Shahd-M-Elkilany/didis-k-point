@@ -30,7 +30,7 @@ let previews = (()=>{ try { return localStorage.getItem(PREVIEW_KEY)!=="off"; } 
 state.need = "all";
 
 const today = ()=>new Date().toISOString().slice(0,10);
-const thisMonth = ()=>{ const n=new Date(); return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"); };
+const thisMonth = ()=>logMonth();
 const r1 = v=>Math.round(v*10)/10;
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const KP = ()=>window.KP || null;
