@@ -1,0 +1,22 @@
+/* finding any drama, and the ones readers have added */
+.more{padding-top:0}
+.more .sugg{margin-top:14px}
+.dr{display:grid; grid-template-columns:64px 1fr; gap:13px; width:100%; text-align:left; align-items:start;
+  border:1px solid var(--gold-d); background:var(--sheet); padding:11px; cursor:pointer; color:var(--ink); font:inherit}
+.dr:hover, .dr:focus-visible{border-color:var(--gold); background:var(--paper-3)}
+.dr img, .dr .noimg{width:64px; aspect-ratio:2/3; object-fit:cover; border:1px solid var(--gold-d); display:block}
+.dr .noimg{border-style:dashed; background:var(--paper-3)}
+.dr b{display:block; font-family:"Cinzel",serif; font-weight:500; font-size:15px; line-height:1.3; color:var(--oxblood)}
+.dr .m{display:block; font-family:"DM Mono",monospace; font-size:11px; color:var(--ink-soft); margin:4px 0 5px}
+.dr .o{font-size:14.5px; line-height:1.45; color:var(--ink-soft);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.find-list{display:grid; gap:10px; margin-top:14px}
+#findSheet input{width:100%; font-size:16px}
+.dv{display:grid; grid-template-columns:150px 1fr; gap:18px; margin-top:14px}
+.dv > img, .dv > .noimg{width:150px; aspect-ratio:2/3; object-fit:cover; border:1px solid var(--gold-d)}
+.dv .noimg{border-style:dashed; background:var(--paper-3)}
+.dv .facts{font-family:"DM Mono",monospace; font-size:12px; line-height:1.8; color:var(--ink-soft)}
+.dv-add{margin:18px 0 4px}
+.dv-video{position:relative; aspect-ratio:16/9; margin-top:18px}
+.dv-video iframe{position:absolute; inset:0; width:100%; height:100%; border:1px solid var(--gold-d)}
+@media (max-width:560px){ .dv{grid-template-columns:100px 1fr; gap:14px} .dv > img, .dv > .noimg{width:100px} }

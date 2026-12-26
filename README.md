@@ -188,3 +188,19 @@ every load.
 | `+` | One more episode |
 | `T` | Play the trailer |
 
+
+---
+
+## Letting everyone look up dramas
+
+**+ Add a show** searches every drama and film on TMDB. Anyone can open a result to see its poster,
+story, cast and trailer, and signed-in readers can put it in their own diary. Dramas that readers
+add also show up for everyone under the library. None of this changes Didi's own journal.
+The lookups go through a small Supabase function so the TMDB key never appears on the site.
+Set it up once in the [Supabase dashboard](https://supabase.com/dashboard/project/pbamqurelijpasquvmte):
+
+1. **Edge Functions → Secrets**: add one called `TMDB_KEY` and paste your TMDB key as the value.
+2. **Edge Functions → Deploy a new function → Via Editor**: name it exactly `tmdb`, replace
+   the sample code with everything in `supabase/functions/tmdb/index.ts`, and deploy.
+3. Open the function's settings and turn **Verify JWT** off, then save. Signed-out visitors
+   use it too, and the function only answers this site's own read-only lookups.
