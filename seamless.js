@@ -52,7 +52,7 @@ window.kp_owner = function(){
   /* just unlocked: swap in GitHub's newest copy, so nothing is edited on top of an old one */
   if (isOwner() && !dirty) freshData().then(d=>{
     if (!d || dirty) return;
-    DATA = d; BASE = JSON.stringify(d); lastSnap = BASE;
+    BASE = JSON.stringify(d); DATA = keepRefs(DATA, d); lastSnap = JSON.stringify(DATA);
     renderChrome(); if (openId) renderReader(); else renderView();
   });
 };
@@ -61,7 +61,7 @@ function undo(){
   const e = undoStack.pop();
   if (!e){ toast("Nothing to undo"); return; }
   /* put back only what that change touched; keep everything else as it is now */
-  DATA = mergeData(JSON.parse(e.after), JSON.parse(e.before), JSON.parse(JSON.stringify(DATA)));
+  DATA = keepRefs(DATA, mergeData(JSON.parse(e.after), JSON.parse(e.before), JSON.parse(JSON.stringify(DATA))));
   quietDirty = true; markDirty(); quietDirty = false;
   renderChrome();
   if (openId && !get(openId)) closeShow();
