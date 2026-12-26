@@ -33,6 +33,7 @@ const LAYOUTS = [["standard","Standard"],["poster","Poster-led"],
                  ["essay","Photo essay"],["quick","Quick take"]];
 const VIEWS = [["library","The library"],["diary","The diary"],["ranking","The ranking"],
                ["numbers","The numbers"],["people","The people"],
+               ["articles","Articles"],
                ["suggest","Suggestions"],["play","Play"],["next","Next up"]];
 const BANDS = [["45","4.5 and up"],["4","4 to 4.5"],["35","3.5 to 4"],
                ["3","3 to 3.5"],["lt3","Under 3"],["none","Not scored"]];
@@ -527,6 +528,7 @@ function renderView(){
   else if (view==="numbers") renderNumbers();
   else if (view==="people") (window.renderPeople ? renderPeople() : notReady("The people"));
   else if (view==="suggest") (window.renderSuggest ? renderSuggest() : notReady("Suggestions"));
+  else if (view==="articles") (window.renderArticles ? renderArticles() : notReady("Articles"));
   else if (view==="play") (window.renderPlay ? renderPlay() : notReady("Play"));
   syncStatBand();
 }
@@ -1676,23 +1678,29 @@ async function fetchRemoteData(){
   if (!data || !Array.isArray(data.shows) || !data.shows.length) throw new Error("GitHub's copy of data.json looked wrong — nothing was saved");
   return data;
 }
-/* Three-way merge, one show at a time: whatever you changed here wins,
-   everything you didn't touch takes GitHub's newer copy. */
+/* Three-way merge, one show (or article) at a time: whatever you changed here
+   wins, everything you didn't touch takes GitHub's newer copy. */
 function mergeData(base, local, remote){
   const out = {};
   new Set([...Object.keys(base||{}),...Object.keys(local||{}),...Object.keys(remote||{})]).forEach(k=>{
-    if (k==="shows") return;
+    if (k==="shows" || k==="articles") return;
     const v = JSON.stringify(local[k])!==JSON.stringify(base[k]) ? local[k] : remote[k];
     if (v!==undefined) out[k] = v;
   });
+  if (base.articles || local.articles || remote.articles)
+    out.articles = mergeList(base.articles, local.articles, remote.articles);
+  out.shows = mergeList(base.shows, local.shows, remote.shows);
+  return out;
+}
+function mergeList(base, local, remote){
   const byId = a=>new Map((a||[]).map(x=>[x.id,x]));
-  const B = byId(base.shows), L = byId(local.shows), R = byId(remote.shows);
-  const shows = [];
-  (remote.shows||[]).forEach(x=>{ if (!B.has(x.id) && !L.has(x.id)) shows.push(x); });
-  (local.shows||[]).forEach(x=>{
+  const B = byId(base), L = byId(local), R = byId(remote);
+  const list = [];
+  (remote||[]).forEach(x=>{ if (!B.has(x.id) && !L.has(x.id)) list.push(x); });
+  (local||[]).forEach(x=>{
     const b = B.get(x.id), r = R.get(x.id);
-    if (!b || !r) { if (!b || JSON.stringify(x)!==JSON.stringify(b)) shows.push(x); return; }
-    if (JSON.stringify(x)===JSON.stringify(b)){ shows.push(r); return; }
+    if (!b || !r) { if (!b || JSON.stringify(x)!==JSON.stringify(b)) list.push(x); return; }
+    if (JSON.stringify(x)===JSON.stringify(b)){ list.push(r); return; }
     /* changed here: merge field by field, so a field you didn't touch
        keeps GitHub's newer value instead of an older one from this tab */
     const m = {};
@@ -1700,10 +1708,25 @@ function mergeData(base, local, remote){
       const v = JSON.stringify(x[f])!==JSON.stringify(b[f]) ? x[f] : r[f];
       if (v!==undefined) m[f] = v;
     });
-    shows.push(m);
+    list.push(m);
   });
-  out.shows = shows;
-  return out;
+  return list;
+}
+
+/* A save or an undo builds a fresh copy of everything. Pour it back into the
+   objects already in use, so an open page or writing screen keeps editing the
+   real show and not a leftover copy whose changes never get saved. */
+function keepRefs(old, next){
+  const pour = (into, from)=>{
+    Object.keys(into).forEach(k=>{ if (!(k in from)) delete into[k]; });
+    return Object.assign(into, from);
+  };
+  ["shows","articles"].forEach(k=>{
+    if (!Array.isArray(next[k])) return;
+    const was = new Map((old[k]||[]).map(x=>[x.id,x]));
+    next[k] = next[k].map(x=>was.has(x.id) ? pour(was.get(x.id), x) : x);
+  });
+  return pour(old, next);
 }
 
 let saving = false;
@@ -1739,7 +1762,7 @@ async function saveAll(quiet){
     }
     const mergedSnap = JSON.stringify(merged);
     /* keep anything typed while the save was running, take the rest from the merge */
-    DATA = mergeData(JSON.parse(startSnap), JSON.parse(JSON.stringify(DATA)), merged);
+    DATA = keepRefs(DATA, mergeData(JSON.parse(startSnap), JSON.parse(JSON.stringify(DATA)), merged));
     BASE = mergedSnap;
     hook("merged");
 
@@ -1748,6 +1771,7 @@ async function saveAll(quiet){
       if (x.poster) used.add(x.poster);
       (x.gallery||[]).forEach(g=>used.add(g.src));
     });
+    (DATA.articles||[]).forEach(a=>{ if (a.cover) used.add(a.cover); });
     const bin = trash.filter(p=>!used.has(p));
     for (let i=0;i<bin.length;i++){
       btn.textContent = `Tidying ${i+1}/${bin.length}…`;
