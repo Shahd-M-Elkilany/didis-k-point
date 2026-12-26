@@ -3457,7 +3457,17 @@
   },
   "Kim Tae-gyu": {},
   "Hae Joo": {},
-  "Moon Min-jung": {}
+  "Moon Min-jung": {},
+  "Ren Shihao": {
+   "p": "/nn4LRrwIFlkphk4NVDFxwDkTGkJ.jpg"
+  },
+  "Xu Mengjie": {
+   "p": "/nI5SUd4HLwnLSPWzYZ62HQcTT1l.jpg"
+  },
+  "Wang Jiran": {},
+  "Liu Qiushi": {
+   "p": "/1PRJoidHHWA1zh0E4GgRJQgt0As.jpg"
+  }
  },
  "articles": [
   {
@@ -3473,6 +3483,41 @@
   }
  ],
  "shows": [
+  {
+   "id": "quite-the-girl",
+   "title": "Quite the Girl",
+   "status": "S",
+   "touched": "2026-12-26",
+   "watched": "2026-12",
+   "tmdbId": 338103,
+   "summary": "Lu Mingyu, a seemingly sheltered heiress, hardened by years of humiliation joins forces with Duan Xiuming, who becomes her weapon of revenge as they fight their enemies and pursue freedom.",
+   "genres": "Romance, Drama, Revenge",
+   "episodes": 29,
+   "firstAir": "2026-10-12",
+   "year": 2026,
+   "lastAir": "2026-10-20",
+   "country": "CN",
+   "network": "Tencent Video",
+   "cast": [
+    "Ren Shihao",
+    "Xu Mengjie",
+    "Wang Jiran",
+    "Liu Qiushi"
+   ],
+   "roles": [
+    "Duan Xiuming",
+    "Lu Mingyu",
+    "Lu Qian",
+    "Lu Qiuliang"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/hdAz513vwhLsAMNgs57vMZ1yuHl.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=uUlAOyI3KzA",
+     "title": "✨Trailer1✨Quite the Girl | From Her Carefully Laid Trap to His Obsessive Love 好一个乖乖女 #徐梦洁 #任世豪"
+    }
+   ]
+  },
   {
    "id": "gift",
    "title": "Gift",
