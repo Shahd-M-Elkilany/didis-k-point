@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -19625,7 +19625,8 @@
      "title": "OFFICIAL TRAILER [Subtitled]"
     }
    ],
-   "genres": "Romance, Comedy, Drama, Workplace"
+   "genres": "Romance, Comedy, Drama, Workplace",
+   "watched": "2026"
   },
   {
    "id": "spring-fever",
