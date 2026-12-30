@@ -593,18 +593,22 @@ async function openPeople(){
   el.innerHTML = `<div class="sheet-card"><div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
     <button class="x big" type="button" data-px aria-label="Close">×</button></div><p class="fine">Loading…</p></div>`;
   el.classList.add("on");
-  const [pr, dr] = await Promise.all([
+  const [pr, dr, st] = await Promise.all([
     sb.from("profiles").select("id,display_name,created_at").order("created_at"),
-    sb.from("diary").select("user_id,status")
+    sb.from("diary").select("user_id,status"),
+    sb.rpc("article_staff")
   ]);
+  /* the owner's diary is Didi's, already at the top, so their account doesn't get a second, empty row */
+  const owners = new Set((st.data||[]).filter(x=>x.role==="owner").map(x=>x.user_id));
+  if (role==="owner") owners.add(user.id);
   const count = {}, watched = {};
   (dr.data||[]).forEach(r=>{ count[r.user_id] = (count[r.user_id]||0)+1; if (r.status==="W") watched[r.user_id] = (watched[r.user_id]||0)+1; });
-  const people = (pr.data||[]).sort((a,b)=>(count[b.id]||0)-(count[a.id]||0));
+  const people = (pr.data||[]).filter(p=>!owners.has(p.id)).sort((a,b)=>(count[b.id]||0)-(count[a.id]||0));
   el.querySelector(".sheet-card").innerHTML = `<div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
     <button class="x big" type="button" data-px aria-label="Close">×</button></div>
     <p class="fine">Anyone can read these. Only the owner of a diary can change it.</p>
     <div class="people-list">
-      <button type="button" class="person-row" data-acct="didi" data-px><b>Didi</b><span>${CATALOG?CATALOG.shows.length:""} dramas · the original</span></button>
+      <button type="button" class="person-row" data-acct="didi" data-px><b>Didi${role==="owner"?" (you)":""}</b><span>${CATALOG?CATALOG.shows.length:""} dramas · the original</span></button>
       ${people.map(p=>`<button type="button" class="person-row" data-acct="read" data-id="${esc(p.id)}" data-name="${esc(p.display_name||"Someone")}">
         <b>${esc(p.display_name||"Someone")}${user&&p.id===user.id?" (you)":""}</b>
         <span>${count[p.id] ? `${count[p.id]} drama${count[p.id]===1?"":"s"} · ${watched[p.id]||0} watched` : "just joined"}</span></button>`).join("")}
