@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-26",
+ "updated": "2026-12-30",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -3444,7 +3444,36 @@
   "Lee Kyoo-hyung": {
    "p": "/8F7s9MNKfks21VMTsW8iTc9VK09.jpg"
   },
-  "Lee Jae-gon": {}
+  "Lee Jae-gon": {},
+  "Hyeon Choong-yeol": {},
+  "Seo Eun-soo": {
+   "p": "/zJij5erzwFxjnSJwncleOI1QQ3I.jpg"
+  },
+  "Cha Been": {
+   "p": "/g8wiqzo6zaHNNvGgiOMXo5hUzyc.jpg"
+  },
+  "Han Si-hyun": {
+   "p": "/f6qnI5whM2Ix6DEM39CF1Mx5SPe.jpg"
+  },
+  "Kim Tae-gyu": {},
+  "Hae Joo": {},
+  "Moon Min-jung": {},
+  "Ren Shihao": {
+   "p": "/nn4LRrwIFlkphk4NVDFxwDkTGkJ.jpg"
+  },
+  "Xu Mengjie": {
+   "p": "/nI5SUd4HLwnLSPWzYZ62HQcTT1l.jpg"
+  },
+  "Wang Jiran": {},
+  "Liu Qiushi": {
+   "p": "/1PRJoidHHWA1zh0E4GgRJQgt0As.jpg"
+  },
+  "Yoo Jung-hoo": {
+   "p": "/2rs2PrB6e7MjuOzt0riWK644kMM.jpg"
+  },
+  "Kim Dan": {
+   "p": "/tbTcIEGqgDO7v1N25sJjB4t6umV.jpg"
+  }
  },
  "articles": [
   {
@@ -3460,6 +3489,206 @@
   }
  ],
  "shows": [
+  {
+   "id": "men-of-the-harem",
+   "title": "Men of the Harem",
+   "status": "L",
+   "touched": "2026-12-26",
+   "tmdbId": 299204,
+   "summary": "Scorned by her lover and thrown into power after the mysterious assassination of her father, Latil must marry to secure her sovereignty of Tarium. Instead of choosing one man to become her Royal Consort, she chooses five young men from all walks of life to join her Harem. Will Latil ever solve her father’s murder, and can she keep the peace in her Harem?",
+   "genres": "Fantasy, Drama",
+   "episodes": 1,
+   "country": "KR",
+   "network": "Netflix",
+   "cast": [
+    "Suzy",
+    "Lee Jong-won",
+    "Shin Seung-ho",
+    "Yoo Jung-hoo",
+    "Dex",
+    "Kim Dan"
+   ],
+   "roles": [
+    "Empress Ranha",
+    "Arhan",
+    "Sono",
+    "Hanan",
+    "Mongyeom",
+    "Soyanga"
+   ],
+   "crew": [
+    {
+     "name": "Lee Eung-bok",
+     "job": "Director"
+    },
+    {
+     "name": "Hwang Jin-young",
+     "job": "Writer"
+    }
+   ]
+  },
+  {
+   "id": "quite-the-girl",
+   "title": "Quite the Girl",
+   "status": "D",
+   "touched": "2026-12-26",
+   "watched": "2026-12",
+   "tmdbId": 338103,
+   "summary": "Lu Mingyu, a seemingly sheltered heiress, hardened by years of humiliation joins forces with Duan Xiuming, who becomes her weapon of revenge as they fight their enemies and pursue freedom.",
+   "genres": "Romance, Drama, Revenge",
+   "episodes": 29,
+   "firstAir": "2026-10-12",
+   "year": 2026,
+   "lastAir": "2026-10-20",
+   "country": "CN",
+   "network": "Tencent Video",
+   "cast": [
+    "Ren Shihao",
+    "Xu Mengjie",
+    "Wang Jiran",
+    "Liu Qiushi"
+   ],
+   "roles": [
+    "Duan Xiuming",
+    "Lu Mingyu",
+    "Lu Qian",
+    "Lu Qiuliang"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/hdAz513vwhLsAMNgs57vMZ1yuHl.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=uUlAOyI3KzA",
+     "title": "✨Trailer1✨Quite the Girl | From Her Carefully Laid Trap to His Obsessive Love 好一个乖乖女 #徐梦洁 #任世豪"
+    }
+   ],
+   "progress": "ep 5"
+  },
+  {
+   "id": "gift",
+   "title": "Gift",
+   "status": "S",
+   "touched": "2026-12-26",
+   "watched": "2026-12",
+   "tmdbId": 302987,
+   "summary": "When a struggling coach becomes strangely gifted at predicting baseball talent, he takes on the task of guiding a failing high school team to victory.",
+   "genres": "Drama, School, Fantasy",
+   "episodes": 12,
+   "firstAir": "2026-12-05",
+   "year": 2026,
+   "lastAir": "2026-12-20",
+   "country": "KR",
+   "network": "tvN",
+   "cast": [
+    "Kim Woo-bin",
+    "Seo Eun-soo",
+    "Cha Been",
+    "Han Si-hyun",
+    "Seo Hyun-woo",
+    "Kim Won-hae"
+   ],
+   "roles": [
+    "Jung Min-yong",
+    "Yoon Seo-jin",
+    "Heo Seung-il",
+    "Cha Tae-hoon",
+    "An Gi-man",
+    "Principal"
+   ],
+   "crew": [
+    {
+     "name": "Ham Seung-hoon",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Tae-gyu",
+     "job": "Creator"
+    },
+    {
+     "name": "Kim Kyu-tae",
+     "job": "Director"
+    },
+    {
+     "name": "Hae Joo",
+     "job": "Writer"
+    },
+    {
+     "name": "Moon Min-jung",
+     "job": "Writer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/jqHyLazMYJ370X4zoOfhFjhwfVt.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=pBKCq3m-f8s",
+     "title": "Official Trailer [Subtitled]"
+    }
+   ],
+   "progress": "ep 6"
+  },
+  {
+   "id": "the-remarried-empress",
+   "title": "The Remarried Empress",
+   "status": "W",
+   "touched": "2026-12-30",
+   "watched": "2026-12",
+   "tmdbId": 279246,
+   "summary": "Beloved Empress Navier rules the Eastern Empire alongside Emperor Sovieshu. But when Sovieshu falls for a runaway slave and demands a divorce, Navier will agree on one condition: that she's given approval to remarry rival Prince Heinrey of the Western Kingdom.",
+   "genres": "Romance, Drama, Fantasy, Revenge",
+   "episodes": 10,
+   "firstAir": "2026-11-03",
+   "year": 2026,
+   "lastAir": "2026-11-25",
+   "country": "KR",
+   "network": "Disney+",
+   "cast": [
+    "Shin Min-a",
+    "Ju Ji-hoon",
+    "Lee Jong-suk",
+    "Lee Se-young"
+   ],
+   "roles": [
+    "Navier Ellie Trovi",
+    "Sovieshu Vict",
+    "Heinrey Alles Lazlo",
+    "Rashta Isqua"
+   ],
+   "crew": [
+    {
+     "name": "Jo Soo-won",
+     "job": "Director"
+    },
+    {
+     "name": "Hyeon Choong-yeol",
+     "job": "Writer"
+    },
+    {
+     "name": "Yeoh Gee-na",
+     "job": "Writer"
+    },
+    {
+     "name": "Kim Tae-seong",
+     "job": "Original Music Composer"
+    },
+    {
+     "name": "Kwon Michelle",
+     "job": "Producer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/3x6c9ybt0762idyzIifUZeTD5MZ.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=aScUjuKvHSo",
+     "title": "Character Trailer [ENG SUB]"
+    }
+   ],
+   "scores": [
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1
+   ]
+  },
   {
    "id": "mousetrap",
    "title": "Mousetrap",
@@ -3831,7 +4060,7 @@
    "id": "merry-berry-love",
    "title": "merry berry love",
    "year": 2026,
-   "status": "S",
+   "status": "D",
    "tmdbId": 305551,
    "summary": "When star Korean spatial designer Lee Yubin loses everything, he heads off to a Japanese island. There, he meets Karin, a resilient strawberry farmer. Hailing from different worlds, their lives collide in a big misunderstanding. Buckle up for \"Merry Berry Love,\" a sweet and sour Korea-Japan rom-com.",
    "episodes": 10,
@@ -3884,9 +4113,10 @@
      "title": "Main Trailer [Subtitled]"
     }
    ],
-   "touched": "2026-12-09",
+   "touched": "2026-12-26",
    "progress": "ep 5",
-   "genres": "Romance, Comedy, Drama"
+   "genres": "Romance, Comedy, Drama",
+   "watched": "2026-12"
   },
   {
    "id": "100-days-of-deception",
@@ -11511,7 +11741,8 @@
      "name": "Jang Jung-do",
      "job": "Executive Producer"
     }
-   ]
+   ],
+   "watched": "2026-07"
   },
   {
    "id": "extraordinary-attorney-woo",
@@ -17812,7 +18043,8 @@
      "name": "Kim Tae-seong",
      "job": "Original Music Composer"
     }
-   ]
+   ],
+   "watched": "2026"
   },
   {
    "id": "dynamite-kiss",
@@ -19399,7 +19631,8 @@
      "title": "OFFICIAL TRAILER [Subtitled]"
     }
    ],
-   "genres": "Romance, Comedy, Drama, Workplace"
+   "genres": "Romance, Comedy, Drama, Workplace",
+   "watched": "2026-09"
   },
   {
    "id": "spring-fever",
