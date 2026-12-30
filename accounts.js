@@ -410,7 +410,8 @@ function renderAcct(){
   }
   const people = `<button type="button" class="acct-add" data-acct="people" aria-pressed="${mode==="other"}">${mode==="other"?esc(other.name)+"'s diary":"Everyone's diaries"}</button>`;
   const name = user ? esc((profile && profile.display_name) || user.email.split("@")[0]) : "";
-  const me = user ? `<button type="button" class="acct-me" data-acct="menu" title="${esc(user.email)}">${name} ▾</button>` : "";
+  const me = user ? `<button type="button" class="acct-me" data-acct="menu" title="${esc(user.email)}">${name} ▾</button>
+    <button type="button" class="acct-add" data-acct="out">Sign out</button>` : "";
   /* Didi herself: the site's journal is her diary, so there is nothing to switch between */
   if (role==="owner" || (isOwner() && !gh.account)){
     box.innerHTML = people + (mode!=="didi"?`<button type="button" class="acct-add" data-acct="didi">Back to mine</button>`:"") +
@@ -419,7 +420,8 @@ function renderAcct(){
   }
   if (!user){
     box.innerHTML = people + (mode==="other"?`<button type="button" class="acct-add" data-acct="didi">Didi's diary</button>`:"") +
-      `<button type="button" class="studiobtn acct-btn" data-acct="in">Start your own diary</button>`;
+      `<button type="button" class="acct-add" data-acct="in">Sign in</button>
+      <button type="button" class="studiobtn acct-btn" data-acct="up">Start your own diary</button>`;
     return;
   }
   box.innerHTML = people + `<div class="acct-switch" role="group" aria-label="Whose diary">
@@ -431,6 +433,8 @@ document.addEventListener("click", async e=>{
   const b = e.target.closest && e.target.closest("[data-acct]"); if (!b) return;
   const a = b.dataset.acct;
   if (a==="in") openAuth("in");
+  if (a==="up") openAuth("up");
+  if (a==="out") signOut();
   if (a==="mine") enterMine();
   if (a==="didi") showDidi();
   if (a==="add") addOwn();
@@ -438,6 +442,14 @@ document.addEventListener("click", async e=>{
   if (a==="read") { const el = $("#peopleSheet"); if (el) el.classList.remove("on"); showOther(b.dataset.id, b.dataset.name); }
   if (a==="menu") openMe();
 });
+
+async function signOut(){
+  if (mode==="mine") await flush();
+  if (gh.account && !(await leaveDidi())) return;
+  const keyHere = isOwner();                         /* a browser with its own GitHub key edits without an account */
+  await sb.auth.signOut({scope:"local"});            /* only here — your other devices stay signed in */
+  if (keyHere) toast("Signed out. This browser still has your GitHub key, so it can still edit");
+}
 
 /* ── your account: name, sign out, and (for the owner) who else is an admin ── */
 function openMe(){
@@ -465,6 +477,9 @@ function openMe(){
       <label class="field"><span class="label">Add someone by email</span><input id="adEmail" type="email" autocomplete="off" placeholder="The email they signed up here with"></label>
       <div class="row" style="margin-top:14px"><button class="btn solid" type="button" id="adAdd">Make admin</button></div>
       <p class="fine" id="adSay"></p>` : ""}
+    ${role ? `<div class="sec-h" style="margin-top:26px"><h2>Accounts</h2><div class="rule"></div></div>
+      <p class="fine">Deleting an account removes the person's sign-in, diary, likes and comments for good.${role==="owner"?"":" Only the owner can delete an admin."}</p>
+      <div class="people-list" id="acList"><p class="fine">Loading…</p></div>` : ""}
     ${!role && !tokenHere ? `<p class="fine auth-links">Have Didi's passcode? <button type="button" class="linkish" id="meUnlock">Unlock this device</button></p>` : ""}</div>`;
   const shut = ()=>el.classList.remove("on");
   el.querySelector("[data-mx]").onclick = shut;
@@ -474,12 +489,7 @@ function openMe(){
     if (error) return toast("Couldn't save your name — try again");
     profile = Object.assign(profile||{}, {display_name:n}); renderAcct(); toast("Name saved");
   };
-  $("#meOut").onclick = async ()=>{
-    if (mode==="mine") await flush();
-    if (gh.account && !(await leaveDidi())) return;
-    shut();
-    await sb.auth.signOut({scope:"local"});          /* only here — your other devices stay signed in */
-  };
+  $("#meOut").onclick = ()=>{ shut(); signOut(); };
   if ($("#meUnlock")) $("#meUnlock").onclick = ()=>{ shut(); window.kpVault("unlock"); };
   if (role==="owner"){
     $("#adAdd").onclick = async ()=>{
@@ -492,6 +502,7 @@ function openMe(){
     };
     listAdmins();
   }
+  if (role) listAccounts();
   el.classList.add("on");
 }
 async function listAdmins(){
@@ -504,7 +515,28 @@ async function listAdmins(){
     b.disabled = true;
     const { error } = await sb.rpc("remove_admin", {person:b.dataset.unadmin});
     if (error){ b.disabled = false; return toast(error.message); }
-    listAdmins();
+    listAdmins(); listAccounts();
+  });
+}
+async function listAccounts(){
+  const { data, error } = await sb.rpc("list_accounts");
+  const box = $("#acList"); if (!box) return;
+  if (error){
+    box.innerHTML = `<p class="fine">${error.code==="PGRST202" ? "Not set up yet: run supabase/delete-accounts.sql in Supabase." : "Couldn't load the accounts: "+esc(error.message)}</p>`;
+    return;
+  }
+  const list = (data||[]).filter(a=>a.can_delete);
+  const facts = a=>[a.email, a.dramas+" drama"+(+a.dramas===1?"":"s"),
+    "joined "+new Date(a.joined).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), a.role ? "admin" : ""].filter(Boolean).join(" · ");
+  box.innerHTML = list.length ? list.map(a=>`<div class="person-row admin-row"><div><b>${esc(a.display_name||"Someone")}</b><br><span>${esc(facts(a))}</span></div>
+    <button type="button" class="btn ghost" data-delacct="${esc(a.user_id)}">Delete…</button></div>`).join("") : `<p class="fine">No other accounts.</p>`;
+  box.querySelectorAll("[data-delacct]").forEach(b=>b.onclick = async ()=>{
+    const a = list.find(x=>x.user_id===b.dataset.delacct);
+    if (!confirm(`Delete ${a.display_name||"this person"}'s account?\n${facts(a)}\n\nTheir diary, likes and comments go too. This can't be undone.`)) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("delete_account", {person:a.user_id});
+    if (error){ b.disabled = false; return toast(error.message); }
+    toast("Account deleted"); listAccounts(); if (role==="owner") listAdmins();
   });
 }
 
@@ -521,7 +553,8 @@ function openAuth(tab){
     <div class="sec-h"><h2>${T}</h2><div class="rule"></div>
       <button class="x big" type="button" data-ax aria-label="Close">×</button></div>
     ${tab==="up"?`<p class="fine">Your own K-drama diary inside K·point: log what you've watched, what you're on,
-      what's next, score them and write your own take. Only you can see it.</p>`:""}
+      what's next, score them and write your own take. Anyone can read it, but only you
+      can change it.</p>`:""}
     ${tab==="up"?`<label class="field"><span class="label">Your name</span><input id="auName" autocomplete="nickname" maxlength="40"></label>`:""}
     ${tab!=="newpw"?`<label class="field"><span class="label">Email</span><input id="auEmail" type="email" autocomplete="email"></label>`:""}
     ${tab!=="reset"?`<label class="field"><span class="label">${tab==="newpw"?"New password":"Password"}</span>
