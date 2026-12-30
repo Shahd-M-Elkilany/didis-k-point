@@ -191,7 +191,7 @@ function connected(){
     ["TMDB","Posters, summaries, episodes, cast, trailers",!!keys.tmdb,"https://www.themoviedb.org/settings/api"],
     ["OMDb","IMDb ratings",!!keys.omdb,"https://www.omdbapi.com/apikey.aspx"],
     ["Gemini","Drafting write-ups",!!keys.gemini,"https://aistudio.google.com/apikey"],
-    ["GitHub", g.owner&&g.repo ? "Publishing to "+g.owner+"/"+g.repo : "Publishing your changes", !!g.token, null]
+    ["GitHub", g.owner&&g.repo ? "Publishing to "+g.owner+"/"+g.repo : "Publishing your changes", !!(g.token || (gh && gh.token)), null]
   ];
 }
 function allSet(){ return connected().every(r=>r[2]); }
