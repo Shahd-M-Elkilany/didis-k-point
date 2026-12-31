@@ -21,6 +21,6 @@ signed up with.
 - Admins can edit the whole journal, write-ups and scores included, but not the site's code.
 - When the GitHub token runs out, admins see "the site's GitHub key in Supabase needs renewing".
   Make a new token and replace the secret.
-- To let admins delete accounts, also run `delete-accounts.sql` in the SQL Editor (once, nothing to
-  fill in). The owner can delete anyone else; an admin can delete readers, but not other admins.
+- To let admins pause and delete accounts, also run `manage-accounts.sql` in the SQL Editor (nothing
+  to fill in). The owner can do this to anyone else; an admin only to readers, not other admins.
 - A browser that is already unlocked with a token or passcode keeps working as before.
