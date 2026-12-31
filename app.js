@@ -865,7 +865,8 @@ function renderNext(){
   $("#page").innerHTML = `
     <div class="pagehead">
       <h2 class="pagetitle">Next up</h2>
-      <p class="fine">${base.length} shows you've lined up and not started.</p>
+      <p class="fine">${base.length} shows you've lined up and not started.${editMode && base.length ? `
+        <span class="rm-hint">Changed your mind about one? <span class="on-touch">Press and hold</span><span class="on-mouse">Right-click</span> its poster to remove it.</span>` : ""}</p>
     </div>
 
     <div class="shortlist" id="shortDrop">
@@ -1146,9 +1147,7 @@ function wireArticle(s){
 
   on("#backBtn","click",closeShow);
   on("#delBtn","click",()=>{
-    if (!confirm("Remove “"+s.title+"”? You can undo this straight after.")) return;
-    DATA.shows = DATA.shows.filter(x=>x.id!==id);
-    markDirty(); closeShow(); hook("removed", s.title);
+    hook("remove", s);
   });
 
   $$("#reader [data-edit]").forEach(el=>{
