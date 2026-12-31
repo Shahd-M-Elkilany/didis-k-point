@@ -16,7 +16,7 @@ function menuFor(s){
   if (!editMode) return `<div class="ctx-head"><span class="ctx-title">${esc(s.title)}</span>
       <button type="button" class="ctx-x" data-cx="close" aria-label="Close">✕</button></div>
     <p class="ctx-note">Put it in my diary as</p>
-    <div class="ctx-row ctx-add">${["L","S","W","D"].map(k=>
+    <div class="ctx-row ctx-add">${["L","E","S","W","D"].map(k=>
       `<button type="button" class="qb" data-cx="mine" data-k="${k}">${STATUS[k].name}</button>`).join("")}</div>
     <button type="button" class="ctx-open" data-cx="open">Open the drama page →</button>`;
   const quick = window.kp_quickMenu ? window.kp_quickMenu(s) : "";

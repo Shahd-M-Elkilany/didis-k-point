@@ -107,6 +107,7 @@ select.sel.wide{max-width:none; width:100%; padding:11px 14px}
 .chip.w[aria-pressed="true"]{background:var(--pink); border-color:var(--pink); color:#fff}
 .chip.s[aria-pressed="true"]{background:var(--yellow); border-color:var(--yellow); color:var(--coal)}
 .chip.l[aria-pressed="true"]{background:var(--blue); border-color:var(--blue); color:#fff}
+.chip.e[aria-pressed="true"]{background:var(--cyan); border-color:var(--cyan); color:#fff}
 .chip.u[aria-pressed="true"]{background:var(--violet); border-color:var(--violet); color:#fff}
 .chip.todo[aria-pressed="true"]{background:var(--orange); border-color:var(--orange); color:#fff}
 

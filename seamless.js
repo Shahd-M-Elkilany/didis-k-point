@@ -108,7 +108,8 @@ window.kp_saveFailed = err=>{
 const inMine = ()=>!!window.kpMode && window.kpMode()==="mine";
 window.kp_removeLabel = s=>{
   if (!editMode || s.status==="N") return "";
-  return !inMine() ? "Delete completely" : s.status==="L" ? "Remove from my watchlist" : "Remove from my diary";
+  return !inMine() ? "Delete completely" : s.status==="L" ? "Remove from my watchlist"
+    : s.status==="E" ? "Remove from my Excited for list" : "Remove from my diary";
 };
 window.kp_remove = function(s){
   if (!window.kp_removeLabel(s)) return;
@@ -117,7 +118,7 @@ window.kp_remove = function(s){
   if (!confirm("Remove “"+s.title+"” from "+(mine ? "your diary" : "the journal")+" completely?"
     +(has ? " Your "+has+" for it will go too." : "")+" You can undo this straight after.")) return;
   if (mine && !s.custom){
-    ["scores","myRate","progress","watched","review","pick","touched"].forEach(k=>delete s[k]);
+    ["scores","myRate","progress","watched","review","pick","touched","due","why"].forEach(k=>delete s[k]);
     s.status = "N";
   } else DATA.shows = DATA.shows.filter(x=>x.id!==s.id);
   markDirty(); renderChrome();

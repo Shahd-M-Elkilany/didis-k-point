@@ -46,6 +46,7 @@ body.editing .card:hover > .qa, body.editing .card:focus-within > .qa{opacity:1;
 .qd.w[aria-pressed="true"]{background:var(--pink); color:#fff}
 .qd.s[aria-pressed="true"]{background:var(--yellow); color:var(--coal)}
 .qd.l[aria-pressed="true"]{background:var(--blue); color:#fff}
+.qd.e[aria-pressed="true"]{background:var(--cyan); color:#fff}
 .qd.u[aria-pressed="true"]{background:var(--violet); color:#fff}
 .qd.d[aria-pressed="true"]{background:var(--ash); color:#fff}
 .qa-n{font-family:"Cinzel",serif; font-weight:800; font-size:12px; color:var(--gold-l); margin-left:3px}
