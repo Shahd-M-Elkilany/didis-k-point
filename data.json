@@ -19863,65 +19863,6 @@
    "genres": "Romance, Drama, Crime, Suspense"
   },
   {
-   "id": "phantom-lawyer",
-   "title": "Phantom Lawyer",
-   "year": 2026,
-   "status": "L",
-   "tmdbId": 281010,
-   "summary": "A timid lawyer who suddenly gains the ability to see ghosts teams up with a cold, elite attorney, and together they take on supernatural clients whose unfinished business reveals buried truths.",
-   "episodes": 16,
-   "firstAir": "2026-03-13",
-   "lastAir": "2026-05-02",
-   "country": "KR",
-   "network": "SBS",
-   "poster": "images/phantom-lawyer-1789520865222-dx8p.jpg",
-   "videos": [
-    {
-     "url": "https://www.youtube.com/watch?v=e5IptmsWYHE",
-     "title": "Phantom Lawyer (2026) Trailer [ENG SUB]"
-    }
-   ],
-   "cast": [
-    "Yoo Yeon-seok",
-    "Esom",
-    "Jun Seok-ho",
-    "Kim Kyung-nam",
-    "Choi Gwang-il",
-    "Kim Mi-kyung"
-   ],
-   "roles": [
-    "Shin I-rang",
-    "Han Na-hyun",
-    "Yoon Bong-su",
-    "Yang Do-kyung",
-    "Yang Byung-il",
-    "Park Gyeong-hwa"
-   ],
-   "crew": [
-    {
-     "name": "Kang Chul-kyu",
-     "job": "Creator"
-    },
-    {
-     "name": "Shin Joong-hoon",
-     "job": "Creator"
-    },
-    {
-     "name": "Hong Sung-chang",
-     "job": "Producer"
-    },
-    {
-     "name": "Shin Joong-hoon",
-     "job": "Director"
-    },
-    {
-     "name": "Kim Ga-Yeong",
-     "job": "Writer"
-    }
-   ],
-   "genres": "Drama, Fantasy, Suspense, Comedy"
-  },
-  {
    "id": "climax",
    "title": "Climax",
    "year": 2026,
