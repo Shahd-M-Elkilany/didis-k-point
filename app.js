@@ -34,7 +34,7 @@ const MONTHS = ["January","February","March","April","May","June",
                 "July","August","September","October","November","December"];
 const LAYOUTS = [["standard","Standard"],["poster","Poster-led"],
                  ["essay","Photo essay"],["quick","Quick take"]];
-const VIEWS = [["library","Library"],["excited","Excited for"],["diary","Diary"],["ranking","Ranking"],
+const VIEWS = [["library","Library"],["diary","Diary"],["ranking","Ranking"],
                ["numbers","Numbers"],["people","People"],
                ["articles","Articles"],
                ["suggest","Suggestions"],["play","Play"],["next","Next up"]];
@@ -266,7 +266,7 @@ function nagIfStranded(){
 function route(){
   const h = (location.hash||"").replace(/^#\/?/,"");
   const [path, qs] = h.split("?");
-  const [a,b] = path.split("/");
+  const [page,b] = path.split("/"), a = page==="excited" ? "next" : page;   /* it was a page of its own for a moment */
   if (a==="show" && b){
     const s = get(decodeURIComponent(b));
     if (s){ openId = s.id; renderReader(); return; }
@@ -348,7 +348,7 @@ function renderChrome(){
   const c = {}; ORDER.forEach(k=>c[k]=0);
   all.forEach(s=>{ if (c[s.status]!=null) c[s.status]++; });
   $("#statBand").innerHTML =
-    ORDER.map(k=>`<button type="button" class="stat ${STATUS[k].cls}" data-stat="${k}"
+    ORDER.filter(k=>k!=="E").map(k=>`<button type="button" class="stat ${STATUS[k].cls}" data-stat="${k}"
         aria-pressed="false" title="${esc(STATUS[k].hint)} — show these">
         <span class="n">${c[k]}</span><span class="k">${STATUS[k].name}</span></button>`).join("") +
     `<div class="band-note">${all.filter(s=>myScore(s)!=null).length} scored · ${all.filter(s=>(s.review||"").trim()).length} written up ·
@@ -569,7 +569,7 @@ function picksOnly(){
   const t=$("#todoChip"); if (t) t.setAttribute("aria-pressed","false");
 }
 function showStatus(k){
-  if (k==="E") return go("excited");                          /* this one has a page of its own */
+  if (k==="E") return go("next");                             /* these live at the top of Next up */
   /* coming from another page: start from a clean library */
   if (view!=="library"){
     Object.assign(state,{q:"",status:"all",genre:"all",net:"all",year:"all",
@@ -611,7 +611,6 @@ function renderView(){
   if (lib) renderPills(); else $("#pills").innerHTML = "";
   if (view==="library") renderGrid();
   else if (view==="next") renderNext();
-  else if (view==="excited") (window.renderExcited ? renderExcited() : notReady("Excited for"));
   else if (view==="diary") renderDiary();
   else if (view==="ranking") renderRanking();
   else if (view==="numbers") renderNumbers();
@@ -938,6 +937,8 @@ function renderNext(){
       <p class="fine">${base.length} shows you've lined up and not started.${editMode && base.length ? `
         <span class="rm-hint">Changed your mind about one? <span class="on-touch">Press and hold</span><span class="on-mouse">Right-click</span> its poster to remove it.</span>` : ""}</p>
     </div>
+
+    ${hook("excited")}
 
     <div class="shortlist" id="shortDrop">
       <div class="sec-h"><h2>Your shortlist</h2><div class="rule"></div>

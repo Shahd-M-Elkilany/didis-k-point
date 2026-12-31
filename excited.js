@@ -27,34 +27,30 @@ function startsOn(s){
   return "Starts "+(+d)+" "+MONTHS[+m-1];
 }
 
-/* ── the page ─────────────────────────────────────────────────── */
-window.renderExcited = function(){
-  const list = DATA.shows.filter(s=>s.status==="E"), by = new Map();
+/* ── at the top of Next up ────────────────────────────────────── */
+window.kp_excited = function(){
+  const all = DATA.shows.filter(s=>s.status==="E"), list = visible(all), by = new Map();
+  if (!all.length) return editMode ? `<section class="ex-list">
+    <div class="sec-h"><h2>Excited for</h2><div class="rule"></div></div>
+    <p class="fine">Nothing here yet. Open the menu on any poster and choose Excited for.</p></section>` : "";
   list.forEach(s=>{ const p = place(s.due, s); if (!by.has(p)) by.set(p, []); by.get(p).push(s); });
   const groups = [...by].sort((a,b)=>rank(a[0]).localeCompare(rank(b[0])));
   const when = s=>s.firstAir || "9999";
-  $("#page").innerHTML = `
-    <div class="pagehead">
-      <h2 class="pagetitle">Excited for</h2>
-      <p class="fine">${list.length ? `${list.length} drama${list.length>1?"s":""} to look forward to, month by month.` : "The dramas to look forward to, month by month."}</p>
-      <button class="btn solid ex-add" type="button" data-exadd>+ Add a drama</button>
-    </div>
-    ${groups.map(([p, shows])=>`<section class="sec">
-      <div class="sec-h"><h2>${esc(nameOf(p))}</h2><div class="rule"></div>
-        <span class="label">${shows.length} drama${shows.length>1?"s":""}</span></div>
-      <div class="grid flat">${shows.sort((a,b)=>when(a).localeCompare(when(b)) || a.title.localeCompare(b.title)).map(cardHTML).join("")}</div>
-    </section>`).join("") || `<p class="empty">Nothing here yet.${editMode ? " Add a drama above, or open the menu on any poster and choose Excited for." : ""}</p>`}`;
+  return `<section class="ex-list">
+    <div class="sec-h"><h2>Excited for</h2><div class="rule"></div>
+      <span class="label">${list.length} drama${list.length===1?"":"s"}</span></div>
+    ${groups.map(([p, shows])=>`<h3 class="ex-month">${esc(nameOf(p))}</h3>
+      <div class="grid flat">${shows.sort((a,b)=>when(a).localeCompare(when(b)) || a.title.localeCompare(b.title)).map(cardHTML).join("")}</div>`).join("")
+      || `<p class="fine">Nothing matches.</p>`}
+  </section>`;
 };
 const _cardExtra = window.kp_cardExtra;
 window.kp_cardExtra = function(s){
   const was = _cardExtra ? _cardExtra(s) : "";
-  if (s.status!=="E" || view!=="excited") return was;
+  if (s.status!=="E" || view!=="next") return was;
   const day = startsOn(s);
   return was + (day ? `<span class="c-sub">${day}</span>` : "") + (s.why ? `<span class="c-why">${esc(s.why)}</span>` : "");
 };
-document.addEventListener("click", e=>{
-  if (e.target.closest && e.target.closest("[data-exadd]") && window.kpAddShow) window.kpAddShow();
-});
 
 /* ── the month and the reason ─────────────────────────────────── */
 window.kp_excite = function(s){

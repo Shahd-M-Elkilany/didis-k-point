@@ -101,7 +101,7 @@ button,input,select,textarea{font:inherit; color:inherit}
 /* ── stats band: one even strip ─────────────────────────────── */
 .band{padding-top:18px}
 .band-in{max-width:var(--w); margin:0 auto; padding:0 20px; min-height:62px;
-  display:grid; grid-template-columns:repeat(6,1fr); row-gap:10px}
+  display:grid; grid-template-columns:repeat(5,1fr); row-gap:10px}
 .stat{--c:var(--oxblood); position:relative; display:flex; flex-direction:column; align-items:center; gap:3px;
   padding:11px 2px 9px; border:0; border-top:3px solid var(--c); border-right:1px solid var(--hair);
   background:var(--sheet); color:var(--ink); min-width:0}
@@ -109,7 +109,7 @@ button,input,select,textarea{font:inherit; color:inherit}
 .stat .n{font-family:"Cinzel",serif; font-weight:800; font-size:21px; line-height:1; color:var(--oxblood)}
 .stat .k{font-family:"Jost",sans-serif; font-size:13px; line-height:1.2; color:var(--ink-soft)}
 .stat.w{--c:var(--pink)} .stat.s{--c:var(--orange)} .stat.l{--c:var(--blue)}
-.stat.e{--c:var(--cyan)} .stat.u{--c:var(--violet)} .stat.d{--c:var(--ash)}
+.stat.u{--c:var(--violet)} .stat.d{--c:var(--ash)}
 .stat[aria-pressed="true"]{background:var(--c)}
 .stat[aria-pressed="true"] :is(.n,.k){color:#fff}
 .band-note, .reading-note{grid-column:1/-1; text-align:center; font-size:16px; line-height:1.4; color:var(--ink-soft)}
@@ -510,8 +510,7 @@ body .addplay input{border:1px solid var(--gold-d); background:var(--paper-2)}
 @media (max-width:560px){
   body{font-size:18px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:22px 14px; padding:14px 16px 40px}
-  .band-in{padding-inline:16px; grid-template-columns:repeat(3,1fr)}
-  .stat.l{border-right:0}
+  .band-in{padding-inline:16px}
   .count{padding:14px 16px 0}
   .page{padding-inline:16px}
   .srow{grid-template-columns:90px 1fr 38px; gap:10px}

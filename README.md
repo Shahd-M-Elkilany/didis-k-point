@@ -98,11 +98,10 @@ Each one has its own link, so you can send someone straight to it.
 | Page | URL ends with | What it is |
 |---|---|---|
 | The library | `#/library` | Every title, filterable eleven ways |
-| Excited for | `#/excited` | Dramas you can't wait for, by the month they're coming, with a line on why |
 | The diary | `#/diary` | Month by month, what you actually finished |
 | The ranking | `#/ranking` | Everything scored, in one table. Tap a column to rank by plot, chemistry, anything |
 | The numbers | `#/numbers` | Your taste, counted — genres, platforms, score drift, you vs. IMDb |
-| Next up | `#/next` | The watchlist, plus a shuffle button |
+| Next up | `#/next` | The dramas you're excited for, by month and with a line on why, then the watchlist, plus a shuffle button |
 | Articles | `#/articles` | Longer writing about K-drama, plus any review or verdict you add to it |
 
 Individual shows have links too: `#/show/vincenzo`.

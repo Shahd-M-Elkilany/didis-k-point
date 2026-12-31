@@ -1,7 +1,9 @@
 /* ═══ Excited for ═══ */
-.ex-add{margin-top:14px}
+.ex-list{margin:26px 0 38px}
+.ex-month{margin:22px 0 0; font-family:"Cinzel",serif; font-weight:600; font-size:17px; color:var(--oxblood)}
+.page .ex-list .grid.flat{padding:12px 0 0}
 .c-why{display:block; margin-top:5px; font-size:16px; line-height:1.35; font-style:italic; color:var(--oxblood); overflow-wrap:anywhere}
 .ex-why{margin:0 0 14px; font-size:20px; line-height:1.45; font-style:italic; overflow-wrap:anywhere}
 .ex-note .ex-qa{position:static; display:block; opacity:1; pointer-events:auto; padding:0; background:none}
 #exciteSheet select, #exciteSheet input{width:100%; font-size:16px}
-body[data-view="excited"] #page .c-mine{display:none}      /* the whole page says it already */
+.ex-list .c-mine{display:none}      /* the heading says it already */
