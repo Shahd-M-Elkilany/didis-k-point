@@ -69,6 +69,11 @@ async function loadRole(){
     await sleep(800);
   }
 }
+let paused = false;               /* an admin has paused this account: reading only */
+async function loadPaused(){
+  const { data } = await sb.rpc("paused_ids");
+  paused = Array.isArray(data) && data.includes(user.id);
+}
 /* pick up edits this device hadn't managed to save last time */
 function restoreDraft(){
   if (Object.keys(pending).some(p=>!pending[p].done)) dirty = true;
@@ -197,7 +202,7 @@ async function enterMine(){
   DATA = buildMine(data||[]);
   mode = "mine"; other = null; setUrlDiary(null);
   document.body.classList.add("user"); document.body.classList.remove("user-didi","user-other");
-  setEdit(true);
+  setEdit(!paused);
   hook("switched");
   repaint();
 }
@@ -250,6 +255,7 @@ const _markDirty = markDirty;
 markDirty = function(){
   if (mode==="other") return;                        /* someone else's diary is never ours to save */
   if (mode!=="mine") return _markDirty();
+  if (paused) return toast("Your account is paused, so changes aren't saved");
   editRev++;
   hook("dirty", JSON.stringify(DATA));
 };
@@ -264,7 +270,7 @@ window.kp_dirty = function(snap){
 };
 async function flush(){
   clearTimeout(syncTimer);
-  if (mode!=="mine" || !user) return;
+  if (mode!=="mine" || !user || paused) return;
   if (syncing) { await syncing; }
   syncing = (async ()=>{
     const ups = [], dels = [], ids = new Set();
@@ -290,6 +296,10 @@ async function flush(){
       }
       say("Saved to your diary ✓", 5000);
     } catch(e){
+      if (e.code==="42501"){                          /* refused by the database: paused while the page was open? */
+        await loadPaused().catch(()=>{});
+        if (paused){ say(""); setTimeout(enterMine, 0); return; }
+      }
       say("Couldn't save — trying again soon");
       syncTimer = setTimeout(flush, 15000);
     }
@@ -323,6 +333,8 @@ renderChrome = function(){
     const band = $("#statBand");
     if (band && mode==="other") band.insertAdjacentHTML("afterbegin",
       `<div class="reading-note">You're reading <b>${esc(other.name)}</b>'s diary · <button type="button" class="linkish" data-acct="${user?"mine":"didi"}">back to ${user?"mine":"Didi's"}</button></div>`);
+    if (band && mode==="mine" && paused) band.insertAdjacentHTML("afterbegin",
+      `<div class="reading-note">Your account is paused. Your diary is safe, but you can't change it right now.</div>`);
   } else {
     const pc = $("#pickChip"); if (pc) pc.textContent = "★ Didi's Picks";
   }
@@ -365,6 +377,7 @@ window.kpAddByHand = async function(name){
 window.kpReady = async function(){
   if (isOwner() || role==="owner"){ if (mode!=="didi") await showDidi(); return isOwner(); }
   if (!user){ toast("Start your own diary first (it's free), then add any drama"); openAuth("in"); return false; }
+  if (paused){ toast("Your account is paused, so you can't add dramas right now"); return false; }
   if (mode!=="mine") await enterMine();
   return mode==="mine";
 };
@@ -478,7 +491,7 @@ function openMe(){
       <div class="row" style="margin-top:14px"><button class="btn solid" type="button" id="adAdd">Make admin</button></div>
       <p class="fine" id="adSay"></p>` : ""}
     ${role ? `<div class="sec-h" style="margin-top:26px"><h2>Accounts</h2><div class="rule"></div></div>
-      <p class="fine">Deleting an account removes the person's sign-in, diary, likes and comments for good.${role==="owner"?"":" Only the owner can delete an admin."}</p>
+      <p class="fine">Pausing stops someone changing their diary, liking or commenting, and hides their diary, until you unpause them. Deleting removes their sign-in, diary, likes and comments for good.${role==="owner"?"":" Only the owner can do this to an admin."}</p>
       <div class="people-list" id="acList"><p class="fine">Loading…</p></div>` : ""}
     ${!role && !tokenHere ? `<p class="fine auth-links">Have Didi's passcode? <button type="button" class="linkish" id="meUnlock">Unlock this device</button></p>` : ""}</div>`;
   const shut = ()=>el.classList.remove("on");
@@ -521,15 +534,23 @@ async function listAdmins(){
 async function listAccounts(){
   const { data, error } = await sb.rpc("list_accounts");
   const box = $("#acList"); if (!box) return;
-  if (error){
-    box.innerHTML = `<p class="fine">${error.code==="PGRST202" ? "Not set up yet: run supabase/delete-accounts.sql in Supabase." : "Couldn't load the accounts: "+esc(error.message)}</p>`;
+  if (error || (data && data[0] && !("can_manage" in data[0]))){
+    box.innerHTML = `<p class="fine">${!error || error.code==="PGRST202" ? "Not set up yet: run supabase/manage-accounts.sql in Supabase." : "Couldn't load the accounts: "+esc(error.message)}</p>`;
     return;
   }
-  const list = (data||[]).filter(a=>a.can_delete);
+  const list = (data||[]).filter(a=>a.can_manage);
   const facts = a=>[a.email, a.dramas+" drama"+(+a.dramas===1?"":"s"),
-    "joined "+new Date(a.joined).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), a.role ? "admin" : ""].filter(Boolean).join(" · ");
+    "joined "+new Date(a.joined).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), a.role ? "admin" : "", a.paused ? "paused" : ""].filter(Boolean).join(" · ");
   box.innerHTML = list.length ? list.map(a=>`<div class="person-row admin-row"><div><b>${esc(a.display_name||"Someone")}</b><br><span>${esc(facts(a))}</span></div>
-    <button type="button" class="btn ghost" data-delacct="${esc(a.user_id)}">Delete…</button></div>`).join("") : `<p class="fine">No other accounts.</p>`;
+    <div class="acts"><button type="button" class="btn ghost" data-pauseacct="${esc(a.user_id)}">${a.paused?"Unpause":"Pause"}</button>
+      <button type="button" class="btn ghost" data-delacct="${esc(a.user_id)}">Delete…</button></div></div>`).join("") : `<p class="fine">No other accounts.</p>`;
+  box.querySelectorAll("[data-pauseacct]").forEach(b=>b.onclick = async ()=>{
+    const a = list.find(x=>x.user_id===b.dataset.pauseacct);
+    b.disabled = true;
+    const { error } = await sb.rpc("pause_account", {person:a.user_id, pause:!a.paused});
+    if (error){ b.disabled = false; return toast(error.message); }
+    toast((a.display_name||"Account")+(a.paused ? " is active again" : " is paused")); listAccounts();
+  });
   box.querySelectorAll("[data-delacct]").forEach(b=>b.onclick = async ()=>{
     const a = list.find(x=>x.user_id===b.dataset.delacct);
     if (!confirm(`Delete ${a.display_name||"this person"}'s account?\n${facts(a)}\n\nTheir diary, likes and comments go too. This can't be undone.`)) return;
@@ -626,17 +647,19 @@ async function openPeople(){
   el.innerHTML = `<div class="sheet-card"><div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
     <button class="x big" type="button" data-px aria-label="Close">×</button></div><p class="fine">Loading…</p></div>`;
   el.classList.add("on");
-  const [pr, dr, st] = await Promise.all([
+  const [pr, dr, st, off] = await Promise.all([
     sb.from("profiles").select("id,display_name,created_at").order("created_at"),
     sb.from("diary").select("user_id,status"),
-    sb.rpc("article_staff")
+    sb.rpc("article_staff"),
+    sb.rpc("paused_ids")
   ]);
   /* the owner's diary is Didi's, already at the top, so their account doesn't get a second, empty row */
   const owners = new Set((st.data||[]).filter(x=>x.role==="owner").map(x=>x.user_id));
   if (role==="owner") owners.add(user.id);
+  const resting = new Set(off.data||[]);              /* paused: only they can see their own diary */
   const count = {}, watched = {};
   (dr.data||[]).forEach(r=>{ count[r.user_id] = (count[r.user_id]||0)+1; if (r.status==="W") watched[r.user_id] = (watched[r.user_id]||0)+1; });
-  const people = (pr.data||[]).filter(p=>!owners.has(p.id)).sort((a,b)=>(count[b.id]||0)-(count[a.id]||0));
+  const people = (pr.data||[]).filter(p=>!owners.has(p.id) && (!resting.has(p.id) || (user && p.id===user.id))).sort((a,b)=>(count[b.id]||0)-(count[a.id]||0));
   el.querySelector(".sheet-card").innerHTML = `<div class="sec-h"><h2>Everyone's diaries</h2><div class="rule"></div>
     <button class="x big" type="button" data-px aria-label="Close">×</button></div>
     <p class="fine">Anyone can read these. Only the owner of a diary can change it.</p>
@@ -657,14 +680,15 @@ async function loadProfile(){
 async function signedIn(u){
   const fresh = !user;
   user = u;
-  await Promise.all([loadProfile(), loadRole()].map(p=>p.catch(()=>{})));
+  await Promise.all([loadProfile(), loadRole(), loadPaused()].map(p=>p.catch(()=>{})));
   renderAcct();
   if (fresh && role && !isOwner() && mode==="didi"){
     await becomeAdmin();
     toast("Welcome back"+(profile && profile.display_name ? ", "+profile.display_name : "")+" — you can edit the journal here");
   } else if (fresh && !isOwner()){
     await enterMine();
-    toast("Welcome"+(profile && profile.display_name ? ", "+profile.display_name : "")+" — this is your diary now");
+    if (paused) toast("Your account is paused. You can still read everything");
+    else toast("Welcome"+(profile && profile.display_name ? ", "+profile.display_name : "")+" — this is your diary now");
   }
 }
 const _booted = window.kp_booted;
@@ -684,7 +708,7 @@ window.kp_booted = async function(){
   sb.auth.onAuthStateChange((ev, session)=>{
     if (ev==="PASSWORD_RECOVERY"){ openAuth("newpw"); return; }
     if (ev==="SIGNED_IN" && session && (!user || user.id!==session.user.id)){ user = null; signedIn(session.user); }
-    if (ev==="SIGNED_OUT"){ user = null; profile = null; role = null; power(false); showDidi(); toast("Signed out"); }
+    if (ev==="SIGNED_OUT"){ user = null; profile = null; role = null; paused = false; power(false); showDidi(); toast("Signed out"); }
   });
 };
 

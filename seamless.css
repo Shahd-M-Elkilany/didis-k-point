@@ -88,3 +88,5 @@ body.user .field:has(#f-network), body.user .field:has(#f-imdb), body.user .fiel
 body.acct-admin #ghBtn{display:none}
 .admin-row{cursor:default; align-items:center}
 .admin-row > div{min-width:0; overflow-wrap:anywhere}
+.admin-row .acts{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; flex:none}
+@media (max-width:560px){ .admin-row:has(.acts){flex-direction:column; align-items:stretch} }
