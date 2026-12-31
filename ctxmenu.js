@@ -2,7 +2,7 @@
    Covers stay clean. Clicking a cover opens the drama.
    Laptop: right-click a cover.  Phone: press and hold a cover.
    The menu holds the status dots, stars, +1 ep, Finished,
-   and (on Didi's diary) pick and shortlist.            */
+   (on Didi's diary) pick and shortlist, and Remove.    */
 (function(){
 const $m = ()=>document.getElementById("kpCtx");
 const ownerMode = ()=> !window.kpMode || window.kpMode()==="didi";
@@ -14,9 +14,11 @@ function menuFor(s){
       <button type="button" class="qb" data-cx="pick">${s.pick?"★ Unpick":"☆ Didi's pick"}</button>
       <button type="button" class="qb" data-cx="list">+ Shortlist</button>
     </div>` : "";
+  const remove = window.kp_removeLabel ? window.kp_removeLabel(s) : "";
   return `<div class="ctx-head"><span class="ctx-title">${esc(s.title)}</span>
       <button type="button" class="ctx-x" data-cx="close" aria-label="Close">✕</button></div>
     ${quick}${extra}
+    ${remove ? `<button type="button" class="ctx-remove" data-cx="remove">${remove}</button>` : ""}
     <button type="button" class="ctx-open" data-cx="open">Open the drama page →</button>`;
 }
 
@@ -89,6 +91,7 @@ document.addEventListener("click", e=>{
   const cx = b.dataset.cx;
   if (cx==="close"){ closeMenu(); return; }
   if (cx==="open"){ closeMenu(); go("show/"+s.id); return; }
+  if (cx==="remove"){ closeMenu(); window.kp_remove(s); return; }
   if (cx==="pick"){
     if (s.pick) delete s.pick; else s.pick = true;
     markDirty(); renderChrome(); renderView();

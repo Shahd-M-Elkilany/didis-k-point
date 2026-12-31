@@ -101,7 +101,29 @@ window.kp_saveFailed = err=>{
   pill(err && err.siteKey ? "sitekey" : auth ? (gh.account ? "signin" : "auth") : "failed");
   if (!auth){ clearTimeout(timer); timer = setTimeout(run, retryMs); retryMs = Math.min(retryMs*2, 120000); }
 };
-window.kp_removed = title=>toast("Removed "+title+" — press Undo to bring it back");
+
+/* ── taking a show off completely ─────────────────────────────────
+   Didi's journal, or a drama you added yourself: the show goes.
+   A drama from Didi's list in your own diary: only your entry goes. */
+const inMine = ()=>!!window.kpMode && window.kpMode()==="mine";
+window.kp_removeLabel = s=>{
+  if (!editMode || s.status==="N") return "";
+  return !inMine() ? "Delete completely" : s.status==="L" ? "Remove from my watchlist" : "Remove from my diary";
+};
+window.kp_remove = function(s){
+  if (!window.kp_removeLabel(s)) return;
+  const mine = inMine();
+  const has = [ (s.review||"").trim() && "write-up", myScore(s)!=null && "score" ].filter(Boolean).join(" and ");
+  if (!confirm("Remove “"+s.title+"” from "+(mine ? "your diary" : "the journal")+" completely?"
+    +(has ? " Your "+has+" for it will go too." : "")+" You can undo this straight after.")) return;
+  if (mine && !s.custom){
+    ["scores","myRate","progress","watched","review","pick","touched"].forEach(k=>delete s[k]);
+    s.status = "N";
+  } else DATA.shows = DATA.shows.filter(x=>x.id!==s.id);
+  markDirty(); renderChrome();
+  if (openId) closeShow(); else renderView();
+  toast("Removed "+s.title+" — press Undo to bring it back");
+};
 
 document.addEventListener("visibilitychange", ()=>{
   if (document.visibilityState==="hidden" && isOwner() && dirty && !saving){ clearTimeout(timer); run(); }

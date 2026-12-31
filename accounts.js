@@ -350,6 +350,8 @@ renderReader = function(){
   const st = mode==="mine" && $("#f-status");
   if (st && !st.querySelector('option[value="N"]'))
     st.insertAdjacentHTML("beforeend", `<option value="N"${s.status==="N"?" selected":""}>Not in my diary — take it out</option>`);
+  const del = mode==="mine" && $("#delBtn");
+  if (del){ del.textContent = window.kp_removeLabel(s); del.style.display = del.textContent ? "" : "none"; }
   /* Didi's take */
   const d = s.didi, body = $("#artBody");
   if (d && body && (d.review || avgOf(d.scores)!=null || d.myRate!=null)){
