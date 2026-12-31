@@ -31,8 +31,8 @@ const MONTHS = ["January","February","March","April","May","June",
                 "July","August","September","October","November","December"];
 const LAYOUTS = [["standard","Standard"],["poster","Poster-led"],
                  ["essay","Photo essay"],["quick","Quick take"]];
-const VIEWS = [["library","The library"],["diary","The diary"],["ranking","The ranking"],
-               ["numbers","The numbers"],["people","The people"],
+const VIEWS = [["library","Library"],["diary","Diary"],["ranking","Ranking"],
+               ["numbers","Numbers"],["people","People"],
                ["articles","Articles"],
                ["suggest","Suggestions"],["play","Play"],["next","Next up"]];
 const BANDS = [["45","4.5 and up"],["4","4 to 4.5"],["35","3.5 to 4"],
@@ -133,7 +133,7 @@ function imgFail(path){
   failTimer = setTimeout(()=>{
     renderView();
     if (openId) renderReader();
-    toast(broken.size===1
+    if (editMode) toast(broken.size===1
       ? "A picture is missing — it was added but never saved. Add it again."
       : broken.size+" pictures are missing — they were added but never saved.");
   }, 90);
@@ -267,10 +267,22 @@ function route(){
     const s = get(decodeURIComponent(b));
     if (s){ openId = s.id; renderReader(); return; }
   }
-  if (openId){ openId = null; $("#reader").classList.remove("on"); document.body.style.overflow=""; }
+  const backTo = openId ? leaveReader() : null;
+  const was = view;
   view = VIEWS.some(v=>v[0]===a) ? a : "library";
   hook("fromQuery", qs||"");
   renderTabs(); renderView();
+  /* the tabs follow you down the page, so a new page has to start at its own top */
+  const top = $(".tabsbar").parentElement.querySelector(".masthead").offsetHeight;
+  if (backTo!=null && view===was) scrollTo({top:backTo, behavior:"instant"});   /* the poster you came from */
+  else if (view!==was && scrollY>top) scrollTo({top, behavior:"instant"});
+}
+/* where the page was before a drama was opened */
+let readerFrom = 0, readerShows = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function leaveReader(){
+  openId = null; readerShows = null; $("#reader").classList.remove("on"); $("#reader").innerHTML = "";
+  return readerFrom;
 }
 function go(hashPath){ location.hash = "#/"+hashPath; }
 
@@ -319,6 +331,9 @@ function closeSheet(id){ const e=$("#"+id); if(e) e.classList.remove("on"); }
 function renderTabs(){
   $("#tabs").innerHTML = VIEWS.map(([v,n])=>
     `<button type="button" class="tab" data-view="${v}" aria-pressed="${view===v}">${n}</button>`).join("");
+  /* on a phone the tabs are one row that slides: keep the current one in sight */
+  const row = $("#tabs"), cur = row.querySelector('[aria-pressed="true"]');
+  if (cur) row.scrollLeft = cur.offsetLeft - (row.clientWidth-cur.offsetWidth)/2;
 }
 function renderChrome(){
   const all = DATA.shows;
@@ -583,6 +598,7 @@ function notReady(name){
 }
 function renderView(){
   const lib = (view==="library" || view==="next");
+  document.body.dataset.view = view;
   $("#controls").classList.toggle("hidden", !lib);
   $("#countLine").classList.toggle("hidden", !lib);
   $("#grid").classList.toggle("hidden", view!=="library");
@@ -609,45 +625,48 @@ function syncStatBand(){
 
 function coverHTML(s){
   const [bg,fg,accent] = INK_PAIRS[hash(s.id)%INK_PAIRS.length];
-  const st = STATUS[s.status]||STATUS.L;
   const ms = myScore(s);
   const poster = mediaSrc(s.poster);
-  return `<div class="cover${s.pick?" picked":""}${isFilm(s)?" film":""}" style="color:${poster?"var(--paper)":fg}">
+  return `<div class="cover${s.pick?" picked":""}${isFilm(s)?" film":""}${poster?"":" noposter"}${s.status==="D"?" dropped":""}" style="color:${poster?"var(--paper)":fg}">
     <div class="slab" style="background:${bg};background-image:linear-gradient(118deg, ${accent} 0 34%, transparent 34%)"></div>
     ${imgTag(s.poster,"","")}
-    <div class="dots"></div>
-    <span class="yr"${poster?' style="background:var(--ink);color:var(--paper);border-color:var(--ink)"':""}>${s.year||"TBA"}</span>
-    <span class="stamp" style="background:${st.color};color:${st.on}">${st.name}</span>
-    ${poster?"":`<div class="ttl">${esc(s.title)}</div>`}
+    ${poster?"":`<div class="dots"></div><div class="ttl">${esc(s.title)}</div>`}
     ${s.pick?`<span class="pickmark" title="Didi's pick">★</span>`:""}
     ${isFilm(s)?`<span class="filmmark">Film</span>`:""}
     ${ms!=null?`<span class="mypick">My score</span><span class="score">${ms}</span>`:""}
     ${hook("coverExtra", s)}
   </div>`;
 }
+/* covers don't drag: press and hold, right-click or ⋯ all open the same menu (ctxmenu.js) */
 function cardHTML(s){
-  const bits = [];
-  if (s.country) bits.push(`<button type="button" class="tag-f" data-f="country:${esc(s.country)}" title="Show everything ${esc(countryName(s.country))}">${countryName(s.country)}</button>`);
+  /* first line: what it is. second line: where you're at with it */
+  const bits = [], mine = [];
+  if (s.year) bits.push(s.year);
+  if (s.country && s.country!=="KR") bits.push(`<button type="button" class="tag-f" data-f="country:${esc(s.country)}" title="Show everything ${esc(countryName(s.country))}">${countryName(s.country)}</button>`);
   netsOf(s).forEach(n=>bits.push(`<button type="button" class="tag-f" data-f="net:${esc(n)}" title="Show everything on ${esc(n)}">${esc(n)}</button>`));
-  if (s.imdb) bits.push("IMDb "+s.imdb);
   if (s.episodes) bits.push(s.episodes+" eps");
-  if (s.watched) bits.push(dateWord(s).toLowerCase()+" "+esc(watchLabel(s.watched)));
-  if (s.progress) bits.push(esc(s.progress));
-  if ((s.review||"").trim()) bits.push("✎ written up");
   const st = STATUS[s.status]||STATUS.L;
-  return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="true">
+  if (s.status!=="N") mine.push(s.watched ? dateWord(s)+" "+esc(watchLabel(s.watched).replace(/^([A-Z][a-z]{2})[a-z]+/, "$1")) : st.name);
+  if (s.progress) mine.push(esc(s.progress));
+  if ((s.review||"").trim()) mine.push(`<span title="Written up" aria-label="Written up">✎</span>`);
+  return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="false">
     ${coverHTML(s)}
     ${hook("quick", s)}
     <div class="c-meta">
-      <span class="c-name">${esc(s.title)}</span>
+      <span class="c-top"><span class="c-name">${esc(s.title)}</span>
+        <button type="button" class="c-more" aria-label="Options for ${esc(s.title)}" title="Options">⋯</button></span>
       <span class="c-sub">${bits.join(" · ")||"&nbsp;"}</span>
+      ${mine.length?`<span class="c-mine"><i style="background:${st.color}"></i>${mine.join(" · ")}</span>`:""}
       ${hook("cardExtra", s)}
     </div></div>`;
+}
+function countHTML(n, total){
+  return `<span class="big">${n}</span><span class="label">${n===total ? "dramas" : "of "+total+" dramas"}</span>`;
 }
 function renderGrid(){
   const list = visible(), total = DATA.shows.length;
   $("#countLine").innerHTML =
-    `<span class="big">${list.length}</span><span class="label">of ${total} titles shown</span>`;
+    countHTML(list.length, total);
 
   $("#grid").innerHTML =
     (list.length ? list.map(cardHTML).join("") : `<p class="empty">Nothing matches that. Try clearing a filter.</p>`);
@@ -917,8 +936,7 @@ function renderNext(){
     <div class="shortlist" id="shortDrop">
       <div class="sec-h"><h2>Your shortlist</h2><div class="rule"></div>
         <span class="label">${scratch.length||"nothing"} jotted down</span></div>
-      <p class="fine">Type a name, or <b>drag any cover onto this box</b> from the library or the
-      grid below. Nothing here has to exist in the library.</p>
+      <p class="fine">Type a name, or <b>press and hold any poster</b> and choose Shortlist. Nothing here has to exist in the library.</p>
       ${scratch.length ? `<ol class="slist">${scratch.map((t,i)=>`
         <li>
           <span class="n">${i+1}</span>
@@ -951,24 +969,6 @@ function renderNext(){
   const ib = $("#scIn");
   if (ib) ib.addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); addSc(); }});
 
-  // drag a cover in
-  const drop = $("#shortDrop");
-  if (drop){
-    drop.addEventListener("dragover", e=>{
-      if (!e.dataTransfer.types.includes("text/kpoint-id")) return;
-      e.preventDefault(); drop.classList.add("dropping");
-    });
-    drop.addEventListener("dragleave", ()=>drop.classList.remove("dropping"));
-    drop.addEventListener("drop", e=>{
-      drop.classList.remove("dropping");
-      const id = e.dataTransfer.getData("text/kpoint-id");
-      if (!id) return;
-      e.preventDefault();
-      const s = get(id);
-      if (s){ addSc(s.title); toast(s.title+" added to the shortlist"); }
-    });
-  }
-
   $$("#page [data-rmsc]").forEach(b=>b.onclick = ()=>{
     DATA.scratch.splice(+b.dataset.rmsc,1); markDirty(); renderNext(); });
   $$("#page [data-up]").forEach(b=>b.onclick = ()=>{
@@ -1000,10 +1000,14 @@ function renderReader(){
   const s = get(openId);
   if (!s) return;
   const r = $("#reader");
+  /* a new drama starts at the top; a change on the one you're reading leaves you where you are */
+  if (!r.classList.contains("on")) readerFrom = scrollY;
+  const y = readerShows===s.id ? scrollY : 0;
+  readerShows = s.id;
   r.classList.add("on");
-  document.body.style.overflow = "hidden";
   r.innerHTML = articleHTML(s);
-  r.scrollTop = 0;
+  const settle = ()=>{ if (openId===s.id) scrollTo({top:y, behavior:"instant"}); };
+  settle(); if (y) requestAnimationFrame(settle);
   wireArticle(s);
 }
 function closeShow(){
@@ -1024,6 +1028,7 @@ function articleHTML(s){
   const poster = mediaSrc(s.poster);
 
   const facts = [];
+  if (s.status!=="N" && !s.watched) facts.push(st.name);
   if (s.year) facts.push(s.year);
   if (isFilm(s)) facts.push("Film");
   if (s.country) facts.push(countryName(s.country));
@@ -1043,9 +1048,10 @@ function articleHTML(s){
     </article>`;
 
   const posterBroken = !!s.poster && !poster;
+  /* poster and title side by side, in one panel */
+  const top = `<div class="show-top${poster?"":" solo"}">${poster?imgTag(s.poster,"r-poster",s.title+" poster"):""}${hero}</div>`;
   const posterBlock = poster
-    ? `${imgTag(s.poster,"r-poster",s.title+" poster")}
-       <div class="row editonly" style="margin-top:12px">
+    ? `<div class="row editonly" style="margin-top:12px">
          <button class="btn ghost" id="posterSwap" type="button">Replace poster</button>
          <button class="btn ghost" id="posterRm" type="button">✕ Remove poster</button></div>`
     : `${posterBroken?`<p class="noyet editonly" style="margin-top:26px">The poster for this one is missing — it was added but never saved to GitHub. Clear it below, then drop a new one in.</p>`:""}
@@ -1103,8 +1109,10 @@ function articleHTML(s){
       <span class="sv" data-sv="${i}">${v!=null?Number(v).toFixed(1):"—"}</span></div>`;
   }).join("");
 
+  /* sections with nothing in them are only shown to whoever can fill them */
+  const empty = yes=>yes ? " is-empty" : "";
   const scores = `
-    <section class="sec">
+    <section class="sec${empty(ms==null)}">
       <div class="sec-h"><h2>The scorecard</h2><div class="rule"></div></div>
       <div class="row editonly overallrow">
         <span class="label">One score for the lot</span>
@@ -1113,7 +1121,7 @@ function articleHTML(s){
         <button class="btn" id="applyOverall" type="button">Set all five</button>
         <span class="label dim">then nudge any bar</span>
       </div>
-      <div class="scores">${scoreRows}</div>
+      <div class="scores${empty(!Array.isArray(s.scores))}">${scoreRows}</div>
       <div class="verdict">
         <span class="bignum" id="bigAvg">${ms!=null?ms:"—"}<small>/5</small></span>
         <span class="label">${Array.isArray(s.scores)?"Your verdict · average of five":(ms!=null?"Your overall score":"Not scored yet")}${
@@ -1125,7 +1133,7 @@ function articleHTML(s){
 
   const review = (s.review||"").trim();
   const reviewBlock = `
-    <section class="sec">
+    <section class="sec${empty(!review)}">
       <div class="sec-h"><h2>The write-up</h2><div class="rule"></div></div>
       <div class="prose" data-edit="review" data-empty="Say your piece. Leave a blank line between paragraphs.">${
         review ? review.split(/\n{2,}/).map(p=>"<p>"+esc(p).replace(/\n/g,"<br>")+"</p>").join("") : ""
@@ -1135,7 +1143,7 @@ function articleHTML(s){
   const gallery = (s.gallery||[]);
   const anyStill = gallery.some(g=>mediaSrc(g.src)) || (editMode && gallery.length);
   const galBlock = `
-    <section class="sec">
+    <section class="sec sec-gal${empty(!anyStill)}">
       <div class="sec-h"><h2>Stills</h2><div class="rule"></div></div>
       ${anyStill?`<div class="gal">${gallery.map((g,i)=>{
         const src = mediaSrc(g.src);
@@ -1146,22 +1154,22 @@ function articleHTML(s){
           <button class="x" type="button" data-rmimg="${i}" aria-label="Remove this picture">×</button>
           <figcaption data-edit="gallery.${i}.caption" data-empty="Caption">${esc(g.caption||"")}</figcaption>
         </figure>`;
-      }).join("")}</div>`:(!editMode?`<p class="noyet">No stills yet.</p>`:"")}
+      }).join("")}</div>`:""}
       <div class="drop editonly" id="galDrop" style="margin-top:14px">Add pictures — click, drag them in, or just paste</div>
     </section>`;
 
   const vids = (s.videos||[]);
   const vidBlock = `
-    <section class="sec">
+    <section class="sec sec-vid${empty(!vids.length)}">
       <div class="sec-h"><h2>Watch</h2><div class="rule"></div></div>
       ${vids.length?`<div class="vids">${vids.map((v,i)=>{
         const id = ytId(v.url);
         const body = id
           ? `<div class="vembed"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(v.title||"Trailer")}" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
-          : `<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="play">▶</span><span><b>${esc(v.title||"Watch the clip")}</b><span>${esc(v.url)}</span></span></a>`;
+          : `<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="play">▶︎</span><span><b>${esc(v.title||"Watch the clip")}</b><span>${esc(v.url)}</span></span></a>`;
         return `<div class="vrow"><div style="flex:1;min-width:0">${body}</div>
           <button class="x editonly" type="button" data-rmvid="${i}" aria-label="Remove video">×</button></div>`;
-      }).join("")}</div>`:(!editMode?`<p class="noyet">No trailer yet.</p>`:"")}
+      }).join("")}</div>`:""}
       <div class="row editonly" style="margin-top:14px">
         <input id="vidUrl" placeholder="Paste a YouTube or trailer link" class="growinput">
         <button class="btn" id="vidAdd" type="button">Add</button>
@@ -1174,14 +1182,14 @@ function articleHTML(s){
     : (lay==="quick")
     ? `${hero}${details}${scores}${reviewBlock}${vidBlock}${galBlock}`
     : (lay==="essay")
-    ? `${hero}${posterBlock}${galBlock}${reviewBlock}${scores}${vidBlock}${details}`
-    : `${hero}${posterBlock}${scores}${reviewBlock}${galBlock}${vidBlock}${details}`;
+    ? `${top}${posterBlock}${galBlock}${reviewBlock}${scores}${vidBlock}${details}`
+    : `${top}${posterBlock}${scores}${reviewBlock}${galBlock}${vidBlock}${details}`;
 
   return `
   <div class="r-bar"><div class="r-bar-in">
     <button class="btn" id="backBtn" type="button">← Back</button>
     <button class="btn ghost editonly" id="delBtn" type="button" title="Remove this show (you can undo)">Delete…</button>
-    <span class="label" style="margin-left:auto">${st.name}</span>
+    <span class="label" style="margin-left:auto"></span>
   </div></div>
   <div class="r-body lay-${lay}" id="artBody">${body}</div>`;
 }
@@ -1422,6 +1430,14 @@ function wireChrome(){
   $("#tabs").addEventListener("click", e=>{
     const b = e.target.closest("[data-view]"); if (b) go(b.dataset.view); });
 
+  /* the account and Studio buttons live behind Menu on small screens */
+  const menu = open=>{ $("#mastCorner").classList.toggle("open", open); $("#menuBtn").setAttribute("aria-expanded", String(open)); };
+  document.addEventListener("click", e=>{
+    if (e.target.closest("#menuBtn")) menu(!$("#mastCorner").classList.contains("open"));
+    else if (!e.target.closest("#mastCorner") || e.target.closest("#mastCorner button")) menu(false);
+  });
+  document.addEventListener("keydown", e=>{ if (e.key==="Escape") menu(false); });
+
   $("#studioBtn").addEventListener("click", ()=>openSheet("studioSheet"));
   $("#studioClose").addEventListener("click", ()=>closeSheet("studioSheet"));
   $("#studioSheet").addEventListener("click", e=>{ if (e.target===$("#studioSheet")) closeSheet("studioSheet"); });
@@ -1477,7 +1493,7 @@ function wireChrome(){
   $("#page").addEventListener("click", gridClick);
 
   const cardKey = e=>{
-    if (e.key==="Enter"||e.key===" "){
+    if ((e.key==="Enter"||e.key===" ") && !e.target.closest("button")){
       const card = e.target.closest("[data-id]");
       if (card){ e.preventDefault(); go("show/"+card.dataset.id); }
     }
@@ -1491,9 +1507,7 @@ function wireChrome(){
     e.dataTransfer.setData("text/kpoint-id", card.dataset.id);
     e.dataTransfer.setData("text/plain", (get(card.dataset.id)||{}).title || "");
     e.dataTransfer.effectAllowed = "copy";
-    document.body.classList.add("dragging-card");
   };
-  const dragEnd = ()=>document.body.classList.remove("dragging-card");
   const dragOver = e=>{
     if (!editMode) return;
     if (!e.dataTransfer.types.includes("Files")) return;
@@ -1516,7 +1530,6 @@ function wireChrome(){
   ["#grid","#page"].forEach(sel=>{
     const el = $(sel);
     el.addEventListener("dragstart", dragStart);
-    el.addEventListener("dragend", dragEnd);
     el.addEventListener("dragover", dragOver);
     el.addEventListener("dragleave", dragLeave);
     el.addEventListener("drop", dropOn);

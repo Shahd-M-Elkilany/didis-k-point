@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Didi's K-point — little drama moments
-   Every half minute two tiny original figures walk in from either side,
+   Every half minute, at the bottom edge of the screen, two tiny original figures walk in from either side,
    meet in the middle and play out a famous K-drama moment with its props.
    No title anywhere: tap the moment to find out which drama it is.
    (The figures are generic and original; the scene is told by its props.)
@@ -134,32 +134,32 @@ const M = [
 ];
 
 /* ── the stage ────────────────────────────────────────────────── */
+/* a little mound on the bottom edge of the screen, always in the middle */
 let timer = null, out = null, last = -1;
 const on = ()=>document.body.classList.contains("fx-on");
 function schedule(ms){ clearTimeout(timer); timer = setTimeout(()=>play(), ms || 28000 + Math.random()*6000); }
+/* the music player, the save bar and open menus use the same spot, so they go first */
+const busy = ()=>!!document.querySelector("#radio.on, .savebar.on, .sheet.on, .kp-ctx.on, .rc:not([hidden]), .writer.on, .fx-cap");
 function pickMoment(key){
   if (key) { const i = M.findIndex(m=>m.show===key); if (i>=0) return i; }
   const pool = M.map((m,i)=>i).filter(i=>i!==last && get(M[i].show));
   return (pool.length ? pool : M.map((m,i)=>i))[Math.floor(Math.random()*(pool.length||M.length))];
 }
 function play(key, force){
-  if (!force && (!on() || document.hidden || out)){ schedule(); return; }
+  if (!force && (!on() || document.hidden || out || busy())){ schedule(); return; }
   if (out) out.remove();
   const i = pickMoment(key); last = i;
   const m = M[i];
   const el = document.createElement("button");
   el.type = "button"; el.className = "mo";
   el.setAttribute("aria-label", "A little drama moment — tap to find out which drama");
-  el.innerHTML = `<svg viewBox="-130 -100 260 160" aria-hidden="true">
+  el.innerHTML = `<svg viewBox="-130 -100 260 172" aria-hidden="true">
       <g class="mo-back">${m.back||""}</g>
       <g class="mo-l ${m.from==="sky"?"from-sky":""}" ><g class="mo-walk">${chibi(m.L)}</g></g>
       <g class="mo-r ${m.rIn||""}"><g class="mo-walk">${chibi(Object.assign({flip:true}, m.R))}</g></g>
       <g class="mo-props">${m.prop||""}</g>
     </svg><span class="mo-tap">✨ tap me</span>`;
   if (m.freeze) el.classList.add("freeze");
-  const side = Math.random();
-  el.style.left = side < .33 ? "16px" : side < .66 ? "calc(50% - 130px)" : "auto";
-  if (side >= .66) el.style.right = "16px";
   el.onclick = e=>{ e.stopPropagation(); reveal(m, el); };
   el.addEventListener("pointerdown", e=>e.stopPropagation());
   document.body.appendChild(el); out = el;

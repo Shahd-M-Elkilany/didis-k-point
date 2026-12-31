@@ -22,6 +22,7 @@ style.textContent = `
   background:var(--ink);color:var(--paper);border:2px solid var(--paper);
   width:28px;height:28px;cursor:pointer;line-height:1;font-size:15px}
 body.editing .plist .rm{display:block}
+body:not(.editing) .addplay{display:none}
 .plist .cap{font-family:"DM Mono",monospace;font-size:11px;color:var(--ink-soft);margin-top:8px}
 .addplay{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .addplay input{flex:1 1 260px;min-width:0;border:2px solid var(--ink);
@@ -119,7 +120,7 @@ function mount(){
   if (document.getElementById("ostSec")) return;
 
   const sec = document.createElement("section");
-  sec.className = "sec"; sec.id = "ostSec";
+  sec.className = "sec"+((s.playlists||[]).length?"":" is-empty"); sec.id = "ostSec";
   sec.innerHTML = render(s);
 
   // sit it just after Watch, or after the write-up, or at the end

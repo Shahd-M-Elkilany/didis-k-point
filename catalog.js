@@ -117,7 +117,7 @@ async function openDrama(x){
   el.innerHTML = `<div class="sheet-card">${head(x.title)}
     <div class="dv">${d.poster ? `<img src="${E(d.poster)}" alt="">` : `<span class="noimg"></span>`}
       <div class="facts">${facts.map(f=>`<div>${E(f)}</div>`).join("")}</div></div>
-    <div class="row dv-add">${[["L","+ Watchlist"],["S","▶ Watching"],["W","✓ Watched"]].map(([k,l],i)=>
+    <div class="row dv-add">${[["L","+ Watchlist"],["S","▶︎ Watching"],["W","✓ Watched"]].map(([k,l],i)=>
       `<button class="btn ${i?"ghost":"solid"}" type="button" data-put="${k}">${l}</button>`).join("")}</div>
     <p>${E(d.summary||"No summary yet.")}</p>
     ${d.cast.length?`<p class="fine"><b>Cast:</b> ${E(d.cast.map(c=>c.name).join(", "))}</p>`:""}

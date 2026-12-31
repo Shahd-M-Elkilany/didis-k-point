@@ -83,10 +83,9 @@ st.textContent = `
   font-size:12.5px;letter-spacing:.03em;line-height:1.25}
 .castone span{display:block;font-family:"DM Mono",monospace;font-size:10px;
   color:var(--ink-soft);margin-top:3px}
-.crewline{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.crewline .cw{font-family:"DM Mono",monospace;font-size:11px;padding:5px 12px;border-radius:40px;
-  border:1px solid var(--gold-d);color:var(--ink-soft)}
-.crewline .cw b{color:var(--ink);font-weight:500}
+.crewline{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:16px}
+.crewline .crew{font-size:16px;line-height:1.4;color:var(--ink-soft)}
+.crewline .crew b{color:var(--ink);font-weight:600}
 
 /* ── the people page ────────────────────────────────────────── */
 .peoplebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 6px}
@@ -944,7 +943,10 @@ function decorate(){
           !confirm("You've already written something here. Replace it with a fresh draft?")) return;
       draftFor(s, d);
     };
-    bar.insertBefore(d, anchor);
+    /* it belongs with the write-up, not in the bar at the top */
+    const prose = document.querySelector('#reader [data-edit="review"]');
+    const head = editMode && prose && prose.closest("section").querySelector(".sec-h");
+    if (head) head.appendChild(d);
   }
 
   const facts = document.querySelector("#reader .r-facts");
@@ -953,7 +955,7 @@ function decorate(){
     const add = [];
     if (s.episodes) add.push(s.episodes+" episode"+(s.episodes>1?"s":""));
     if (s.seasons && s.seasons>1) add.push(s.seasons+" seasons");
-    if (s.firstAir) add.push(fmtDate(s.firstAir)+(s.lastAir&&s.lastAir!==s.firstAir?" – "+fmtDate(s.lastAir):""));
+    if (s.firstAir) add.push(fmtDate(s.firstAir)+(s.lastAir&&fmtDate(s.lastAir)!==fmtDate(s.firstAir)?" – "+fmtDate(s.lastAir):""));
     add.forEach(t=>facts.insertAdjacentHTML("beforeend",`<span class="fact">${E(t)}</span>`));
   }
 
@@ -979,7 +981,7 @@ function decorate(){
           ${(s.roles||[])[i]?`<span>${E(s.roles[i])}</span>`:""}
         </button>`).join("")}</div>
       ${(s.crew||[]).length?`<div class="crewline">${s.crew.map(c=>
-        `<span class="cw">${E(c.job)} · <b>${E(c.name)}</b></span>`).join("")}</div>`:""}`;
+        `<span class="crew">${E(c.job)} <b>${E(c.name)}</b></span>`).join("")}</div>`:""}`;
     writeUp.closest(".sec").before(sec);
     sec.querySelectorAll("[data-toperson]").forEach(b=>b.onclick = ()=>{
       peopleOpen = b.dataset.toperson; peopleMode = "all"; peopleQ = "";

@@ -1,17 +1,17 @@
 /* ═══ little drama moments ═══════════════════════════════════════ */
-.mo{position:fixed; bottom:18px; z-index:650; width:260px; height:160px; border:0; padding:0; cursor:pointer;
-  background:radial-gradient(ellipse 50% 50% at 50% 62%, #fff6e6 0 62%, #fff6e6cc 75%, #fff6e600 100%); filter:drop-shadow(0 10px 18px #3a10202e);
-  animation:moIn .5s ease both; -webkit-tap-highlight-color:transparent}
-.mo svg{width:100%; height:100%; overflow:visible; display:block}
-.mo.bye{animation:moOut .7s ease forwards}
-@keyframes moIn{from{opacity:0; transform:translateY(20px) scale(.9)} to{opacity:1; transform:none}}
-@keyframes moOut{to{opacity:0; transform:translateY(16px) scale(.92)}}
-.mo-tap{position:absolute; left:50%; bottom:-4px; transform:translateX(-50%); font-family:"Jost",sans-serif; font-size:10px;
-  letter-spacing:.16em; text-transform:uppercase; color:var(--oxblood); background:#fff6e6; border:1px solid var(--gold);
-  border-radius:40px; padding:3px 10px; white-space:nowrap; animation:moPulse 1.4s ease-in-out 2s infinite; opacity:0;
-  animation-fill-mode:both}
-@keyframes moPulse{0%{opacity:0; transform:translateX(-50%) scale(.9)} 20%,80%{opacity:1; transform:translateX(-50%) scale(1)} 100%{opacity:.85; transform:translateX(-50%) scale(1.05)}}
-.mo:hover .mo-tap{animation-play-state:paused; opacity:1}
+/* they stand on the bottom edge of the screen, on a small mound that slides up and back down */
+.mo{position:fixed; left:0; right:0; bottom:0; margin:0 auto; z-index:650; width:236px; height:156px; border:0; padding:0; cursor:pointer;
+  background:none; animation:moIn .45s ease-out both; -webkit-tap-highlight-color:transparent}
+.mo::before{content:""; position:absolute; inset:12px 0 0; background:#fff6e6; border:1px solid var(--gold); border-bottom:0;
+  border-radius:118px 118px 0 0; box-shadow:0 -6px 20px #3a102026}
+.mo svg{position:relative; width:100%; height:100%; overflow:hidden; display:block}
+.mo.bye{animation:moOut .5s ease-in forwards}
+@keyframes moIn{from{transform:translateY(100%)} to{transform:none}}
+@keyframes moOut{to{transform:translateY(110%)}}
+.mo-tap{position:absolute; left:50%; top:0; transform:translateX(-50%); font-family:"Jost",sans-serif; font-size:13px; line-height:1.4;
+  color:var(--oxblood); background:#fff6e6; border:1px solid var(--gold); border-radius:40px; padding:2px 12px; white-space:nowrap;
+  animation:moTap .3s ease 2s both}
+@keyframes moTap{from{opacity:0}}
 .mo:focus-visible{outline:2px solid var(--gold); outline-offset:4px; border-radius:12px}
 
 /* the two figures walk in from either side and meet in the middle */
@@ -65,7 +65,7 @@
 .mo:hover .mo-rain, .mo:hover .mo-snow{animation-play-state:running}
 
 @media (max-width:640px){
-  .mo{width:190px; height:117px; bottom:96px}
+  .mo{width:200px; height:132px}
 }
 @media (prefers-reduced-motion: reduce){ body:not(.fx-on) .mo{display:none} }
 

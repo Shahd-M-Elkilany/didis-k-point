@@ -7,10 +7,10 @@
 .pl-card b{font-family:"Cinzel",serif; font-size:18px; letter-spacing:.05em; color:#fff6e6}
 .pl-card span{font-family:"Cormorant Garamond",Georgia,serif; font-size:16px; line-height:1.4}
 .pl-ic{font-size:34px; line-height:1}
-.pl-best{font-family:"Jost",sans-serif; font-style:normal; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-l); margin-top:auto}
+.pl-best{font-family:"Jost",sans-serif; font-style:normal; font-size:13.5px; color:var(--gold-l); margin-top:auto}
 
 .pl-head .pl-bar{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:8px;
-  font-family:"Jost",sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft)}
+  font-family:"Jost",sans-serif; font-size:13.5px; color:var(--ink-soft)}
 .pl-bar b{color:var(--oxblood); font-size:14px}
 .pl-streak{color:var(--pink)}
 .pl-prog{height:4px; background:var(--paper-3); border-radius:4px; margin-top:12px; overflow:hidden}
@@ -20,7 +20,7 @@
   border-radius:18px; padding:26px 26px 24px; box-shadow:0 12px 30px #3a102022}
 .pl-ask{font-family:"Cinzel",serif; font-size:19px; color:var(--oxblood); margin:0 0 14px; letter-spacing:.03em}
 .pl-big-name{font-family:"Cinzel",serif; font-size:30px; color:var(--pink); margin:4px 0 6px; text-align:center}
-.pl-artist{text-align:center; font-family:"Jost",sans-serif; letter-spacing:.12em; text-transform:uppercase; font-size:12px; color:var(--ink-soft); margin:0 0 12px}
+.pl-artist{text-align:center; font-family:"Jost",sans-serif; font-size:13.5px; color:var(--ink-soft); margin:0 0 12px}
 .pl-story{font-family:"Cormorant Garamond",Georgia,serif; font-size:19px; line-height:1.55; margin:0 0 14px;
   padding:14px 18px; border-left:3px solid var(--gold); background:#fff8ea}
 .pl-hints{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px}
@@ -57,7 +57,7 @@
   border-radius:20px; padding:36px 26px}
 .pl-big{font-family:"Cinzel",serif; font-size:72px; color:var(--oxblood); line-height:1}
 .pl-big small{font-size:24px; color:var(--ink-soft); margin-left:6px}
-.pl-rec{color:var(--pink); font-family:"Jost",sans-serif; letter-spacing:.14em; text-transform:uppercase; font-size:12px}
+.pl-rec{color:var(--pink); font-family:"Jost",sans-serif; font-size:13.5px}
 .pl-line{font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; margin:14px 0}
 .pl-endbtns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px}
 
@@ -67,11 +67,11 @@
   text-align:left; display:flex; flex-direction:column; gap:4px}
 .pl-pool:hover{background:#fff0cf}
 .pl-pool b{font-family:"Cinzel",serif; font-size:15px; color:var(--oxblood)}
-.pl-pool em{font-family:"Jost",sans-serif; font-size:11px; color:var(--pink); letter-spacing:.1em; text-transform:uppercase; font-style:normal}
+.pl-pool em{font-family:"Jost",sans-serif; font-size:13.5px; color:var(--pink); font-style:normal}
 .tl{margin:20px 0 40px; display:flex; flex-direction:column; gap:8px}
 .tl-row{display:flex; min-height:118px; border-radius:12px; overflow:hidden; border:1px solid var(--gold-d); background:var(--paper-2)}
 .tl-lab{width:74px; flex:none; display:grid; place-items:center; color:#fff; font-family:"Cinzel",serif; font-weight:800; font-size:34px}
-.tl-lab-tray{background:var(--oxblood); font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-family:"Jost",sans-serif; font-weight:500; text-align:center; padding:4px}
+.tl-lab-tray{background:var(--oxblood); font-size:13.5px; font-family:"Jost",sans-serif; font-weight:500; text-align:center; padding:4px}
 .tl-drop{flex:1; display:flex; flex-wrap:wrap; gap:8px; padding:9px; align-content:flex-start; cursor:pointer; transition:background .15s}
 .tl-drop.over{background:#fff0cf}
 .tl-it{width:72px; display:flex; flex-direction:column; gap:3px; cursor:grab; user-select:none; -webkit-user-select:none}
@@ -123,7 +123,7 @@
 @media (prefers-reduced-motion:reduce){ .mood-orb, .mood-item, .pl-opt.wrong{animation:none} }
 
 /* small pill buttons used across Play and the mood quiz */
-#page .mini{font-family:"Jost",sans-serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+#page .mini{font-family:"Jost",sans-serif; font-size:13.5px;
   padding:6px 12px; border-radius:40px; border:1px solid var(--gold-d); background:transparent; color:var(--oxblood); cursor:pointer}
 #page .mini:hover{background:var(--oxblood); color:var(--gold-l); border-color:var(--oxblood)}
 .pl-show .mono, .mood-item .mono{font-size:11px; color:var(--ink-soft)}
@@ -150,14 +150,14 @@
 .pl-vinyl i{width:120px; height:120px; border-radius:50%;
   background:radial-gradient(circle, var(--pink) 0 14%, #111 15% 17%, #1b1b1b 18% 30%, #222 31% 33%, #161616 34% 48%, #232323 49% 50%, #111 51%);
   box-shadow:0 0 0 3px #EFCE8655, 0 10px 24px #000a; animation:plSpin 1.6s linear infinite}
-.pl-vinyl span{font-family:"Jost",sans-serif; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold-l)}
+.pl-vinyl span{font-family:"Jost",sans-serif; font-size:13.5px; color:var(--gold-l)}
 @keyframes plSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){ .pl-vinyl i{animation:none} }
 
 /* tier list v2: the "to rank" strip sticks to the top, tiers are compact, and a send bar
    lets you place a selected poster with one tap */
 .tl-help{margin:8px 0 0}
-.tl-tray-wrap{position:sticky; top:8px; z-index:5; padding-bottom:4px}
+.tl-tray-wrap{position:sticky; top:56px; z-index:5; padding-bottom:4px}
 .tl-tray{box-shadow:0 8px 20px #3a102033; min-height:0}
 .tl-strip{flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin}
 .tl-strip .tl-it{flex:none}

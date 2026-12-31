@@ -1,9 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════
    Didi's K-point — the fun department
    Petals when you finish a drama, fireworks for a five, stars that fly
-   into your picks, +1s that float off the poster, posters that tilt,
-   little K-drama couples wandering across the screen, a gold-dust cursor,
-   and a few secret words to type. Studio → ✨ turns it all off, and it
+   into your picks, +1s that float off the poster, and a few secret words
+   to type. Nothing moves unless you did something. Studio → ✨ turns it all off, and it
    stays calm for anyone whose phone asks for reduced motion.
    ═══════════════════════════════════════════════════════════════ */
 (function(){
@@ -150,38 +149,7 @@ const _merged = window.kp_merged;
 window.kp_merged = function(){ if (_merged) _merged.apply(this, arguments); snapshot(); };
 const _booted = window.kp_booted;
 window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); snapshot();
-  setTimeout(addToggle, 500); whenCalm(()=>{ if (on) welcome(); }); scheduleCameo(7000);  return r; };
-/* wait for posters to load and the page to go quiet before the petals start */
-function whenCalm(fn){
-  const go = ()=> ("requestIdleCallback" in window) ? requestIdleCallback(()=>setTimeout(fn, 150), {timeout:2000}) : setTimeout(fn, 800);
-  if (document.readyState==="complete") setTimeout(go, 600); else addEventListener("load", ()=>setTimeout(go, 600), {once:true});
-}
-
-/* ── posters that tilt toward the cursor ──────────────────────── */
-if (fine){
-  let tilted = null;
-  document.addEventListener("pointermove", e=>{
-    if (!on) return;
-    /* while things are editable, the quick buttons sit on the cover — keep it still so they stay tappable */
-    const c = e.target.closest && e.target.closest("#grid .card > .cover, #grid .wtile");
-    if (tilted && tilted!==c){ tilted.style.transform = ""; tilted.classList.remove("fx-tilt"); tilted = null; }
-    if (!c) return;
-    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
-    c.classList.add("fx-tilt");
-    c.style.transform = `perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px) scale(1.03)`;
-    c.style.setProperty("--gx", (x+.5)*100+"%"); c.style.setProperty("--gy", (y+.5)*100+"%");
-    tilted = c;
-  }, {passive:true});
-  /* gold dust that follows the pointer, gently */
-  let lastDust = 0;
-  document.addEventListener("pointermove", e=>{
-    if (!on || e.pointerType!=="mouse") return;
-    const now = performance.now(); if (now-lastDust < 45) return; lastDust = now;
-    add({k:Math.random()<.25?"star":"dot", x:e.clientX+R(-4,4), y:e.clientY+R(-4,4), vx:R(-.3,.3), vy:R(-.2,.6), g:.02,
-      s:R(3,6), max:R(28,45), c:pick([PAL.gold,PAL.goldL,PAL.rose]), a:.8});
-  }, {passive:true});
-}
-
+  setTimeout(addToggle, 500); scheduleCameo(7000);  return r; };
 /* ── cameos: famous scenes from real shows wandering across the screen ── */
 const FIG = (x, skin, hair, top, flip)=>`<g transform="translate(${x} 0)${flip?" scale(-1 1)":""}">
   <circle cx="0" cy="14" r="7" fill="${skin}"/><path d="M-7 13 a7 7 0 0 1 14 0 q-3 -5 -7 -4 q-4 -1 -7 4z" fill="${hair}"/>
@@ -511,23 +479,10 @@ if (fine){
       tip.style.top = Math.max(10, Math.min(innerHeight - 260, r.top + 10)) + "px";
       tip.classList.toggle("left", !right);
       tip.classList.add("on");
-      sparkleAt(r.left + r.width/2, r.top + 14, 8);
     }, 380);
   });
   document.addEventListener("scroll", hideTip, {passive:true});
   document.addEventListener("pointerdown", hideTip, true);
-}
-
-/* a hello on arrival: petals spill out of the crest, then drift slowly down the whole screen */
-function welcome(){
-  const crest = $(".crest");
-  const r = crest ? crest.getBoundingClientRect() : {left:W/2, top:40, width:0, height:0, bottom:60};
-  if (r.bottom > 0) for (let i=0;i<34;i++) setTimeout(()=>add({k:pick(["petal","petal","spark"]), x:r.left+r.width/2+R(-30,30), y:r.top+r.height/2,
-    vx:R(-2.6,2.6), vy:R(-3,-.8), g:.018, sway:R(.4,1), s:R(7,12), max:R(320,460), drag:.996,
-    c:pick([PAL.rose,PAL.blush,PAL.pink,PAL.goldL])}), i*55);
-  for (let i=0;i<70;i++) setTimeout(()=>add({k:pick(["petal","petal","petal","heart"]), x:R(-20,W+20), y:R(-60,-10),
-    vx:R(-.4,.4), vy:R(.5,1.2), g:.004, sway:R(.6,1.6), s:R(8,15), max:R(620,900), drag:1,
-    c:pick([PAL.pink,PAL.rose,PAL.blush,"#fbc4d2",PAL.rose])}), 300 + i*95);
 }
 
 /* ── secret words (type them anywhere that isn't a text box) ──── */
@@ -558,13 +513,14 @@ function addToggle(){
     document.body.classList.toggle("fx-on", on); label();
     if (on){ petalRain(50); scheduleCameo(8000); } else { parts = []; $$(".fx-cameo").forEach(x=>x.remove()); cameoOut = false; } };
   into.appendChild(b);
-  /* visitors and friends don't see Studio, so they get a tiny toggle in the corner instead */
-  if (!$("#fxCorner")){
-    const c = document.createElement("button"); c.id = "fxCorner"; c.type = "button"; c.className = "fx-corner";
-    c.title = "Animations on / off"; c.textContent = "✨";
-    c.onclick = ()=>{ b.click(); c.classList.toggle("off", !on); };
-    c.classList.toggle("off", !on);
-    document.body.appendChild(c);
+  /* visitors and friends don't see Studio, so the same switch sits in the footer */
+  const foot = $(".foot-in");
+  if (foot && !$("#fxFoot")){
+    const c = document.createElement("button"); c.id = "fxFoot"; c.type = "button"; c.className = "fx-foot";
+    const say = ()=>{ c.textContent = on ? "Turn animations off" : "Turn animations on"; };
+    c.onclick = ()=>b.click();
+    b.addEventListener("click", say); say();
+    foot.appendChild(c);
   }
 }
 
