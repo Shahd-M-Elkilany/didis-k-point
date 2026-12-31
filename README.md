@@ -198,6 +198,15 @@ every load.
 
 ---
 
+## A page for every person
+
+Tap any face or crew name to open that person's page (`#/people/<name>`), with every drama of theirs
+in the diary on screen. A drama keeps up to 15 cast names from TMDB. Older dramas that only kept six
+are topped up by themselves while an editor has the site open; a name TMDB doesn't list has to be
+added to the drama's `cast` and `roles` in `data.json`.
+
+---
+
 ## Letting everyone look up dramas
 
 **+ Add a show** searches every drama and film on TMDB. Anyone can open a result to see its poster,

@@ -1,0 +1,17 @@
+/* ═══ a person's page ════════════════════════════════════════════ */
+.ph{display:flex; gap:22px; align-items:center; padding:18px 0 20px; border-bottom:1px solid var(--gold)}
+.ph > .face, .ph > .init{flex:none; width:clamp(108px,30vw,168px); aspect-ratio:1/1; border-radius:50%;
+  object-fit:cover; border:1px solid var(--gold); background:var(--paper-3)}
+.ph > .init{display:grid; place-items:center; background:var(--oxblood); color:var(--gold-l);
+  font-family:"Cinzel",serif; font-weight:600; font-size:30px}
+.ph > div{min-width:0}
+.ph .pagetitle{overflow-wrap:anywhere}
+.ph-job{margin:6px 0 4px; font-family:"DM Mono",monospace; font-size:12px; color:var(--ink-soft)}
+.grid.ph-grid{padding:0; margin:18px 0 0; max-width:none}
+.ph-one{min-width:0}
+.ph-as{display:block; margin-top:3px; font-size:15px; font-style:italic; color:var(--ink-soft); line-height:1.3}
+.crewline button.crew{background:none; border:0; padding:0; font-family:inherit; text-align:left; cursor:pointer}
+.crewline button.crew b{text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:3px}
+.castmore{margin-top:16px}
+/* under 16px, an iPhone zooms the whole page in when you tap the box */
+@media (max-width:560px){ .peoplebar input{font-size:16px} }

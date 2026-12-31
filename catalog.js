@@ -128,7 +128,7 @@ async function openDrama(x){
     <div class="row dv-add">${[["L","+ Watchlist"],["E","♡ Excited for"],["S","▶︎ Watching"],["W","✓ Watched"]].map(([k,l],i)=>
       `<button class="btn ${i?"ghost":"solid"}" type="button" data-put="${k}">${l}</button>`).join("")}</div>
     <p>${E(d.summary||"No summary yet.")}</p>
-    ${d.cast.length?`<p class="fine"><b>Cast:</b> ${E(d.cast.map(c=>c.name).join(", "))}</p>`:""}
+    ${d.cast.length?`<p class="fine"><b>Cast:</b> ${E(d.cast.slice(0,8).map(c=>c.name).join(", "))}</p>`:""}
     ${vid?`<div class="dv-video"><iframe src="https://www.youtube-nocookie.com/embed/${E(vid)}" title="Trailer" allowfullscreen loading="lazy"></iframe></div>`:""}
     <p class="label" style="margin-top:14px">Details from TMDB</p></div>`;
   el.querySelectorAll("[data-put]").forEach(b=>b.onclick = async ()=>{

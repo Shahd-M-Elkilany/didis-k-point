@@ -73,6 +73,8 @@ function undo(){
   toast("Undone");
 }
 window.kpUndo = undo;
+/* a change the site made by itself: saved, but not something Undo steps through */
+window.kpQuietDirty = ()=>{ quietDirty = true; markDirty(); quietDirty = false; };
 
 /* ── autosave ─────────────────────────────────────────────────── */
 let timer = null, retryMs = 15000, failed = false;
