@@ -148,13 +148,14 @@ function customShow(s){
   if (HTTPS.test(s.poster||"")) o.poster = s.poster;
   if (DAY.test(s.firstAir||"")) o.firstAir = s.firstAir;
   if (DAY.test(s.lastAir||"")) o.lastAir = s.lastAir;
-  const cast = names(s.cast, 6), roles = names(s.roles, 6);
+  const cast = names(s.cast, 15), roles = names(s.roles, 15);
   if (cast.length){ o.cast = cast; if (roles.some(Boolean)) o.roles = roles; }
+  if (s.castFull===true) o.castFull = true;
   const crew = (Array.isArray(s.crew) ? s.crew : []).slice(0,5).filter(c=>c && c.name)
     .map(c=>({name:String(c.name).slice(0,120), job:String(c.job||"").slice(0,60)}));
   if (crew.length) o.crew = crew;
   const faces = {};
-  Object.entries(s.faces||{}).slice(0,12).forEach(([n,p])=>{ if (/^\/[\w.-]+$/.test(p)) faces[n.slice(0,120)] = p; });
+  Object.entries(s.faces||{}).slice(0,20).forEach(([n,p])=>{ if (/^\/[\w.-]+$/.test(p)) faces[n.slice(0,120)] = p; });
   if (Object.keys(faces).length) o.faces = faces;
   const vids = (Array.isArray(s.videos) ? s.videos : []).slice(0,3).filter(v=>v && ytId(v.url))
     .map(v=>({url:"https://www.youtube.com/watch?v="+ytId(v.url), title:String(v.title||"Trailer").slice(0,200)}));

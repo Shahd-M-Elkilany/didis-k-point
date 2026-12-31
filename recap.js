@@ -57,7 +57,7 @@ function build(shows){
   r.avg = scored.length ? scored.reduce((n,s)=>n+myScore(s),0)/scored.length : null;
 
   const f = {};
-  done.forEach(s=>new Set(s.cast||[]).forEach(n=>(f[n] = f[n]||[]).push(s)));
+  done.forEach(s=>new Set((s.cast||[]).slice(0,6)).forEach(n=>(f[n] = f[n]||[]).push(s)));
   const best = l=>l.reduce((n,s)=>n+(myScore(s)||0),0)/l.length;
   const face = Object.entries(f).filter(x=>x[1].length>1).sort((a,b)=>b[1].length-a[1].length || best(b[1])-best(a[1]))[0];
   r.face = face ? {name:face[0], shows:face[1]} : null;

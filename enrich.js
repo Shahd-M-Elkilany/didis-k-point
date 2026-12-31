@@ -16,6 +16,9 @@ const TMDB = "https://api.themoviedb.org/3";
 const IMG  = "https://image.tmdb.org/t/p/w500";
 const FACE = "https://image.tmdb.org/t/p/w185";
 const DEFAULT_MODEL = "gemini-2.5-flash";
+/* how many names a drama keeps, and how many its page shows before "Show all" */
+const CAST_MAX = 15, CAST_FIRST = 6;
+let castOpen = "";
 const CREW_JOBS = ["Director","Writer","Screenplay","Novel","Story",
                    "Executive Producer","Producer","Original Music Composer"];
 
@@ -101,23 +104,10 @@ st.textContent = `
   font-family:"Cinzel",serif;font-weight:600;font-size:26px}
 .pcard:hover .face,.pcard:hover .init{transform:translateY(-3px);
   box-shadow:0 10px 22px #3a102047,0 0 0 2px var(--gold)}
-.pcard[aria-expanded="true"] .face,.pcard[aria-expanded="true"] .init{box-shadow:0 0 0 3px var(--gold)}
 .pcard b{display:block;margin-top:10px;font-family:"Cinzel",serif;font-weight:500;
   font-size:13px;letter-spacing:.03em;line-height:1.25;color:var(--oxblood)}
 .pcard span{display:block;font-family:"DM Mono",monospace;font-size:10px;
   color:var(--ink-soft);margin-top:4px}
-.pdetail{grid-column:1/-1;border:1px solid var(--gold);background:var(--sheet);
-  padding:20px;box-shadow:0 0 0 4px var(--oxblood)}
-.pdetail h3{font-family:"Cinzel",serif;font-weight:600;font-size:20px;letter-spacing:.05em;
-  color:var(--oxblood)}
-.pdetail .sub{font-family:"DM Mono",monospace;font-size:11px;color:var(--ink-soft);margin-top:5px}
-.ptitles{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
-.ptitle{display:flex;align-items:center;gap:10px;border:1px solid var(--gold-d);
-  background:var(--paper-2);padding:9px 14px;border-radius:40px;cursor:pointer;
-  font-family:"Jost",sans-serif;font-size:12.5px}
-.ptitle:hover{border-color:var(--gold);background:var(--paper-3)}
-.ptitle em{font-style:normal;font-family:"DM Mono",monospace;font-size:10.5px;
-  color:var(--ink-soft)}
 
 /* ── suggestions ────────────────────────────────────────────── */
 .sugg{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
@@ -346,7 +336,7 @@ async function details(c){
                || vids.find(v=>v.site==="YouTube" && v.type==="Teaser")
                || vids.find(v=>v.site==="YouTube");
   const cr = d.credits||{};
-  const cast = (cr.cast||[]).slice(0,6).map(p=>({name:p.name, role:p.character, photo:p.profile_path}));
+  const cast = (cr.cast||[]).slice(0,CAST_MAX).map(p=>({name:p.name, role:p.character, photo:p.profile_path}));
   const crewRaw = (cr.crew||[]).filter(p=>CREW_JOBS.includes(p.job));
   (d.created_by||[]).forEach(p=>crewRaw.unshift({name:p.name, job:"Creator", profile_path:p.profile_path}));
   const seen = new Set(), crew = [];
@@ -421,6 +411,32 @@ function rememberPerson(name, photo){
   if (photo && !DATA.people[name].p) DATA.people[name].p = photo;
 }
 
+/* the cast across every season, most prominent first */
+async function castOf(s){
+  const film = s.kind==="film", d = await tmdb(`/${film?"movie":"tv"}/${s.tmdbId}`,
+    {append_to_response: film ? "credits" : "credits,aggregate_credits"});
+  const all = ((d.credits||{}).cast||[]).concat(((d.aggregate_credits||{}).cast||[]).map(p=>
+    ({name:p.name, profile_path:p.profile_path, character:((p.roles||[])[0]||{}).character})));
+  const once = new Map();
+  all.forEach(p=>{ if (p.name && !once.has(p.name)) once.set(p.name, {name:p.name, role:p.character||"", photo:p.profile_path}); });
+  return [...once.values()];
+}
+/* adds the names a drama is missing; whoever is there already stays as they are */
+function addCast(s, cast){
+  const names = (s.cast||[]).slice(), roles = names.map((n,i)=>(s.roles||[])[i]||"");
+  const before = names.length;
+  if (!cast.some(p=>names.includes(p.name))) return 0;       /* shares nobody: that number is some other title */
+  cast.forEach(p=>{
+    if (names.length>=CAST_MAX || names.includes(p.name)) return;
+    names.push(p.name); roles.push(p.role);
+    rememberPerson(p.name, p.photo);
+    if (s.custom && p.photo){ s.faces = s.faces || {}; s.faces[p.name] = p.photo; }
+  });
+  if (names.length===before) return 0;
+  s.cast = names; if (roles.some(Boolean)) s.roles = roles;
+  return names.length-before;
+}
+
 async function apply(s, d){
   const touched = [];
   if (get(s.id)!==s) return touched;         /* the diary was switched while we were looking */
@@ -441,6 +457,7 @@ async function apply(s, d){
   if (d.cast.length && !(s.cast||[]).length){
     s.cast = d.cast.map(p=>p.name);
     s.roles = d.cast.map(p=>p.role||"").filter(Boolean).length ? d.cast.map(p=>p.role||"") : undefined;
+    s.castFull = true;
     d.cast.forEach(p=>rememberPerson(p.name, p.photo));
     touched.push("cast");
   }
@@ -683,7 +700,7 @@ async function draftFor(s, btn){
 }
 
 /* ═══ THE PEOPLE ════════════════════════════════════════════════ */
-let peopleMode = "all", peopleQ = "", peopleOpen = "";
+let peopleMode = "all", peopleQ = "";
 function faceFor(name, cls){
   const p = ((DATA.people||{})[name]||{}).p;
   if (p) return `<img class="${cls}" src="${FACE+p}" alt="" loading="lazy">`;
@@ -696,13 +713,13 @@ function buildPeople(){
     (s.cast||[]).forEach((n,i)=>{
       if (!n) return;
       const e = map.get(n) || {name:n, jobs:new Set(), shows:[]};
-      e.jobs.add("Cast"); e.shows.push({s, as:(s.roles||[])[i]||""});
+      e.jobs.add("Cast"); e.shows.push({s, job:"Cast", as:(s.roles||[])[i]||""});
       map.set(n, e);
     });
     (s.crew||[]).forEach(c=>{
       if (!c || !c.name) return;
       const e = map.get(c.name) || {name:c.name, jobs:new Set(), shows:[]};
-      e.jobs.add(c.job||"Crew"); e.shows.push({s, as:c.job||""});
+      e.jobs.add(c.job||"Crew"); e.shows.push({s, job:c.job||"Crew", as:""});
       map.set(c.name, e);
     });
   });
@@ -735,7 +752,7 @@ window.renderPeople = function(){
     <div class="pagehead">
       <h2 class="pagetitle">The people</h2>
       <p class="fine">${all.length ? `${all.length} names across your library, gathered from TMDB.
-        The ones you've seen most come first. Tap anybody to see everything of theirs you own.`
+        The ones you've seen most come first. Tap anybody to open their page.`
         : `Nobody yet. Cast and crew arrive with <b>⚡ Fill in details</b> in Studio — the same
         run that fetches posters and summaries.`}</p>
     </div>
@@ -746,14 +763,12 @@ window.renderPeople = function(){
         `<button class="chip" data-pmode="${v}" aria-pressed="${peopleMode===v}" type="button">${n}</button>`).join("")}</div>
     </div>
     <p class="label" style="margin-top:12px">${list.length} shown</p>
-    <div class="pgrid">${list.slice(0,180).map(p=>{
-      const open = peopleOpen===p.name;
-      return `<button class="pcard" type="button" data-person="${E(p.name)}" aria-expanded="${open}">
+    <div class="pgrid">${list.slice(0,180).map(p=>
+      `<button class="pcard" type="button" data-toperson="${E(p.name)}">
         ${faceFor(p.name,"face")}
         <b>${E(p.name)}</b>
         <span>${p.count} title${p.count>1?"s":""}${p.avg!=null?" · "+p.avg:""}</span>
-      </button>` + (open ? personPanel(p) : "");
-    }).join("")}</div>` : ""}`;
+      </button>`).join("")}</div>` : ""}`;
 
   const pq = document.getElementById("pq");
   if (pq) pq.addEventListener("input", e=>{
@@ -762,31 +777,8 @@ window.renderPeople = function(){
     window.__pqt = setTimeout(()=>renderPeople(), 160);
   });
   document.querySelectorAll("[data-pmode]").forEach(b=>b.onclick = ()=>{
-    peopleMode = b.dataset.pmode; peopleOpen = ""; renderPeople(); });
-  document.querySelectorAll("[data-person]").forEach(b=>b.onclick = ()=>{
-    peopleOpen = (peopleOpen===b.dataset.person) ? "" : b.dataset.person;
-    renderPeople();
-  });
-  document.querySelectorAll("[data-goshow]").forEach(b=>b.onclick = e=>{
-    e.stopPropagation(); location.hash = "#/show/"+b.dataset.goshow; });
+    peopleMode = b.dataset.pmode; renderPeople(); });
 };
-function personPanel(p){
-  const uniq = [];
-  const seen = new Set();
-  p.shows.forEach(x=>{ if (!seen.has(x.s.id)){ seen.add(x.s.id); uniq.push(x); } });
-  uniq.sort((a,b)=>(b.s.year||0)-(a.s.year||0));
-  return `<div class="pdetail">
-    <h3>${E(p.name)}</h3>
-    <div class="sub">${E(p.jobs.join(" · "))} · ${p.count} title${p.count>1?"s":""}${
-      p.avg!=null?` · you average ${p.avg} on their work`:""}</div>
-    <div class="ptitles">${uniq.map(x=>{
-      const ms = myScore(x.s);
-      return `<button class="ptitle" type="button" data-goshow="${E(x.s.id)}">
-        ${E(x.s.title)}<em>${x.s.year||""}${x.as?" · "+E(x.as):""}${ms!=null?" · "+ms:""}</em></button>`;
-    }).join("")}</div>
-  </div>`;
-}
-
 /* ═══ SUGGESTIONS ═══════════════════════════════════════════════ */
 let sugCache = null, sugBusy = false;
 function ownedIndex(){
@@ -976,17 +968,17 @@ function decorate(){
     sec.className = "sec"; sec.id = "castSec";
     sec.innerHTML = `<div class="sec-h"><h2>Who's in it</h2><div class="rule"></div></div>
       <div class="castrow">${s.cast.map((n,i)=>`
-        <button class="castone pcard" type="button" data-toperson="${E(n)}">
+        <button class="castone pcard${i>=CAST_FIRST && castOpen!==s.id?" hidden":""}" type="button" data-toperson="${E(n)}">
           ${faceFor(n,"face")}<b>${E(n)}</b>
           ${(s.roles||[])[i]?`<span>${E(s.roles[i])}</span>`:""}
         </button>`).join("")}</div>
+      ${s.cast.length>CAST_FIRST && castOpen!==s.id?`<button class="btn ghost castmore" type="button">Show all ${s.cast.length}</button>`:""}
       ${(s.crew||[]).length?`<div class="crewline">${s.crew.map(c=>
-        `<span class="crew">${E(c.job)} <b>${E(c.name)}</b></span>`).join("")}</div>`:""}`;
+        `<button type="button" class="crew" data-toperson="${E(c.name)}">${E(c.job)} <b>${E(c.name)}</b></button>`).join("")}</div>`:""}`;
     writeUp.closest(".sec").before(sec);
-    sec.querySelectorAll("[data-toperson]").forEach(b=>b.onclick = ()=>{
-      peopleOpen = b.dataset.toperson; peopleMode = "all"; peopleQ = "";
-      location.hash = "#/people";
-    });
+    const more = sec.querySelector(".castmore");
+    if (more) more.onclick = ()=>{ castOpen = s.id; more.remove();
+      sec.querySelectorAll(".castone.hidden").forEach(b=>b.classList.remove("hidden")); };
   }
 
   if (s.reviewDraft && writeUp && !document.getElementById("draftFlag")){
@@ -1038,7 +1030,7 @@ window.KP = {
   fetchOne, tmdb, details, apply, norm,
   img: p=>p ? (/^https?:/.test(p) ? p : IMG+p) : "",
   face: name=>{ const p = ((DATA.people||{})[name]||{}).p; return p ? FACE+p : ""; },
-  openPerson: name=>{ peopleOpen = name; peopleMode = "all"; peopleQ = ""; location.hash = "#/people"; }
+  people: buildPeople, faceFor: n=>faceFor(n,"face"), castOf, addCast      /* openPerson comes from people.js */
 };
 
 /* masthead buttons — staged into Studio by app.js */
