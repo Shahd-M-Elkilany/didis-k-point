@@ -6721,6 +6721,13 @@
   },
   "Jin Se-rim": {
    "p": "/qPnzrEDTLZNIyEcmYcJ7PVmYl4V.jpg"
+  },
+  "Yoo Seung-mok": {
+   "p": "/jbHLHMMSuWYR27znM8ZSA6m2kJw.jpg"
+  },
+  "이지현": {},
+  "Park Joon-woo": {
+   "p": "/aKLkxV5tDiJLIhbr0LQrIxD6zXb.jpg"
   }
  },
  "articles": [
@@ -6737,6 +6744,67 @@
   }
  ],
  "shows": [
+  {
+   "id": "the-scarecrow",
+   "title": "The Scarecrow",
+   "status": "L",
+   "touched": "2026-12-31",
+   "tmdbId": 292121,
+   "summary": "A fiercely competitive police officer and an idealistic prosecutor, former high school classmates, reunite while investigating a nationwide serial murder case, pulling them into both a dangerous pursuit and an unresolved personal past.",
+   "genres": "Crime, Suspense, Drama",
+   "episodes": 12,
+   "firstAir": "2026-04-20",
+   "year": 2026,
+   "lastAir": "2026-05-26",
+   "country": "KR",
+   "network": "ENA",
+   "cast": [
+    "Park Hae-soo",
+    "Lee Hee-jun",
+    "Kwak Sun-young",
+    "Seo Ji-hye",
+    "Song Geon-hee",
+    "Jung Moon-sung",
+    "Bek Hyun-jin",
+    "Yoo Seung-mok",
+    "Lee Suk-hyeong",
+    "Kim Hwan-hee"
+   ],
+   "roles": [
+    "Kang Tae-ju",
+    "Cha Si-young",
+    "Seo Ji-won",
+    "Kang Soon-young",
+    "Lee Ki-bum / Cha Young-beom",
+    "Lee Ki-hwan",
+    "Kim Man-chun",
+    "Cha Mu-jin",
+    "Woon-hee",
+    "Min-ji"
+   ],
+   "castFull": true,
+   "crew": [
+    {
+     "name": "이지현",
+     "job": "Creator"
+    },
+    {
+     "name": "Park Joon-woo",
+     "job": "Director"
+    },
+    {
+     "name": "이지현",
+     "job": "Writer"
+    }
+   ],
+   "poster": "https://image.tmdb.org/t/p/w500/4buHiyaXkkzIdFDu66GOhvXEqbK.jpg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=9weS9vbK_Ms",
+     "title": "Trailer [ENG SUB]"
+    }
+   ]
+  },
   {
    "id": "men-of-the-harem",
    "title": "Men of the Harem",
