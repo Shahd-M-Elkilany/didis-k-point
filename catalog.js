@@ -16,15 +16,27 @@ function here(x){
   return DATA.shows.find(s=>s.tmdbId ? s.tmdbId===x.id && (isFilm(s) ? "movie" : "tv")===x.kind
     : KP.norm(s.title)===KP.norm(x.title) && (!s.year || !x.year || Math.abs(s.year - x.year)<=1));
 }
+/* the site's own dramas that match, best first */
+function onSite(q){
+  const hits = DATA.shows.map(s=>[s, titleMatch(s.title, q)]).filter(a=>a[1]);
+  const best = hits.some(a=>a[1]>2) ? hits.filter(a=>a[1]>2) : hits;
+  return best.sort((a,b)=>b[1]-a[1] || (b[0].year||0)-(a[0].year||0)).map(a=>a[0]).slice(0,6);
+}
+const NEAR = {ko:3, zh:2, cn:2, th:1, ja:1};      /* this is a K-drama site first */
 async function search(q){
-  const ask = kind=>KP.tmdb("/search/"+kind, {query:q, include_adult:"false"})
-    .then(d=>(d.results||[]).map(x=>({ kind, id:x.id, title:x.name||x.title, original:x.original_name||x.original_title,
+  const ask = async (kind, text, page)=>((await KP.tmdb("/search/"+kind, {query:text, include_adult:"false", page:String(page||1)})).results||[])
+    .map(x=>({ kind, id:x.id, title:x.name||x.title, original:x.original_name||x.original_title,
       year:String(x.first_air_date||x.release_date||"").slice(0,4), overview:x.overview, poster:x.poster_path,
-      asian:["ko","zh","cn","ja","th"].includes(x.original_language) })));
-  const [tv, film] = await Promise.all([ask("tv"), ask("movie")]);
-  const want = KP.norm(q);
-  const rank = x=>(x.asian?4:0) + (want && (KP.norm(x.title)===want || KP.norm(x.original)===want)?2:0) + (x.kind==="tv"?1:0);
-  return tv.concat(film).map((x,i)=>[x,i]).sort((a,b)=>rank(b[0])-rank(a[0]) || a[1]-b[1]).map(a=>a[0]).slice(0,12);
+      lang:x.original_language, pop:x.popularity||0 }));
+  /* a few letters match hundreds of titles, so look deeper before choosing */
+  const extra = q.length<=4 ? [ask("tv", q, 2), ask("tv", q, 3)].map(p=>p.catch(()=>[])) : [];
+  let all = (await Promise.all([ask("tv", q), ask("movie", q), ...extra])).flat();
+  const words = q.split(/\s+/);
+  if (!all.length && words.length>1) all = await ask("tv", words.slice(0,-1).join(" "));
+  const rank = x=>Math.max(titleMatch(x.title, q), titleMatch(x.original, q))*0.8 + (NEAR[x.lang]||0)
+    + Math.log10(x.pop+1)*1.5 + (x.kind==="tv"?0.5:0);
+  const once = new Map(all.map(x=>[x.kind+"/"+x.id, x]));
+  return [...once.values()].map(x=>[x, rank(x)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]).slice(0,15);
 }
 const pic = p=>POSTER.test(p||"") ? `<img src="${E(KP.img(p))}" alt="" loading="lazy">` : `<span class="noimg"></span>`;
 function row(x){
@@ -33,6 +45,12 @@ function row(x){
   return `<button type="button" class="dr" data-dr="${E(x.kind)}/${E(x.id)}">${pic(x.poster)}
     <span><b>${E(x.title)}</b><span class="m">${E(x.year||"—")}${x.kind==="movie"?" · film":""}${E(note)}</span>
     <span class="o">${E(x.overview||"No summary yet.")}</span></span></button>`;
+}
+function siteRow(s){
+  const p = mediaSrc(s.poster);
+  return `<button type="button" class="dr" data-here="${E(s.id)}">${p ? `<img src="${E(p)}" alt="" loading="lazy">` : `<span class="noimg"></span>`}
+    <span><b>${E(s.title)}</b><span class="m">${E(s.year||"—")}${isFilm(s)?" · film":""} · ${s.status==="N"?"on the site":E(STATUS[s.status].name)}</span>
+    <span class="o">${E(s.summary||"No summary yet.")}</span></span></button>`;
 }
 function box(id){
   let el = document.getElementById(id);
@@ -61,14 +79,19 @@ window.kpFind = function(){
   let t = null, n = 0;
   q.addEventListener("input", ()=>{
     clearTimeout(t); const text = q.value.trim(), mine = ++n;
-    if (text.length<2){ list.innerHTML = ""; hand.hidden = true; return; }
-    list.innerHTML = `<p class="fine">Looking…</p>`;
+    const mineToo = text ? onSite(text) : [], top = mineToo.map(siteRow).join("");
+    if (text.length<2){ list.innerHTML = top; hand.hidden = true; return; }
+    list.innerHTML = top + `<p class="fine">Looking…</p>`;
     t = setTimeout(async ()=>{
       let html;
-      try { const r = await search(text); html = r.length ? r.map(row).join("") : `<p class="fine">Nothing found under that name.</p>`; if (mine===n) remember(r); }
+      try {
+        const r = (await search(text)).filter(x=>!mineToo.includes(here(x)));
+        html = r.length ? r.map(row).join("") : top ? "" : `<p class="fine">Nothing found under that name.</p>`;
+        if (mine===n) remember(r);
+      }
       catch(e){ html = `<p class="fine">${E(e.message)}</p>`; }
       if (mine!==n) return;
-      list.innerHTML = html; hand.hidden = false;
+      list.innerHTML = top + html; hand.hidden = false;
     }, 350);
   });
   hand.querySelector("button").onclick = ()=>{ const name = q.value.trim(); shut("findSheet"); window.kpAddByHand(name); };
@@ -121,6 +144,8 @@ async function put(x, d, status){
   toast(s.title+" · "+STATUS[s.status].name);
 }
 document.addEventListener("click", e=>{
+  const h = e.target.closest && e.target.closest("[data-here]");
+  if (h){ shut("findSheet"); go("show/"+h.dataset.here); return; }
   const b = e.target.closest && e.target.closest("[data-dr]"); if (!b) return;
   const x = seen.get(b.dataset.dr); if (x) openDrama(x);
 });
@@ -131,8 +156,10 @@ function renderMore(){
   const q = view==="library" ? state.q.trim() : "";
   let list = [], title = "", note = "";
   if (view==="library" && q.length>1){
-    if (foundFor===q) list = found.filter(x=>!here(x));
-    title = "More dramas"; note = "Not in this diary yet. Tap one to see it and add it to yours.";
+    /* a drama your filters are hiding still counts as found */
+    const showing = new Set(visible());
+    if (foundFor===q) list = found.filter(x=>!showing.has(here(x)));
+    title = "More dramas"; note = "Tap one to see it, or to add it to your own diary.";
   } else if (view==="library" && !activeFilters().length){
     list = shared.filter(x=>!here(x));
     title = "Added by readers"; note = "Dramas other people brought to the site. Tap one to see it and add it to your own list.";
