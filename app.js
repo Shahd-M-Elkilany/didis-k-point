@@ -421,6 +421,48 @@ function renderPills(){
   if (ca) ca.onclick = clearFilters;
 }
 
+/* ── searching ──────────────────────────────────────────────── */
+/* capitals, accents, apostrophes and dashes never matter */
+function plainText(t){
+  return String(t==null?"":t).toLowerCase().normalize("NFKD").replace(/[\p{M}'’`]/gu,"")
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+/* names people use that aren't in the official title */
+const NICKNAMES = {"guardian the lonely and great god":"goblin"};
+function oneOff(a, b){                       /* same word, give or take one letter? */
+  if (a===b) return true;
+  if (Math.abs(a.length-b.length)>1) return false;
+  let i = 0; while (i<a.length && a[i]===b[i]) i++;
+  return a.slice(i+1)===b.slice(i+1) || a.slice(i)===b.slice(i+1) || a.slice(i+1)===b.slice(i)
+      || (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
+}
+/* how well a title answers what was typed: 6 is the title itself, 5 starts with it,
+   4 has those words (or their first letters), 3 is close, 2 is a typo away, 0 is no */
+function titleMatch(title, typed){
+  const q = plainText(typed), full = plainText(title); if (!q || !full) return 0;
+  const names = [full, full.replace(/^(the|a|an) /,"")];
+  if (NICKNAMES[full]) names.push(NICKNAMES[full]);
+  if (names.includes(q)) return 6;
+  if (names.some(n=>n.startsWith(q))) return 5;
+  const words = names.join(" ").split(" "), asked = q.split(" ");
+  if (asked.every(a=>words.some(w=>w.startsWith(a)))) return 4;
+  const tight = q.replace(/ /g,"");
+  if (names.some(n=>n.replace(/ /g,"").startsWith(tight))) return 4;
+  if (tight.length>=3 && full.replace(/ /g,"").includes(tight)) return 3;
+  if (tight.length>=3 && full.split(" ").map(w=>w[0]).join("").startsWith(tight)) return 3;
+  if (tight.length>=5 && asked.every(a=>words.some(w=>w.startsWith(a) ||
+      (a.length>=4 && [-1,0,1].some(d=>oneOff(a, w.slice(0, a.length+d))))))) return 2;
+  return 0;
+}
+/* the title first, then people, genres and platforms, then anything written about it */
+function searchRank(s, typed){
+  const t = titleMatch(s.title, typed); if (t) return t;
+  const q = plainText(typed); if (q.length<3) return 0;
+  const has = (text, all)=>{ const p = " "+plainText(text); return all ? q.split(" ").every(w=>p.includes(" "+w)) : p.includes(" "+q); };
+  if ([s.network, s.genres, ...(s.cast||[]), ...(s.crew||[]).map(c=>c.name)].some(x=>x && has(x, true))) return 1;
+  return q.length>=4 && [s.summary, s.review, s.comment].some(x=>x && has(x)) ? 0.5 : 0;
+}
+
 /* ── filtering ──────────────────────────────────────────────── */
 function inBand(s){
   const m = myScore(s);
@@ -435,8 +477,8 @@ function inBand(s){
   }
 }
 function visible(base){
-  const q = state.q.trim().toLowerCase();
-  const list = (base||DATA.shows).filter(s=>{
+  const q = plainText(state.q), rank = new Map();
+  let list = (base||DATA.shows).filter(s=>{
     if (state.todo && !needsWriteUp(s)) return false;
     if (state.picks && !s.pick) return false;
     if (state.status!=="all" && s.status!==state.status) return false;
@@ -458,9 +500,8 @@ function visible(base){
       else if (!w || !w.startsWith(state.watched)) return false;
     }
     if (q){
-      const hay = [s.title,s.network,s.genres,s.review,s.comment,s.summary,
-                   (s.cast||[]).join(" "),(s.crew||[]).map(c=>c.name).join(" ")].join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
+      const r = searchRank(s, q); if (!r) return false;
+      rank.set(s, r);
     }
     return true;
   });
@@ -479,7 +520,11 @@ function visible(base){
     az:(a,b)=>a.title.localeCompare(b.title),
     c0:crit(0), c1:crit(1), c2:crit(2), c3:crit(3), c4:crit(4)
   };
-  return list.sort(by[state.sort]||by.year);
+  const order = by[state.sort]||by.year;
+  if (!q) return list.sort(order);
+  /* guesses at a typo only help when nothing really matches */
+  if (list.some(s=>rank.get(s)>2)) list = list.filter(s=>rank.get(s)!==2);
+  return list.sort((a,b)=>rank.get(b)-rank.get(a) || order(a,b));
 }
 function clearFilters(){
   Object.assign(state,{q:"",status:"all",genre:"all",net:"all",year:"all",
