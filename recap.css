@@ -174,19 +174,15 @@ button.rc-poster:hover{transform:translateY(-4px)}
 .rc-pop-card .rc-btn.gold{animation:rcNudge 2.6s ease-in-out 2s infinite}
 
 /* the ticket on the home page */
-.rc-home{max-width:var(--w); margin:24px auto 0; padding:0 20px}
-.rc-cta{position:relative; overflow:hidden; width:100%; display:flex; align-items:center; gap:22px; padding:16px 24px; text-align:left;
-  cursor:pointer; border:1px solid var(--gold); border-radius:16px; color:var(--paper-2);
-  background:repeating-linear-gradient(90deg,#8F184D 0 26px,#A01D57 26px 52px); box-shadow:0 10px 26px #3a102047; transition:transform .2s}
-.rc-cta:hover{transform:translateY(-3px)}
-.rc-cta-y{font:800 clamp(30px,6vw,46px)/1 "Cinzel",serif; color:var(--butter)}
-.rc-cta-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
-.rc-cta-t b{font:600 20px/1.2 "Jost",sans-serif}
-.rc-cta-t small{font:400 15px/1.35 "Jost",sans-serif}
-.rc-cta-go{flex:none; padding:10px 22px; border-radius:40px; background:var(--butter); color:var(--oxblood); font:600 16px "Jost",sans-serif}
-.rc-cta::after{content:""; position:absolute; inset:0 auto 0 -40%; width:30%; transform:skewX(-20deg); pointer-events:none;
-  background:linear-gradient(90deg,transparent,#fff5,transparent)}
-body.fx-on .rc-cta::after{animation:rcShine 5s ease-in-out 1.5s infinite}
+.rc-home{max-width:var(--w); margin:14px auto 0; padding:0 20px}
+.rc-cta{width:100%; display:flex; align-items:center; gap:14px; padding:9px 10px 9px 16px; text-align:left;
+  cursor:pointer; border:0; border-radius:12px; color:var(--paper-2); background:#8F184D}
+.rc-cta:hover{background:#A01D57}
+.rc-cta-y{font:800 24px/1 "Cinzel",serif; color:var(--butter)}
+.rc-cta-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.rc-cta-t b{font:600 16px/1.25 "Jost",sans-serif}
+.rc-cta-t small{font:400 14px/1.3 "Jost",sans-serif}
+.rc-cta-go{flex:none; padding:8px 18px; border-radius:40px; background:var(--butter); color:var(--oxblood); font:600 15px/1.3 "Jost",sans-serif}
 
 /* entrances */
 .rc-in{animation:rcRise .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
@@ -201,19 +197,15 @@ body.fx-on .rc-cta::after{animation:rcShine 5s ease-in-out 1.5s infinite}
 @keyframes rcWide{from{transform:scaleX(0)}}
 @keyframes rcSwing{0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)}}
 @keyframes rcNudge{0%,84%,100%{transform:none} 90%{transform:scale(1.07) rotate(-1.5deg)} 95%{transform:scale(1.04) rotate(1.5deg)}}
-@keyframes rcShine{0%,55%{left:-40%} 85%,100%{left:120%}}
 
 @media (max-width:640px){
+  .rc-home{padding:0 16px}
   .rc-side{display:none}
   .rc{padding:0}
   .rc-card{width:100%; height:100%; border:0; box-shadow:none}
   .rc-pop-card{width:calc(100% - 44px)}
   .rc-fanin{width:108px; margin-left:-54px;
     transform:translateX(calc(var(--i)*46px)) translateY(calc(var(--i)*var(--i)*7px)) rotate(calc(var(--i)*8deg))}
-  .rc-cta{gap:14px; padding:14px 16px}
-  .rc-cta-t b{font-size:17px}
-  .rc-cta-t small{font-size:14px}
-  .rc-cta-go{padding:9px 16px}
 }
 @media (max-height:700px){
   .rc-slide{gap:10px; padding-top:12px}

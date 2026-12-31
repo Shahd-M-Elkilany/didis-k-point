@@ -353,11 +353,11 @@ renderReader = function(){
   const del = mode==="mine" && $("#delBtn");
   if (del){ del.textContent = window.kp_removeLabel(s); del.style.display = del.textContent ? "" : "none"; }
   /* Didi's take */
-  const d = s.didi, body = $("#artBody");
+  const d = s.didi, body = $("#artBody"), first = body && body.firstElementChild;
   if (d && body && (d.review || avgOf(d.scores)!=null || d.myRate!=null)){
     const sc = avgOf(d.scores) ?? d.myRate;
     const rv = (d.review||"").trim();
-    body.insertAdjacentHTML("afterbegin", `<section class="sec didi-take">
+    first.insertAdjacentHTML("afterend", `<section class="sec didi-take">
       <div class="sec-h"><h2>${d.pick?"★ ":""}Didi's take</h2><div class="rule"></div>
         ${sc!=null?`<span class="label">${sc} / 5</span>`:""}</div>
       ${rv ? `<div class="prose">${rv.split(/\n{2,}/).map(p=>"<p>"+esc(p).replace(/\n/g,"<br>")+"</p>").join("")}</div>`

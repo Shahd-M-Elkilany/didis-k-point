@@ -3,7 +3,7 @@
 /* the save pill: small, quiet, out of the way */
 .savebar{bottom:18px; padding:8px 10px 8px 16px; gap:10px}
 .savebar .mono{color:var(--gold-l); letter-spacing:.04em}
-.savebar .btn{padding:6px 12px; font-size:10px}
+.savebar .btn{padding:6px 12px; font-size:13px}
 .savebar[data-st="saved"] .mono{color:#9fd8a6}
 .savebar[data-st="failed"] .mono, .savebar[data-st="auth"] .mono{color:var(--rose)}
 .savebar[hidden], .savebar [hidden]{display:none !important}
@@ -32,7 +32,7 @@ body.editing .card:hover .quick, body.editing .card:focus-within .quick{opacity:
 }
 
 /* full-screen writing space */
-.writer-btn{margin-left:12px; padding:6px 12px; font-size:10px; white-space:nowrap}
+.writer-btn{padding:6px 12px; font-size:13px; white-space:nowrap}
 .writer{position:fixed; inset:0; z-index:600; background:var(--paper, #f3e6cf); display:none;
   flex-direction:column}
 .writer.on{display:flex}
@@ -55,8 +55,8 @@ body.editing .card:hover .quick, body.editing .card:focus-within .quick{opacity:
 .acct:empty{display:none}
 .acct-switch{display:inline-flex; border:1px solid var(--gold); border-radius:40px; overflow:hidden; background:#17071066}
 .acct, .acct button{color:var(--gold-l)}
-.acct-switch button, .acct-me, .acct-add{font-family:"Jost",sans-serif; font-size:10px; letter-spacing:.14em;
-  text-transform:uppercase; background:transparent; border:0; color:inherit; padding:7px 12px; cursor:pointer}
+.acct-switch button, .acct-me, .acct-add{font-family:"Jost",sans-serif; font-size:14px; line-height:1.3; white-space:nowrap;
+  background:transparent; border:0; color:inherit; padding:9px 14px; cursor:pointer}
 .acct-switch button[aria-pressed="true"]{background:var(--gold); color:var(--coal)}
 .acct-me, .acct-add{border:1px solid var(--gold); border-radius:40px}
 .didi-take{border-left:3px solid var(--gold); padding-left:18px}
@@ -77,12 +77,11 @@ body.user .field:has(#f-network), body.user .field:has(#f-imdb), body.user .fiel
   background:var(--paper-2); border:1px solid var(--hair); padding:12px 14px; cursor:pointer; color:var(--ink); font:inherit}
 .person-row:hover{border-color:var(--gold)}
 .person-row span{font-size:12px; color:var(--ink-soft)}
-.reading-note{width:100%; text-align:center; font-style:italic; margin-bottom:10px}
+.reading-note{color:var(--ink)}
 .acct-add[aria-pressed="true"]{background:var(--gold); color:var(--coal)}
 
 /* + Add a show — on the home page, next to search */
 .addshow{white-space:nowrap}
-@media (max-width:560px){ .controls-in .addshow{order:-1; flex:1 1 100%; justify-content:center; padding:12px} }
 
 /* admins signed in with an email have no GitHub key of their own to manage */
 body.acct-admin #ghBtn{display:none}

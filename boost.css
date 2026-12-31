@@ -12,9 +12,6 @@
   transition:text-decoration-color .15s, color .15s}
 .tag-f:hover, .tag-f:focus-visible{text-decoration-color:var(--gold); color:var(--oxblood)}
 .r-hero .tag-f:hover{color:var(--gold-l)}
-button.fact.tag-f{text-decoration:none; font-family:"DM Mono",monospace; font-size:10.5px;
-  padding:5px 13px; border:1px solid var(--gold-d); border-radius:40px; color:var(--gold-l)}
-button.fact.tag-f:hover{background:#ffffff14; border-color:var(--gold-l)}
 .r-kicker .tag-f{letter-spacing:inherit; text-transform:inherit}
 
 /* ── progress bars ──────────────────────────────────────────── */
@@ -52,7 +49,7 @@ body.editing .card:hover > .qa, body.editing .card:focus-within > .qa{opacity:1;
 .qd.u[aria-pressed="true"]{background:var(--violet); color:#fff}
 .qd.d[aria-pressed="true"]{background:var(--ash); color:#fff}
 .qa-n{font-family:"Cinzel",serif; font-weight:800; font-size:12px; color:var(--gold-l); margin-left:3px}
-.qb{font-family:"Jost",sans-serif; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+.qb{font-family:"Jost",sans-serif; font-size:13.5px;
   border:1px solid var(--gold); background:#170710d9; color:var(--gold-l); padding:5px 9px;
   border-radius:40px; cursor:pointer; white-space:nowrap}
 .qb:hover{background:var(--oxblood)}
@@ -120,15 +117,13 @@ kbd{font-family:"DM Mono",monospace; font-size:11px; min-width:74px; text-align:
 
 /* ── layout switch ──────────────────────────────────────────── */
 .lay-switch{margin-left:auto; display:inline-flex; gap:0; align-items:center; flex-wrap:wrap}
-.lay-switch button{font-family:"Jost",sans-serif; text-transform:uppercase; letter-spacing:.16em;
-  font-size:9px; padding:7px 12px; border:1px solid var(--gold-d); background:transparent;
+.lay-switch button{font-family:"Jost",sans-serif; font-size:14px; line-height:1.3; padding:6px 14px; border:1px solid var(--gold-d); background:transparent;
   color:var(--ink); cursor:pointer; margin-left:-1px}
 .lay-switch button:first-child{border-radius:30px 0 0 30px}
 .lay-switch button:nth-child(3){border-radius:0 30px 30px 0}
 .lay-switch button[aria-pressed="true"]{background:var(--oxblood); border-color:var(--oxblood); color:var(--gold-l)}
 .lay-switch .prev-t{margin-left:10px!important; border-radius:30px!important; border-color:var(--hair)}
 .lay-switch .prev-t[aria-pressed="true"]{background:transparent; color:var(--oxblood); border-color:var(--gold)}
-@media (max-width:640px){ .lay-switch{margin-left:0; width:100%} }
 
 #grid.as-wall, #grid.as-board{display:block}
 
@@ -161,7 +156,7 @@ kbd{font-family:"DM Mono",monospace; font-size:11px; min-width:74px; text-align:
 .bcol.over{background:#fff8ea; box-shadow:0 0 0 2px var(--gold), 0 10px 26px #3a102033}
 .bcol header{padding:12px 12px 8px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline;
   border-bottom:1px solid var(--hair)}
-.bcol header b{font-family:"Jost",sans-serif; text-transform:uppercase; letter-spacing:.2em; font-size:10px;
+.bcol header b{font-family:"Jost",sans-serif; font-size:13.5px;
   font-weight:600; color:var(--oxblood)}
 .bcol header .mono{font-size:11px; color:var(--ink-soft)}
 .bcol header em{width:100%; min-height:2.7em; font-size:13.5px; color:var(--ink-soft); line-height:1.35}
@@ -192,7 +187,7 @@ kbd{font-family:"DM Mono",monospace; font-size:11px; min-width:74px; text-align:
 .cw-meta{display:flex; flex-direction:column; gap:5px; min-width:0; flex:1}
 .cw-meta b{font-family:"Cinzel",serif; font-weight:600; font-size:13px; line-height:1.25;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.cw-meta .mono{font-size:10px; color:var(--gold-l)}
+.cw-meta .mono{font-family:"Jost",sans-serif; font-size:13.5px; color:var(--gold-l)}
 .cw .c-prog{background:#ffffff22}
 .cw .cw-acts{gap:5px; margin-top:auto}
 body.editing .cw .cw-acts{display:flex}
@@ -212,9 +207,9 @@ body.editing .cw .cw-acts{display:flex}
 .lb-in .vembed{border:1px solid var(--gold)}
 
 /* ── article extras ─────────────────────────────────────────── */
-.hero-acts{display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:20px}
+.hero-acts{position:relative; z-index:3; display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:18px}
 .hero-qa{display:contents}
-.hero-btn{font-family:"Jost",sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:9.5px;
+.hero-btn{font-family:"Jost",sans-serif; font-size:14px; line-height:1.3;
   padding:9px 16px; border-radius:40px; border:1px solid var(--gold); background:#17071080;
   color:var(--gold-l); cursor:pointer}
 .hero-btn:hover{background:var(--gold); color:var(--coal)}
@@ -224,9 +219,10 @@ body.editing .cw .cw-acts{display:flex}
 .nav-pn .btn{padding:6px 12px; font-size:15px; letter-spacing:0; line-height:1}
 .nav-pn .btn[disabled]{opacity:.3; cursor:default}
 
-#reader.tinted .r-hero{background:linear-gradient(160deg, var(--acc), var(--acc-d))!important}
-#reader.tinted .r-hero .r-kicker{color:var(--acc-l)}
-#reader.tinted .r-body::before{box-shadow:0 0 0 5px var(--acc-d), 0 16px 34px #3a102040}
+/* the poster's own colour, deepened so the words on it always read */
+#reader.tinted .show-top, #reader.tinted .r-hero{
+  background:linear-gradient(160deg, color-mix(in srgb,var(--acc) 62%,#170710), color-mix(in srgb,var(--acc) 26%,#170710))!important}
+#reader.tinted .show-top .r-hero{background:none!important}
 #reader.tinted .r-bar{border-bottom-color:var(--acc)}
 #reader.tinted .prose > p:first-child::first-letter{color:var(--acc)}
 
@@ -266,7 +262,7 @@ body.editing .cw .cw-acts{display:flex}
   font:inherit; background:none; border:0; border-bottom:1px solid var(--hair); padding:7px 2px; cursor:pointer}
 .dl:hover{background:#c9963f14}
 .dl i{width:12px; height:12px; border-radius:50%; align-self:center}
-.dl b{font-family:"Jost",sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:10px; font-weight:600; color:var(--oxblood)}
+.dl b{font-family:"Jost",sans-serif; font-size:13.5px; font-weight:600; color:var(--oxblood)}
 .dl .mono{font-size:11px; color:var(--ink-soft); text-align:right}
 .dl em{grid-column:2 / -1; font-size:14px; color:var(--ink-soft); line-height:1.3}
 .five-split{display:grid; grid-template-columns:1fr minmax(220px,280px); gap:20px; align-items:center}

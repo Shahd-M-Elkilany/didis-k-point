@@ -12,8 +12,7 @@
 .kp-ctx.on{display:block}
 @keyframes ctxIn{from{opacity:0; transform:scale(.96)} to{opacity:1; transform:none}}
 .ctx-head{display:flex; align-items:center; gap:8px; margin-bottom:10px}
-.ctx-title{flex:1; font-family:"Cinzel",serif; font-weight:600; font-size:12px; letter-spacing:.06em;
-  text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ctx-title{flex:1; font-family:"Cinzel",serif; font-weight:600; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ctx-x{background:none; border:0; color:var(--gold-l); font-size:13px; cursor:pointer; padding:2px 4px; opacity:.7}
 .ctx-x:hover{opacity:1}
 /* the quick block inside the menu: plain rows instead of an overlay */
@@ -25,7 +24,7 @@
 .ctx-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid #EFCE8630}
 .ctx-open{display:block; width:100%; margin-top:10px; padding:9px; border-radius:40px; cursor:pointer;
   background:var(--gold); color:var(--coal); border:0; font-family:"Jost",sans-serif; font-weight:600;
-  font-size:11px; letter-spacing:.14em; text-transform:uppercase}
+  font-size:13.5px;}
 .ctx-remove{display:block; width:100%; margin-top:10px; padding:8px; border-radius:40px; cursor:pointer;
   background:none; color:#f0a3a3; border:1px solid #f0a3a380; font-family:"Jost",sans-serif; font-weight:600;
   font-size:11px; letter-spacing:.08em}

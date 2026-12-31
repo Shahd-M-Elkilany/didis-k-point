@@ -118,7 +118,7 @@ function starsHTML(v, attr, big){
 }
 
 /* ═══ card pieces ═══════════════════════════════════════════════ */
-const SHORT = {W:"✓", S:"▶", L:"+", U:"?", D:"✕"};
+const SHORT = {W:"✓", S:"▶︎", L:"+", U:"?", D:"✕"};
 window.kp_quick = function(s){
   const ms = myScore(s);
   const dots = ORDER.map(k=>`<button type="button" class="qd ${STATUS[k].cls}" data-qs="${k}"
@@ -472,10 +472,10 @@ function setLayout(l){
 }
 function switcher(){
   return `<span class="lay-switch" role="group" aria-label="Layout">
-    ${[["grid","Grid"],["wall","Cover wall"],["board","Board"]].map(([k,n])=>
+    ${[["grid","Grid"],["wall","Wall"],["board","Board"]].map(([k,n])=>
       `<button type="button" data-layout="${k}" aria-pressed="${layout===k}">${n}</button>`).join("")}
     ${canHover?`<button type="button" class="prev-t" data-previews aria-pressed="${previews}"
-      title="Play a muted trailer in the story panel when you rest on a cover">▶ Previews ${previews?"on":"off"}</button>`:""}
+      title="Play a muted trailer in the story panel when you rest on a cover">▶︎ Previews ${previews?"on":"off"}</button>`:""}
   </span>`;
 }
 document.addEventListener("click", e=>{
@@ -590,7 +590,7 @@ renderGrid = function(){
   } else {
     const list = visible();
     $("#countLine").innerHTML =
-      `<span class="big">${list.length}</span><span class="label">of ${DATA.shows.length} titles shown</span>`;
+      countHTML(list.length, DATA.shows.length);
     grid.innerHTML = attentionStrip() +
       (list.length ? (layout==="wall" ? wallHTML(list) : boardHTML(list))
                    : `<p class="empty">Nothing matches that. Try clearing a filter.</p>`);
@@ -808,20 +808,21 @@ function decorateArticle2(s){
   }
 
   // trailer + finished + episode buttons in the hero
-  if (hero && !hero.querySelector(".hero-acts")){
+  if (hero && !r.querySelector(".hero-acts")){
+    const panel = hero.closest(".show-top") || hero;
     const tid = trailerId(s), ep = epOf(s);
     const acts = [];
-    if (tid) acts.push(`<button type="button" class="hero-btn" data-trailer>▶ Watch the trailer</button>`);
+    if (tid) acts.push(`<button type="button" class="hero-btn" data-trailer>▶︎ Watch the trailer</button>`);
     if (editMode && (s.status==="S"||s.status==="D")) acts.push(`<span class="qa hero-qa" data-qid="${esc(s.id)}">
       <button type="button" class="hero-btn" data-qep="1">+1 episode${ep?` · now ${ep}${s.episodes?"/"+s.episodes:""}`:""}</button></span>`);
     if (editMode) acts.push(`<span class="qa hero-qa" data-qid="${esc(s.id)}">
       <button type="button" class="hero-btn" data-qfin>${s.status==="W"?"✎ Finished — date & score":"✓ I finished it"}</button></span>`);
-    if (acts.length) hero.insertAdjacentHTML("beforeend", `<div class="hero-acts">${acts.join("")}</div>`);
+    if (acts.length) panel.insertAdjacentHTML("beforeend", `<div class="hero-acts">${acts.join("")}</div>`);
     if (s.status==="S" && s.episodes){
       const pct = Math.round(epOf(s)/s.episodes*100);
-      hero.insertAdjacentHTML("beforeend", `<div class="hero-prog" title="${pct}% through"><i style="width:${pct}%"></i></div>`);
+      panel.insertAdjacentHTML("beforeend", `<div class="hero-prog" title="${pct}% through"><i style="width:${pct}%"></i></div>`);
     }
-    const tb = hero.querySelector("[data-trailer]"); if (tb) tb.onclick = ()=>playTrailer(s);
+    const tb = panel.querySelector("[data-trailer]"); if (tb) tb.onclick = ()=>playTrailer(s);
   }
 
   // prev / next

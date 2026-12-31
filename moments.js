@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Didi's K-point — little drama moments
-   Every half minute two tiny original figures walk in from either side,
+   On the little stage above the footer, two tiny original figures walk in from either side,
    meet in the middle and play out a famous K-drama moment with its props.
    No title anywhere: tap the moment to find out which drama it is.
    (The figures are generic and original; the scene is told by its props.)
@@ -134,16 +134,21 @@ const M = [
 ];
 
 /* ── the stage ────────────────────────────────────────────────── */
-let timer = null, out = null, last = -1;
+/* they have their own little stage above the footer, so they never cover a poster;
+   they only play while the stage is on screen */
+const stage = document.createElement("div"); stage.className = "mo-stage";
+const foot = document.querySelector("footer.foot"); if (foot) foot.prepend(stage);
+let timer = null, out = null, last = -1, inView = false, ready = false;
 const on = ()=>document.body.classList.contains("fx-on");
-function schedule(ms){ clearTimeout(timer); timer = setTimeout(()=>play(), ms || 28000 + Math.random()*6000); }
+function schedule(ms){ clearTimeout(timer); if (ready && inView) timer = setTimeout(()=>play(), ms || 5000); }
+new IntersectionObserver(es=>{ inView = es[es.length-1].isIntersecting; schedule(500); }, {threshold:.6}).observe(stage);
 function pickMoment(key){
   if (key) { const i = M.findIndex(m=>m.show===key); if (i>=0) return i; }
   const pool = M.map((m,i)=>i).filter(i=>i!==last && get(M[i].show));
   return (pool.length ? pool : M.map((m,i)=>i))[Math.floor(Math.random()*(pool.length||M.length))];
 }
 function play(key, force){
-  if (!force && (!on() || document.hidden || out)){ schedule(); return; }
+  if (!force && (!on() || document.hidden || out || openId)){ schedule(); return; }
   if (out) out.remove();
   const i = pickMoment(key); last = i;
   const m = M[i];
@@ -157,14 +162,11 @@ function play(key, force){
       <g class="mo-props">${m.prop||""}</g>
     </svg><span class="mo-tap">✨ tap me</span>`;
   if (m.freeze) el.classList.add("freeze");
-  const side = Math.random();
-  el.style.left = side < .33 ? "16px" : side < .66 ? "calc(50% - 130px)" : "auto";
-  if (side >= .66) el.style.right = "16px";
   el.onclick = e=>{ e.stopPropagation(); reveal(m, el); };
   el.addEventListener("pointerdown", e=>e.stopPropagation());
-  document.body.appendChild(el); out = el;
+  (force ? document.body : stage).appendChild(el); out = el;
   /* hearts when they meet */
-  setTimeout(()=>{ if (el.isConnected && window.kpBurstAt){ const r = el.getBoundingClientRect(); window.kpBurstAt(r.left+r.width/2, r.top+r.height*.35); } }, 1900);
+  setTimeout(()=>{ if (el.isConnected && window.kpBurstAt && (force || (inView && !openId))){ const r = el.getBoundingClientRect(); window.kpBurstAt(r.left+r.width/2, r.top+r.height*.35); } }, 1900);
   el._t = setTimeout(()=>leave(el), 11000);
   el.addEventListener("pointerenter", ()=>clearTimeout(el._t));
   el.addEventListener("pointerleave", ()=>{ clearTimeout(el._t); el._t = setTimeout(()=>leave(el), 4000); });
@@ -202,6 +204,6 @@ window.kpMoment = (key)=>play(key, true);
 window.kpMomentParade = ()=>M.forEach((m,i)=>setTimeout(()=>play(m.show, true), i*3500));
 window.kpMomentsReady = true;
 const _booted = window.kp_booted;
-window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); schedule(6000); return r; };
+window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); ready = true; schedule(500); return r; };
 
 })();

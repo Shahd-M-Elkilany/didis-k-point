@@ -1,4 +1,9 @@
 /* ═══ little drama moments ═══════════════════════════════════════ */
+/* the stage above the footer */
+.mo-stage .mo-tap{bottom:-13px}
+.mo-stage{position:relative; height:176px; background:#fff6e6; border-top:1px solid var(--gold); overflow:hidden}
+body:not(.fx-on) .mo-stage{display:none}
+.mo-stage .mo{position:absolute; left:0; right:0; margin:0 auto; bottom:18px; width:260px; height:160px; background:none; filter:none}
 .mo{position:fixed; bottom:18px; z-index:650; width:260px; height:160px; border:0; padding:0; cursor:pointer;
   background:radial-gradient(ellipse 50% 50% at 50% 62%, #fff6e6 0 62%, #fff6e6cc 75%, #fff6e600 100%); filter:drop-shadow(0 10px 18px #3a10202e);
   animation:moIn .5s ease both; -webkit-tap-highlight-color:transparent}
@@ -65,7 +70,7 @@
 .mo:hover .mo-rain, .mo:hover .mo-snow{animation-play-state:running}
 
 @media (max-width:640px){
-  .mo{width:190px; height:117px; bottom:96px}
+  body > .mo{width:190px; height:117px; bottom:96px}
 }
 @media (prefers-reduced-motion: reduce){ body:not(.fx-on) .mo{display:none} }
 

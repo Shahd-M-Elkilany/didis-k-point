@@ -110,7 +110,7 @@ function renderRound(){
 function answer(i){
   const g = game, q = g.qs[g.i];
   if (g.answered) return;
-  if (q.snippet && !q.plays){ toast("Have a listen first ▶"); return; }
+  if (q.snippet && !q.plays){ toast("Have a listen first ▶︎"); return; }
   snipKill();
   g.answered = true; g.choice = i;
   g.wasRight = !!q.options[i].ok;
@@ -230,7 +230,7 @@ const MAKERS = {
       prompt:`<p class="pl-ask">Listen… which drama is this song from?</p>
         <div class="pl-snip"><div class="pl-snip-box" id="plSnipBox"><div id="plSnipHost"></div>
           <div class="pl-vinyl" aria-hidden="true"><i></i><span>♪ listening…</span></div></div>
-          <button type="button" class="btn solid pl-snip-btn" data-pl="snip">▶ Play 3 seconds</button>
+          <button type="button" class="btn solid pl-snip-btn" data-pl="snip">▶︎ Play 3 seconds</button>
           <p class="fine pl-snip-note">Guess any time. After 3 seconds it's worth 3 points, after 5 it's 2, after 10 it's 1.</p></div>`,
       options:shuffle([s, ...others(s, 3, x=>(x.ost||[]).length>0)]).map(x=>({html:`${thumb(x,"pl-opt-th")}<b>${esc(x.title)}</b>`, ok:x===s})),
       reveal:`<p class="pl-song">♪ <b>${esc(song.t)}</b> — ${esc(song.a||"")}</p>${player}${card(s)}` };
@@ -513,7 +513,7 @@ function snipPlay(){
   const box = document.getElementById("plSnipBox"); if (box) box.classList.add("on");
   try { snip.player.seekTo(q.snippet.start, true); snip.player.playVideo(); } catch(e){}
   const btn = document.querySelector("[data-pl='snip']");
-  if (btn){ const nd = SNIP[Math.min(q.plays, SNIP.length-1)]; btn.textContent = q.plays>=SNIP.length ? "▶ Play 10 seconds again" : `▶ Play ${nd} seconds`; }
+  if (btn){ const nd = SNIP[Math.min(q.plays, SNIP.length-1)]; btn.textContent = q.plays>=SNIP.length ? "▶︎ Play 10 seconds again" : `▶︎ Play ${nd} seconds`; }
 }
 
 /* ═══ clicks ═════════════════════════════════════════════════════ */

@@ -45,7 +45,7 @@
 .ar-ed #arTitle{font-family:"Cinzel",serif; font-weight:800; font-size:21px; color:var(--oxblood)}
 .ar-ed #arBody{min-height:46vh; padding:18px; font-family:"Cormorant Garamond",Georgia,serif; font-size:20px;
   background:var(--sheet); overflow:hidden}
-.ar-tools{position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--paper)}
+.ar-tools{position:sticky; top:48px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--paper)}
 .ar-tools button{font-family:"Jost",sans-serif; font-size:13px; padding:7px 13px; cursor:pointer;
   background:var(--paper-2); border:1px solid var(--gold-d)}
 .ar-two{display:grid; grid-template-columns:1fr 1fr; gap:20px}

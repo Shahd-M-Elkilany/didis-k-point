@@ -2,7 +2,7 @@
    Didi's K-point — the soundtrack
    Each drama can carry its OST (YouTube links Didi adds on its page).
    Press play and a little vinyl player docks in the corner and keeps
-   going while you browse. 📻 Radio shuffles every song in the journal.
+   going while you browse. Radio shuffles every song in the journal.
    Songs play through YouTube's own player, which stays visible.
    ═══════════════════════════════════════════════════════════════ */
 (function(){
@@ -92,9 +92,9 @@ function dock(){
         <button type="button" class="r-x" data-r="close" aria-label="Stop and close">×</button></div>
       <div class="r-video"><div id="ytHost"></div></div>
       <div class="r-ctl">
-        <button type="button" data-r="prev" aria-label="Previous song">⏮</button>
-        <button type="button" data-r="play" class="r-play" aria-label="Play or pause">⏯</button>
-        <button type="button" data-r="next" aria-label="Next song">⏭</button>
+        <button type="button" data-r="prev" aria-label="Previous song">⏮︎</button>
+        <button type="button" data-r="play" class="r-play" aria-label="Play or pause">⏯︎</button>
+        <button type="button" data-r="next" aria-label="Next song">⏭︎</button>
         <button type="button" data-r="open" class="r-open" aria-label="Open this drama">Open</button>
         <button type="button" data-r="auto" class="r-auto" aria-pressed="${auto}" title="Play a drama's OST as soon as you open it">♪ Auto</button>
         <button type="button" data-r="min" class="r-min" aria-label="Make the player smaller">▾</button>
@@ -128,7 +128,7 @@ function paintInfo(){
   $("#radio .vinyl-label").style.backgroundImage = p ? `url("${p.replace(/"/g,"%22")}")` : "";
   $("#radio .r-open").hidden = !s;
 }
-function paintBtn(){ const b = $("#radio .r-play"); if (b) b.textContent = playing ? "⏸" : "▶"; }
+function paintBtn(){ const b = $("#radio .r-play"); if (b) b.textContent = playing ? "⏸︎" : "▶︎"; }
 
 /* ── the soundtrack section on a drama's page ─────────────────── */
 const _renderReader = renderReader;
@@ -144,9 +144,9 @@ renderReader = function(){
   const sec = document.createElement("section");
   sec.className = "sec ost";
   sec.innerHTML = `<div class="sec-h"><h2>♪ The soundtrack</h2><div class="rule"></div>
-      ${list.length?`<button type="button" class="btn solid ost-all">▶ Play all ${list.length}</button>`:""}</div>
+      ${list.length?`<button type="button" class="btn solid ost-all">▶︎ Play all ${list.length}</button>`:""}</div>
     ${rows.length ? `<ol class="ost-list">${rows.map((o,i)=>`<li class="${o.v?"":"novid"}">
-        ${o.v ? `<button type="button" class="ost-play" data-i="${list.indexOf(o)}" aria-label="Play ${esc(o.t||"this song")}">▶</button>`
+        ${o.v ? `<button type="button" class="ost-play" data-i="${list.indexOf(o)}" aria-label="Play ${esc(o.t||"this song")}">▶︎</button>`
               : `<a class="ost-find" target="_blank" rel="noopener noreferrer" title="Find it on YouTube, then paste the link here"
                    href="https://www.youtube.com/results?search_query=${encodeURIComponent([o.t,o.a,s.title,"OST"].filter(Boolean).join(" "))}">🔍</a>`}
         <span class="ost-t"><b>${esc(o.t||"Untitled")}</b>${o.a?`<span>${esc(o.a)}</span>`:""}${o.v?"":`<span class="ost-need">No video yet — 🔍 find it, then <button type="button" class="linkish ost-link" data-r="${i}">paste the link</button></span>`}</span>
@@ -209,7 +209,7 @@ window.kpRadio = radioAll;
 function radioBtn(){
   const corner = $(".mast-corner"); if (!corner || $("#radioBtn")) return;
   const b = document.createElement("button");
-  b.id = "radioBtn"; b.type = "button"; b.className = "acct-add radio-btn"; b.textContent = "📻 Radio";
+  b.id = "radioBtn"; b.type = "button"; b.className = "acct-add radio-btn"; b.textContent = "Radio";
   b.title = "Shuffle every OST in the journal";
   b.onclick = radioAll;
   corner.insertBefore(b, corner.firstChild);
