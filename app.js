@@ -267,14 +267,22 @@ function route(){
     const s = get(decodeURIComponent(b));
     if (s){ openId = s.id; renderReader(); return; }
   }
-  if (openId){ openId = null; $("#reader").classList.remove("on"); document.body.style.overflow=""; }
+  const backTo = openId ? leaveReader() : null;
   const was = view;
   view = VIEWS.some(v=>v[0]===a) ? a : "library";
   hook("fromQuery", qs||"");
   renderTabs(); renderView();
   /* the tabs follow you down the page, so a new page has to start at its own top */
   const top = $(".tabsbar").parentElement.querySelector(".masthead").offsetHeight;
-  if (view!==was && scrollY>top) scrollTo({top, behavior:"instant"});
+  if (backTo!=null && view===was) scrollTo({top:backTo, behavior:"instant"});   /* the poster you came from */
+  else if (view!==was && scrollY>top) scrollTo({top, behavior:"instant"});
+}
+/* where the page was before a drama was opened */
+let readerFrom = 0, readerShows = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function leaveReader(){
+  openId = null; readerShows = null; $("#reader").classList.remove("on"); $("#reader").innerHTML = "";
+  return readerFrom;
 }
 function go(hashPath){ location.hash = "#/"+hashPath; }
 
@@ -629,8 +637,7 @@ function coverHTML(s){
     ${hook("coverExtra", s)}
   </div>`;
 }
-/* on a phone, press-and-hold opens the quick menu; dragging would fight with it */
-const NO_HOVER = !!(window.matchMedia && matchMedia("(hover:none)").matches);
+/* covers don't drag: press and hold, right-click or ⋯ all open the same menu (ctxmenu.js) */
 function cardHTML(s){
   /* first line: what it is. second line: where you're at with it */
   const bits = [], mine = [];
@@ -642,11 +649,12 @@ function cardHTML(s){
   if (s.status!=="N") mine.push(s.watched ? dateWord(s)+" "+esc(watchLabel(s.watched).replace(/^([A-Z][a-z]{2})[a-z]+/, "$1")) : st.name);
   if (s.progress) mine.push(esc(s.progress));
   if ((s.review||"").trim()) mine.push(`<span title="Written up" aria-label="Written up">✎</span>`);
-  return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="${NO_HOVER?"false":"true"}">
+  return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="false">
     ${coverHTML(s)}
     ${hook("quick", s)}
     <div class="c-meta">
-      <span class="c-name">${esc(s.title)}</span>
+      <span class="c-top"><span class="c-name">${esc(s.title)}</span>
+        <button type="button" class="c-more" aria-label="Options for ${esc(s.title)}" title="Options">⋯</button></span>
       <span class="c-sub">${bits.join(" · ")||"&nbsp;"}</span>
       ${mine.length?`<span class="c-mine"><i style="background:${st.color}"></i>${mine.join(" · ")}</span>`:""}
       ${hook("cardExtra", s)}
@@ -928,8 +936,7 @@ function renderNext(){
     <div class="shortlist" id="shortDrop">
       <div class="sec-h"><h2>Your shortlist</h2><div class="rule"></div>
         <span class="label">${scratch.length||"nothing"} jotted down</span></div>
-      <p class="fine">Type a name, or <b>drag any cover onto this box</b> from the library or the
-      grid below. Nothing here has to exist in the library.</p>
+      <p class="fine">Type a name, or <b>press and hold any poster</b> and choose Shortlist. Nothing here has to exist in the library.</p>
       ${scratch.length ? `<ol class="slist">${scratch.map((t,i)=>`
         <li>
           <span class="n">${i+1}</span>
@@ -962,24 +969,6 @@ function renderNext(){
   const ib = $("#scIn");
   if (ib) ib.addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); addSc(); }});
 
-  // drag a cover in
-  const drop = $("#shortDrop");
-  if (drop){
-    drop.addEventListener("dragover", e=>{
-      if (!e.dataTransfer.types.includes("text/kpoint-id")) return;
-      e.preventDefault(); drop.classList.add("dropping");
-    });
-    drop.addEventListener("dragleave", ()=>drop.classList.remove("dropping"));
-    drop.addEventListener("drop", e=>{
-      drop.classList.remove("dropping");
-      const id = e.dataTransfer.getData("text/kpoint-id");
-      if (!id) return;
-      e.preventDefault();
-      const s = get(id);
-      if (s){ addSc(s.title); toast(s.title+" added to the shortlist"); }
-    });
-  }
-
   $$("#page [data-rmsc]").forEach(b=>b.onclick = ()=>{
     DATA.scratch.splice(+b.dataset.rmsc,1); markDirty(); renderNext(); });
   $$("#page [data-up]").forEach(b=>b.onclick = ()=>{
@@ -1011,10 +1000,14 @@ function renderReader(){
   const s = get(openId);
   if (!s) return;
   const r = $("#reader");
+  /* a new drama starts at the top; a change on the one you're reading leaves you where you are */
+  if (!r.classList.contains("on")) readerFrom = scrollY;
+  const y = readerShows===s.id ? scrollY : 0;
+  readerShows = s.id;
   r.classList.add("on");
-  document.body.style.overflow = "hidden";
   r.innerHTML = articleHTML(s);
-  r.scrollTop = 0;
+  const settle = ()=>{ if (openId===s.id) scrollTo({top:y, behavior:"instant"}); };
+  settle(); if (y) requestAnimationFrame(settle);
   wireArticle(s);
 }
 function closeShow(){
@@ -1500,7 +1493,7 @@ function wireChrome(){
   $("#page").addEventListener("click", gridClick);
 
   const cardKey = e=>{
-    if (e.key==="Enter"||e.key===" "){
+    if ((e.key==="Enter"||e.key===" ") && !e.target.closest("button")){
       const card = e.target.closest("[data-id]");
       if (card){ e.preventDefault(); go("show/"+card.dataset.id); }
     }
@@ -1514,9 +1507,7 @@ function wireChrome(){
     e.dataTransfer.setData("text/kpoint-id", card.dataset.id);
     e.dataTransfer.setData("text/plain", (get(card.dataset.id)||{}).title || "");
     e.dataTransfer.effectAllowed = "copy";
-    document.body.classList.add("dragging-card");
   };
-  const dragEnd = ()=>document.body.classList.remove("dragging-card");
   const dragOver = e=>{
     if (!editMode) return;
     if (!e.dataTransfer.types.includes("Files")) return;
@@ -1539,7 +1530,6 @@ function wireChrome(){
   ["#grid","#page"].forEach(sel=>{
     const el = $(sel);
     el.addEventListener("dragstart", dragStart);
-    el.addEventListener("dragend", dragEnd);
     el.addEventListener("dragover", dragOver);
     el.addEventListener("dragleave", dragLeave);
     el.addEventListener("drop", dropOn);

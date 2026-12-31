@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Didi's K-point — little drama moments
-   On the little stage above the footer, two tiny original figures walk in from either side,
+   Every half minute, at the bottom edge of the screen, two tiny original figures walk in from either side,
    meet in the middle and play out a famous K-drama moment with its props.
    No title anywhere: tap the moment to find out which drama it is.
    (The figures are generic and original; the scene is told by its props.)
@@ -134,28 +134,26 @@ const M = [
 ];
 
 /* ── the stage ────────────────────────────────────────────────── */
-/* they have their own little stage above the footer, so they never cover a poster;
-   they only play while the stage is on screen */
-const stage = document.createElement("div"); stage.className = "mo-stage";
-const foot = document.querySelector("footer.foot"); if (foot) foot.prepend(stage);
-let timer = null, out = null, last = -1, inView = false, ready = false;
+/* a little mound on the bottom edge of the screen, always in the middle */
+let timer = null, out = null, last = -1;
 const on = ()=>document.body.classList.contains("fx-on");
-function schedule(ms){ clearTimeout(timer); if (ready && inView) timer = setTimeout(()=>play(), ms || 5000); }
-new IntersectionObserver(es=>{ inView = es[es.length-1].isIntersecting; schedule(500); }, {threshold:.6}).observe(stage);
+function schedule(ms){ clearTimeout(timer); timer = setTimeout(()=>play(), ms || 28000 + Math.random()*6000); }
+/* the music player, the save bar and open menus use the same spot, so they go first */
+const busy = ()=>!!document.querySelector("#radio.on, .savebar.on, .sheet.on, .kp-ctx.on, .rc:not([hidden]), .writer.on, .fx-cap");
 function pickMoment(key){
   if (key) { const i = M.findIndex(m=>m.show===key); if (i>=0) return i; }
   const pool = M.map((m,i)=>i).filter(i=>i!==last && get(M[i].show));
   return (pool.length ? pool : M.map((m,i)=>i))[Math.floor(Math.random()*(pool.length||M.length))];
 }
 function play(key, force){
-  if (!force && (!on() || document.hidden || out || openId)){ schedule(); return; }
+  if (!force && (!on() || document.hidden || out || busy())){ schedule(); return; }
   if (out) out.remove();
   const i = pickMoment(key); last = i;
   const m = M[i];
   const el = document.createElement("button");
   el.type = "button"; el.className = "mo";
   el.setAttribute("aria-label", "A little drama moment — tap to find out which drama");
-  el.innerHTML = `<svg viewBox="-130 -100 260 160" aria-hidden="true">
+  el.innerHTML = `<svg viewBox="-130 -100 260 172" aria-hidden="true">
       <g class="mo-back">${m.back||""}</g>
       <g class="mo-l ${m.from==="sky"?"from-sky":""}" ><g class="mo-walk">${chibi(m.L)}</g></g>
       <g class="mo-r ${m.rIn||""}"><g class="mo-walk">${chibi(Object.assign({flip:true}, m.R))}</g></g>
@@ -164,9 +162,9 @@ function play(key, force){
   if (m.freeze) el.classList.add("freeze");
   el.onclick = e=>{ e.stopPropagation(); reveal(m, el); };
   el.addEventListener("pointerdown", e=>e.stopPropagation());
-  (force ? document.body : stage).appendChild(el); out = el;
+  document.body.appendChild(el); out = el;
   /* hearts when they meet */
-  setTimeout(()=>{ if (el.isConnected && window.kpBurstAt && (force || (inView && !openId))){ const r = el.getBoundingClientRect(); window.kpBurstAt(r.left+r.width/2, r.top+r.height*.35); } }, 1900);
+  setTimeout(()=>{ if (el.isConnected && window.kpBurstAt){ const r = el.getBoundingClientRect(); window.kpBurstAt(r.left+r.width/2, r.top+r.height*.35); } }, 1900);
   el._t = setTimeout(()=>leave(el), 11000);
   el.addEventListener("pointerenter", ()=>clearTimeout(el._t));
   el.addEventListener("pointerleave", ()=>{ clearTimeout(el._t); el._t = setTimeout(()=>leave(el), 4000); });
@@ -204,6 +202,6 @@ window.kpMoment = (key)=>play(key, true);
 window.kpMomentParade = ()=>M.forEach((m,i)=>setTimeout(()=>play(m.show, true), i*3500));
 window.kpMomentsReady = true;
 const _booted = window.kp_booted;
-window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); ready = true; schedule(500); return r; };
+window.kp_booted = function(){ const r = _booted && _booted.apply(this, arguments); schedule(6000); return r; };
 
 })();

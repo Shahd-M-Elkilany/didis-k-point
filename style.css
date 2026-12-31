@@ -163,6 +163,12 @@ body[data-view]:not([data-view="library"]) .band:not(:has(.reading-note)){paddin
   font-family:"Cinzel",serif; font-weight:800; font-size:12px}
 .cover .mypick{display:none}
 .c-meta{display:flex; flex-direction:column; gap:2px; padding-top:9px; min-width:0}
+.c-top{display:flex; align-items:flex-start; gap:4px}
+.c-top .c-name{flex:1; min-width:0}
+.c-more{flex:none; width:32px; height:32px; margin:-7px -6px -7px 0; padding:0; border:0; border-radius:50%; background:none;
+  color:var(--oxblood); font:700 20px/1 "Jost",sans-serif; cursor:pointer}
+.c-more:hover{background:var(--paper-3)}
+.card{-webkit-user-select:none; user-select:none}
 .c-name{font-family:"Cinzel",serif; font-weight:600; font-size:14px; letter-spacing:.01em;
   line-height:1.3; color:var(--oxblood); overflow:hidden; overflow-wrap:anywhere;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
@@ -191,17 +197,11 @@ body.editing .card .quick{display:flex}
   background:linear-gradient(90deg,var(--gold),var(--gold-d),transparent)}
 
 /* ── the article ────────────────────────────────────────────── */
-.reader{position:fixed; inset:0; z-index:200; overflow-y:auto; overscroll-behavior:contain; display:none;
-  background:var(--paper)}
+/* a page of its own: the rest of the site steps aside, so nothing can show behind it */
+.reader{display:none; min-height:100vh}
 .reader.on{display:block; animation:pageIn .2s ease-out}
 @keyframes pageIn{from{opacity:0} to{opacity:1}}
-/* while a drama is open the page behind is hidden (but keeps its place), so it
-   can't show through under a phone's browser bar */
-body:has(> .reader.on) > :is(.masthead,.tabsbar,.band,.rc-home,.controls,.count,.grid,.page,.foot){visibility:hidden}
-.reader::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background:#9C7B4A; opacity:.07;
-  -webkit-mask-image:var(--p-leopard); mask-image:var(--p-leopard);
-  -webkit-mask-size:88px; mask-size:88px}
+body:has(> .reader.on) > :is(.masthead,.tabsbar,.band,.rc-home,.controls,.count,.grid,.page,.foot){display:none}
 .r-bar{position:sticky; top:0; z-index:8; background:var(--coal);
   border-bottom:1px solid var(--gold)}
 .r-bar-in{max-width:900px; margin:0 auto; padding:12px 20px; display:flex; gap:11px;

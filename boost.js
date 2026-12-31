@@ -119,11 +119,12 @@ function starsHTML(v, attr, big){
 
 /* ═══ card pieces ═══════════════════════════════════════════════ */
 const SHORT = {W:"✓", S:"▶︎", L:"+", U:"?", D:"✕"};
+window.kpSetStatus = setStatus;
 window.kp_quick = function(s){
   const ms = myScore(s);
   const dots = ORDER.map(k=>`<button type="button" class="qd ${STATUS[k].cls}" data-qs="${k}"
       aria-pressed="${s.status===k}" title="${esc(STATUS[k].name)} — ${esc(STATUS[k].hint)}"
-      aria-label="${esc(STATUS[k].name)}">${SHORT[k]}</button>`).join("");
+      >${SHORT[k]} ${esc(STATUS[k].name)}</button>`).join("");
   const ep = epOf(s);
   return `<div class="qa" data-qid="${esc(s.id)}">
     <div class="qa-row">${dots}</div>
@@ -131,7 +132,7 @@ window.kp_quick = function(s){
     <div class="qa-row">
       ${s.status==="S"||s.status==="D"?`<button type="button" class="qb" data-qep="1" title="One more episode">+1 ep${ep?` <i>${ep}${s.episodes?"/"+s.episodes:""}</i>`:""}</button>`:""}
       ${s.status!=="W"?`<button type="button" class="qb gold" data-qfin title="Finished it — date, score, a line">✓ Finished</button>`
-        :`<button type="button" class="qb" data-qfin title="Change the date, score or line">✎ Finished</button>`}
+        :`<button type="button" class="qb" data-qfin title="Change the date, score or line">✎ Date and score</button>`}
     </div>
   </div>`;
 };
@@ -266,7 +267,7 @@ function filterBy(key, val, fresh){
   if (key==="person"){ const k = KP(); if (k) k.openPerson(val); return; }
   state[key] = val;
   syncControls();
-  if (openId){ openId = null; $("#reader").classList.remove("on"); document.body.style.overflow=""; }
+  if (openId) leaveReader();
   if (view!=="library"){ view = "library"; renderTabs(); }
   renderView();
   history.replaceState(null, "", queryHash());
@@ -490,7 +491,7 @@ function wallHTML(list){
   return `<div class="wall">${list.map(s=>{
     const p = mediaSrc(s.poster), ms = myScore(s), st = STATUS[s.status]||STATUS.L;
     const [bg] = INK_PAIRS[hash(s.id)%INK_PAIRS.length];
-    return `<div class="wtile" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="true"
+    return `<div class="wtile" data-id="${esc(s.id)}" tabindex="0" role="button" draggable="false"
         style="--bg:${bg}" aria-label="${esc(s.title)}">
       ${p ? imgTag(s.poster,"","") : `<span class="w-ttl">${esc(s.title)}</span>`}
       <span class="w-info"><b>${esc(s.title)}</b><span>${s.year||""} · ${esc(st.name)}${ms!=null?` · ${ms}`:""}</span></span>
