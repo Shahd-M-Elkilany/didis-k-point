@@ -12839,66 +12839,6 @@
    ]
   },
   {
-   "id": "the-killing-vote",
-   "title": "The Killing Vote",
-   "year": 2023,
-   "imdb": 7.1,
-   "network": "SBS",
-   "genres": "Drama, Suspense",
-   "country": "KR",
-   "status": "L",
-   "tmdbId": 217088,
-   "summary": "People are busy watching the screen. The person wearing a mysterious mask so called 'Gaetal' appears, and the Killing Vote begins.",
-   "episodes": 12,
-   "firstAir": "2023-08-10",
-   "lastAir": "2023-11-16",
-   "cast": [
-    "Park Hae-jin",
-    "Im Ji-yeon",
-    "Park Sung-woong",
-    "Kim Yu-mi",
-    "Shin Jung-keun",
-    "Kim Kwon"
-   ],
-   "roles": [
-    "Kim Mu-chan",
-    "Joo Hyun",
-    "Kwon Seok-joo",
-    "Min Ji-young",
-    "Choi Jin-soo",
-    "Lee Min-soo"
-   ],
-   "crew": [
-    {
-     "name": "Cho Yoon-young",
-     "job": "Creator"
-    },
-    {
-     "name": "Park Shin-woo",
-     "job": "Creator"
-    },
-    {
-     "name": "Park Shin-woo",
-     "job": "Director"
-    },
-    {
-     "name": "Kim Eun-mi",
-     "job": "Executive Producer"
-    },
-    {
-     "name": "Lee Seul-gi",
-     "job": "Executive Producer"
-    }
-   ],
-   "poster": "images/the-killing-vote-1789603514277-hnbu.jpg",
-   "videos": [
-    {
-     "url": "https://www.youtube.com/watch?v=LxGl61T7Z2Q",
-     "title": "The Killing Vote | Official Trailer | Prime"
-    }
-   ]
-  },
-  {
    "id": "mask-girl",
    "title": "Mask Girl",
    "year": 2023,
