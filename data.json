@@ -14143,58 +14143,6 @@
    ]
   },
   {
-   "id": "wonderful-world",
-   "title": "Wonderful World",
-   "year": 2024,
-   "imdb": 7.6,
-   "network": "MBC",
-   "genres": "Drama, Suspense",
-   "country": "KR",
-   "status": "L",
-   "tmdbId": 227190,
-   "summary": "A mother who unfairly lost her young son, takes revenge against the perpetrator who has been forgiven by the law and heals her wounds.",
-   "episodes": 14,
-   "firstAir": "2024-03-01",
-   "lastAir": "2024-04-13",
-   "cast": [
-    "Kim Nam-ju",
-    "Cha Eun-woo",
-    "Kim Kang-woo",
-    "Im Se-mi",
-    "Yang Hye-ji",
-    "Cha Soo-yeon"
-   ],
-   "roles": [
-    "Eun Soo-hyeon",
-    "Kwon Seon-yul",
-    "Kang Su-ho",
-    "Han Yu-ri",
-    "Hong Soo-jin",
-    "Yoon Hye-geum"
-   ],
-   "crew": [
-    {
-     "name": "Kim Eun-ji",
-     "job": "Creator"
-    },
-    {
-     "name": "Lee Sung-young",
-     "job": "Director"
-    },
-    {
-     "name": "Kim Ji-eun",
-     "job": "Writer"
-    }
-   ],
-   "poster": "images/wonderful-world-1789603202921-8rh4.jpg",
-   "videos": [
-    {
-     "url": "https://www.youtube.com/watch?v=XZ89cfASPoc",
-     "title": "Trailer [Subtitled]"
-    }
-   ]
-  },
-  {
    "id": "queen-of-tears",
    "title": "Queen of Tears",
    "year": 2024,
