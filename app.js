@@ -18,20 +18,23 @@ const STATUS = {
      hint:"Not finished yet, but I'll go back and finish it one day"},
   L:{name:"Watchlist",cls:"l", color:"var(--blue)",   on:"var(--on-blue)",
      hint:"Want to watch"},
+  /* due ("2027-01" or "2027") and why belong to this one: see excited.js */
+  E:{name:"Excited for",cls:"e", color:"var(--cyan)",  on:"#fff",
+     hint:"Can't wait for it"},
   U:{name:"Unsure",   cls:"u", color:"var(--violet)", on:"var(--on-violet)",
      hint:"Not sure about this one yet"},
   /* status code stays "D" so data.json doesn't need rewriting */
   D:{name:"Dropped",  cls:"d", color:"var(--ash)",    on:"var(--on-ash)",
      hint:"Stopped watching and not going back to it"}
 };
-const ORDER = ["W","S","L","U","D"];
+const ORDER = ["W","S","L","E","U","D"];
 const COUNTRIES = [["KR","Korean"],["CN","Chinese"],["JP","Japanese"],["OT","Other"]];
 const KINDS = [["series","Series"],["film","Film"]];
 const MONTHS = ["January","February","March","April","May","June",
                 "July","August","September","October","November","December"];
 const LAYOUTS = [["standard","Standard"],["poster","Poster-led"],
                  ["essay","Photo essay"],["quick","Quick take"]];
-const VIEWS = [["library","Library"],["diary","Diary"],["ranking","Ranking"],
+const VIEWS = [["library","Library"],["excited","Excited for"],["diary","Diary"],["ranking","Ranking"],
                ["numbers","Numbers"],["people","People"],
                ["articles","Articles"],
                ["suggest","Suggestions"],["play","Play"],["next","Next up"]];
@@ -106,6 +109,7 @@ function logMonth(){
    month it got the status it has: finished when Watched, started when Watching, dropped when Dropped. */
 function dateStatus(s, was){
   if (s.status===was) return;
+  if (was==="E") s.due = s.why = undefined;                   /* started or changed your mind: off the list */
   if (s.status==="D" || s.status==="S") s.watched = logMonth();
   else {
     if (was==="D" || was==="S") s.watched = undefined;        /* that date was the drop or the start, not the finish */
@@ -341,7 +345,7 @@ function renderChrome(){
   $("#mastRange").textContent = yrs.length ? Math.min(...yrs)+" — "+Math.max(...yrs) : "—";
   $("#mastCount").textContent = all.length;
 
-  const c = {W:0,S:0,L:0,U:0,D:0};
+  const c = {}; ORDER.forEach(k=>c[k]=0);
   all.forEach(s=>{ if (c[s.status]!=null) c[s.status]++; });
   $("#statBand").innerHTML =
     ORDER.map(k=>`<button type="button" class="stat ${STATUS[k].cls}" data-stat="${k}"
@@ -565,6 +569,7 @@ function picksOnly(){
   const t=$("#todoChip"); if (t) t.setAttribute("aria-pressed","false");
 }
 function showStatus(k){
+  if (k==="E") return go("excited");                          /* this one has a page of its own */
   /* coming from another page: start from a clean library */
   if (view!=="library"){
     Object.assign(state,{q:"",status:"all",genre:"all",net:"all",year:"all",
@@ -606,6 +611,7 @@ function renderView(){
   if (lib) renderPills(); else $("#pills").innerHTML = "";
   if (view==="library") renderGrid();
   else if (view==="next") renderNext();
+  else if (view==="excited") (window.renderExcited ? renderExcited() : notReady("Excited for"));
   else if (view==="diary") renderDiary();
   else if (view==="ranking") renderRanking();
   else if (view==="numbers") renderNumbers();
@@ -1238,6 +1244,7 @@ function wireArticle(s){
     if (s.watched && s.watched!==before) toast(dateWord(s)+" "+watchLabel(s.watched)+" — change it in Details");
     markDirty(); renderChrome(); renderReader();
     if (s.status==="W" && was!=="W") hook("finish", s);
+    if (s.status==="E" && was!=="E") hook("excite", s);
   });
 
   /* The month alone is enough now — the year fills itself in */

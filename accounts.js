@@ -26,7 +26,7 @@ window.kpWho = ()=>({ mode, user:!!user, catalog:CATALOG,
 /* drama lookups for everyone: a small function on Supabase that keeps the TMDB key hidden */
 window.kpLookup = SB_URL+"/functions/v1/tmdb";
 
-const PF = ["status","scores","myRate","progress","watched","review","pick","touched"];
+const PF = ["status","scores","myRate","progress","watched","review","pick","touched","due","why"];
 let user = null, profile = null;
 let CATALOG = null;               /* Didi's data.json */
 let mode = "didi";                /* "mine" = your own diary, "other" = reading someone else's */
@@ -123,6 +123,13 @@ function rowToFields(r){
   if (r.watched) o.watched = r.watched;
   if (r.review) o.review = r.review;
   if (r.pick) o.pick = true;
+  /* the database has no status of its own for "Excited for": it is a watchlist row with a note in `show` */
+  const ex = r.status==="L" && r.show && r.show.excited;
+  if (ex && typeof ex==="object"){
+    o.status = "E";
+    if (/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(ex.due||"")) o.due = ex.due;
+    if (typeof ex.why==="string" && ex.why.trim()) o.why = ex.why.trim().slice(0,280);
+  }
   if (r.updated_at) o.touched = String(r.updated_at).slice(0,10);
   return o;
 }
@@ -156,15 +163,17 @@ function customShow(s){
 }
 function toRow(s){
   const sc = Array.isArray(s.scores) ? [0,1,2,3,4].map(i=>typeof s.scores[i]==="number" ? s.scores[i] : null) : null;
+  let show = s.custom ? customShow(s) : null;
+  if (s.status==="E") show = Object.assign(show||{}, {excited:{due:s.due||"", why:(s.why||"").slice(0,280)}});
   return {
-    user_id:user.id, show_id:s.id, status:s.status,
+    user_id:user.id, show_id:s.id, status:s.status==="E" ? "L" : s.status,
     scores: sc && sc.some(x=>x!=null) ? sc : null,
     my_rate: typeof s.myRate==="number" ? s.myRate : null,
     progress: s.progress || null,
     watched: s.watched ? String(s.watched) : null,
     review: (s.review||"").trim() || null,
     pick: !!s.pick,
-    show: s.custom ? customShow(s) : null
+    show
   };
 }
 const keyOf = s=>JSON.stringify(toRow(s));
@@ -181,7 +190,7 @@ function buildMine(rows, readOnly){
   });
   const known = new Set(CATALOG.shows.map(c=>c.id));
   const people = Object.assign({}, CATALOG.people);
-  rows.filter(r=>!known.has(r.show_id) && r.show).forEach(r=>{
+  rows.filter(r=>!known.has(r.show_id) && r.show && r.show.title).forEach(r=>{
     const own = customShow(r.show);
     Object.entries(own.faces||{}).forEach(([n,p])=>{ if (!people[n] || !people[n].p) people[n] = Object.assign({}, people[n], {p}); });
     shows.unshift(Object.assign({id:r.show_id, custom:true, title:"Untitled"}, own, rowToFields(r)));

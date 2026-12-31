@@ -98,6 +98,7 @@ Each one has its own link, so you can send someone straight to it.
 | Page | URL ends with | What it is |
 |---|---|---|
 | The library | `#/library` | Every title, filterable eleven ways |
+| Excited for | `#/excited` | Dramas you can't wait for, by the month they're coming, with a line on why |
 | The diary | `#/diary` | Month by month, what you actually finished |
 | The ranking | `#/ranking` | Everything scored, in one table. Tap a column to rank by plot, chemistry, anything |
 | The numbers | `#/numbers` | Your taste, counted — genres, platforms, score drift, you vs. IMDb |
@@ -145,7 +146,8 @@ Everything lives in `data.json`. One entry per show:
 }
 ```
 
-- `status` — `W` watched, `S` watching, `L` watchlist, `U` unsure
+- `status` — `W` watched, `S` watching, `L` watchlist, `E` excited for, `U` unsure, `D` dropped
+- `due`, `why` — only while a show is `E`: the month (`2027-01`) or year you're expecting it, if you picked one, and why you're excited. With no `due`, the page uses the release date
 - `scores` — plot, sequence, characters, chemistry, impact. The average is worked out for you
 - `myRate` — used instead of `scores` where only one overall number came across from the sheet
 - `watched` — `2026-03` or just `2026`. For a dropped drama it's when you dropped it, and for one you're still watching, when you started. This is what the *Watched in* filter reads

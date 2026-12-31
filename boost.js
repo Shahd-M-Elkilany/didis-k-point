@@ -63,6 +63,7 @@ function setStatus(s, k){
   if (k==="W" && s.episodes) s.progress = undefined;
   markDirty(); refresh();
   if (k==="W" && was!=="W") openFinish(s);
+  else if (k==="E") hook("excite", s);
   else toast(s.title+" → "+STATUS[k].name+(k==="D" ? " · "+watchLabel(s.watched) : ""));
 }
 /* One number for the whole show. If it's already been scored five ways,
@@ -118,7 +119,7 @@ function starsHTML(v, attr, big){
 }
 
 /* ═══ card pieces ═══════════════════════════════════════════════ */
-const SHORT = {W:"✓", S:"▶︎", L:"+", U:"?", D:"✕"};
+const SHORT = {W:"✓", S:"▶︎", L:"+", E:"♡", U:"?", D:"✕"};
 window.kpSetStatus = setStatus;
 window.kp_quick = function(s){
   const ms = myScore(s);
@@ -133,6 +134,7 @@ window.kp_quick = function(s){
       ${s.status==="S"||s.status==="D"?`<button type="button" class="qb" data-qep="1" title="One more episode">+1 ep${ep?` <i>${ep}${s.episodes?"/"+s.episodes:""}</i>`:""}</button>`:""}
       ${s.status!=="W"?`<button type="button" class="qb gold" data-qfin title="Finished it — date, score, a line">✓ Finished</button>`
         :`<button type="button" class="qb" data-qfin title="Change the date, score or line">✎ Date and score</button>`}
+      ${s.status==="E"?`<button type="button" class="qb" data-qwhy title="Change the month, or why you're excited">✎ Month and why</button>`:""}
     </div>
   </div>`;
 };
@@ -171,6 +173,7 @@ document.addEventListener("click", e=>{
   if (b.dataset.qs){ setStatus(s, b.dataset.qs); return; }
   if (b.dataset.qr){ quickScore(s, parseFloat(b.dataset.qr)); refresh(); toast(s.title+" · "+myScore(s)+" / 5"); return; }
   if (b.hasAttribute("data-qep")){ setEp(s, epOf(s)+1); refresh(); toast(s.title+" · episode "+epOf(s)+(s.episodes?" of "+s.episodes:"")); return; }
+  if (b.hasAttribute("data-qwhy")){ hook("excite", s); return; }
   if (b.hasAttribute("data-qfin")){
     if (s.status!=="W"){ setStatus(s,"W"); } else openFinish(s);
   }
@@ -239,6 +242,7 @@ function openFinish(s){
   setTimeout(()=>{ const l = $e("#finLine"); if (l) l.focus(); }, 60);
 }
 window.kp_finish = openFinish;
+window.kpSheet = sheet; window.kpCloseSheet = closeKp;
 
 /* ═══ filtering helpers ═════════════════════════════════════════ */
 const SELS = {genre:"#genreSel", net:"#netSel", year:"#yearSel", watched:"#watchedSel",
@@ -442,7 +446,7 @@ document.addEventListener("keydown", e=>{
   }
   if (/^[0-5]$/.test(k)){ if (needEdit()) return;
     quickScore(s, parseInt(k,10)); refresh(); toast(s.title+" · "+myScore(s)+" / 5"); return; }
-  const stKey = {w:"W", s:"S", l:"L", u:"U", d:"D"}[k.toLowerCase()];
+  const stKey = {w:"W", s:"S", l:"L", e:"E", u:"U", d:"D"}[k.toLowerCase()];
   if (stKey){ if (needEdit()) return; setStatus(s, stKey); return; }
   if (k==="f"||k==="F"){ if (needEdit()) return; if (s.status!=="W") setStatus(s,"W"); else openFinish(s); return; }
   if (k==="+"||k==="="){ if (needEdit()) return; setEp(s, epOf(s)+1); refresh();
@@ -454,7 +458,7 @@ function openHelp(){
     ["Anywhere", [["/","Search"],["?","These shortcuts"],["Ctrl Z","Undo the last change"],["Ctrl S","Save right now"],["Esc","Close"]]],
     ["The library", [["V","Switch grid · wall · board"]]],
     ["An open show", [["← →","Previous / next show in your current list"],["1 – 5","Score it"],
-      ["W S L U D","Watched · Watching · Watchlist · Unsure · Dropped"],
+      ["W S L E U D","Watched · Watching · Watchlist · Excited for · Unsure · Dropped"],
       ["F","Finished it"],["+","One more episode"],["T","Play the trailer"]]]
   ];
   const el = sheet("helpSheet", `
