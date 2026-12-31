@@ -19922,51 +19922,6 @@
    "genres": "Drama, Fantasy, Suspense, Comedy"
   },
   {
-   "id": "doctor-shin",
-   "title": "Doctor Shin",
-   "year": 2026,
-   "status": "L",
-   "tmdbId": 314669,
-   "summary": "A medical thriller melodrama depicting the events that unfold between a genius doctor and the woman he loves after a chance accident.",
-   "episodes": 16,
-   "firstAir": "2026-03-14",
-   "lastAir": "2026-05-03",
-   "country": "KR",
-   "network": "TV Chosun",
-   "poster": "images/doctor-shin-1789520810694-la4a.jpg",
-   "cast": [
-    "Jung E-chan",
-    "Baek Seo-ra",
-    "Ahn Woo-yeon",
-    "Joo Se-Bin",
-    "Cheon Young-min",
-    "Song Ji-in"
-   ],
-   "roles": [
-    "Shin Ju-shin",
-    "Momo",
-    "Ha Yong-joong",
-    "Geum Ba-ra",
-    "Kim Jin-ju",
-    "Hyun Ran-hee"
-   ],
-   "crew": [
-    {
-     "name": "Im Sung-han",
-     "job": "Creator"
-    },
-    {
-     "name": "Lee Seung-Hoon",
-     "job": "Director"
-    },
-    {
-     "name": "Im Sung-han",
-     "job": "Writer"
-    }
-   ],
-   "genres": "Drama, Fantasy, Suspense, Medical"
-  },
-  {
    "id": "climax",
    "title": "Climax",
    "year": 2026,
