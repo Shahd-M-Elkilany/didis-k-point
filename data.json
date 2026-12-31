@@ -15255,58 +15255,6 @@
    ]
   },
   {
-   "id": "a-virtuous-business",
-   "title": "A Virtuous Business",
-   "year": 2024,
-   "imdb": 7.3,
-   "network": "JTBC",
-   "genres": "Comedy, Drama",
-   "country": "KR",
-   "status": "L",
-   "tmdbId": 255086,
-   "summary": "In search of purpose, opportunity and independence, four rural women start an adult products business in 1992 — embarking on a journey of self-discovery.",
-   "episodes": 12,
-   "firstAir": "2024-10-12",
-   "lastAir": "2024-11-17",
-   "cast": [
-    "Kim So-yeon",
-    "Yeon Woo-jin",
-    "Kim Sung-ryung",
-    "Kim Sun-young",
-    "Lee Se-hee",
-    "Kim Won-hae"
-   ],
-   "roles": [
-    "Han Jeong-suk",
-    "Kim Do-hyeon",
-    "Oh Geum-hui",
-    "Seo Yeong-bok",
-    "Lee Ju-ri",
-    "Choi Won-bong"
-   ],
-   "crew": [
-    {
-     "name": "Choi Bo-rim",
-     "job": "Creator"
-    },
-    {
-     "name": "Park Jun-seo",
-     "job": "Executive Producer"
-    },
-    {
-     "name": "Jo Woong",
-     "job": "Director"
-    }
-   ],
-   "poster": "images/a-virtuous-business-1789602977252-3wgp.jpg",
-   "videos": [
-    {
-     "url": "https://www.youtube.com/watch?v=H8t37Uv5xnk",
-     "title": "Official Clip [ENG SUB]"
-    }
-   ]
-  },
-  {
    "id": "brewing-love",
    "title": "Brewing Love",
    "year": 2024,
@@ -17999,48 +17947,6 @@
     {
      "name": "Lee Na-jeong",
      "job": "Director"
-    }
-   ]
-  },
-  {
-   "id": "walking-on-thin-ice",
-   "title": "Walking on Thin Ice",
-   "year": 2025,
-   "imdb": 7.5,
-   "network": "KBS",
-   "genres": "Drama, Suspense",
-   "country": "KR",
-   "status": "L",
-   "tmdbId": 232557,
-   "summary": "Eun-soo is a housewife, who struggles to pay for her husband's medical expenses. He is terminally ill. Eun-soo becomes entangled in a bag of drugs with a teacher named Yi-kyeong. He is a mysterious figure. Eun-soo and Yi-kyeong are chased by veteran detective Tae-gu.",
-   "episodes": 12,
-   "firstAir": "2025-09-20",
-   "lastAir": "2025-10-26",
-   "poster": "images/walking-on-thin-ice-1789522488883-t8tc.jpg",
-   "cast": [
-    "Lee Young-ae",
-    "Kim Young-kwang",
-    "Park Yong-woo",
-    "Lee Soo-bin",
-    "Jo Yeon-hee",
-    "Hwang Jae-yeol"
-   ],
-   "roles": [
-    "Kang Eun-soo",
-    "Lee Kyung",
-    "Jang Tae-gu",
-    "Park Do-jin",
-    "Yang Mi-yeon",
-    "Detective Park"
-   ],
-   "crew": [
-    {
-     "name": "Song Hyun-wook",
-     "job": "Director"
-    },
-    {
-     "name": "Jeon Yeong-shin",
-     "job": "Writer"
     }
    ]
   },
