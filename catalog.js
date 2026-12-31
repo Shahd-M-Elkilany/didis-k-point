@@ -32,6 +32,14 @@ async function search(q){
   const extra = q.length<=4 ? [ask("tv", q, 2), ask("tv", q, 3)].map(p=>p.catch(()=>[])) : [];
   let all = (await Promise.all([ask("tv", q), ask("movie", q), ...extra])).flat();
   const words = q.split(/\s+/);
+  /* a misspelled name finds nothing: look for the start of its words, and keep what's a typo away */
+  if (!all.length){
+    const bits = new Set(words.filter(w=>w.length>=4).sort((a,b)=>b.length-a.length).slice(0,3)
+      .flatMap(w=>[w, w.slice(0, Math.max(3, Math.ceil(w.length*0.6)))]));
+    if (words.length===1 && q.length>4) bits.add(q.slice(0, 3));
+    all = (await Promise.all([...bits].filter(b=>b!==q).map(b=>ask("tv", b).catch(()=>[])))).flat()
+      .filter(x=>titleMatch(x.title, q) || titleMatch(x.original, q));
+  }
   if (!all.length && words.length>1) all = await ask("tv", words.slice(0,-1).join(" "));
   const rank = x=>Math.max(titleMatch(x.title, q), titleMatch(x.original, q))*0.8 + (NEAR[x.lang]||0)
     + Math.log10(x.pop+1)*1.5 + (x.kind==="tv"?0.5:0);
@@ -150,6 +158,97 @@ document.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("[data-dr]"); if (!b) return;
   const x = seen.get(b.dataset.dr); if (x) openDrama(x);
 });
+
+/* ── the shortlist on Next up ──────────────────────────────────
+   The list itself is only names. When one was picked from the suggestions and isn't
+   on the site, DATA.scratchRef remembers which drama it is. */
+let options = [], replacing = null, shortTurn = 0;
+const refOf = t=>{ const r = (DATA.scratchRef||{})[t]; return r && /^(tv|movie)$/.test(r.kind) && r.id ? Object.assign({title:t}, r) : null; };
+window.kp_shortHit = t=>{ const r = refOf(t);
+  return (r ? here(r) : DATA.shows.find(s=>plainText(s.title)===plainText(t))) || ""; };
+window.kp_shortRow = function(t, i){
+  const s = window.kp_shortHit(t), r = !s && refOf(t);
+  if (r) remember([r]);
+  const src = s ? mediaSrc(s.poster) : r && POSTER.test(r.poster||"") ? KP.img(r.poster) : "";
+  const art = src ? `<img src="${E(src)}" alt="" loading="lazy">` : `<span class="noimg"></span>`;
+  if (s || r) return `<button type="button" class="sl-hit" ${s ? `data-open="${E(s.id)}"` : `data-dr="${E(r.kind)}/${E(r.id)}"`}>${art}
+    <span class="t">${E(t)}<small>${E([(s||r).year, s && s.status!=="N" ? STATUS[s.status].name : ""].filter(Boolean).join(" · "))}</small></span></button>`;
+  return `<span class="t" data-sc="${i}" contenteditable="true" spellcheck="false">${E(t)}</span>
+    <button type="button" class="promote" data-scfind="${i}">Find it</button>`;
+};
+/* one line of the shortlist: a new one, or in place of the name "Find it" was pressed on */
+function shortPut(title, x){
+  const list = (DATA.scratch||[]).slice(), at = replacing!=null && list[replacing]!==undefined ? replacing : list.length;
+  const twin = list.indexOf(title);
+  if (twin>=0 && twin!==at){ toast(title+" is already on the shortlist"); return; }
+  list[at] = title;
+  const refs = {};
+  list.forEach(t=>{ const r = (DATA.scratchRef||{})[t]; if (r && t!==title) refs[t] = r; });
+  if (x) refs[title] = { kind:x.kind, id:x.id, year:x.year||"", poster:x.poster||"" };
+  DATA.scratch = list;
+  if (Object.keys(refs).length || DATA.scratchRef) DATA.scratchRef = refs;
+  markDirty(); renderNext();
+  toast(title+" is on your shortlist");
+  const box = $("#scIn"); if (box && !matchMedia("(hover:none)").matches) box.focus();
+}
+function shortShow(typed, dramas, note){
+  const el = $("#scList"); if (!el) return;
+  const site = onSite(typed).slice(0,4);
+  options = site.map(s=>({title:s.title, s})).concat(dramas.filter(x=>!site.includes(here(x))).slice(0,6).map(x=>({title:x.title, x})));
+  el.innerHTML = options.map(({title, s, x}, i)=>{
+    const src = s && mediaSrc(s.poster), d = s || x;
+    const more = [d.year, (s ? isFilm(s) : x.kind==="movie") ? "film" : "", s && s.status!=="N" ? STATUS[s.status].name : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="dr sc-pick" data-scpick="${i}">${s ? (src ? `<img src="${E(src)}" alt="" loading="lazy">` : `<span class="noimg"></span>`) : pic(x.poster)}
+      <span><b>${E(title)}</b><span class="m">${E(more||"—")}</span></span></button>`; }).join("")
+    + (note ? `<p class="fine">${E(note)}</p>` : "")
+    + `<button type="button" class="linkish" data-scplain>${note ? "Add" : options.length ? "None of these, add" : "Nothing found. Add"} just “${E(typed)}”</button>`;
+}
+async function shortLook(typed, entered){
+  const mine = ++shortTurn, el = $("#scList"); if (!el) return;
+  if (!typed){ el.innerHTML = ""; return; }
+  shortShow(typed, [], typed.length>1 ? "Looking…" : "");
+  if (typed.length<2) return;
+  if (!entered) await new Promise(r=>setTimeout(r, 350));
+  if (mine!==shortTurn) return;
+  let r = [], down = false;
+  try { r = await search(typed); } catch(e){ down = true; }
+  const box = $("#scIn");
+  if (mine!==shortTurn || !box || box.value.trim()!==typed) return;
+  if (entered){
+    const same = r.filter(x=>titleMatch(x.title, typed)===6);
+    if (same.length===1) return shortPut(same[0].title, here(same[0]) ? null : same[0]);
+    if (down && !onSite(typed).length) return shortPut(typed);          /* lookups are down: keep the name */
+  }
+  shortShow(typed, r);
+  if (entered) toast(options.length ? "Tap the one you mean" : "Couldn't find that one");
+}
+window.kp_shortAdd = function(typed){
+  const s = onSite(typed).find(s=>plainText(s.title)===plainText(typed));
+  if (s){ shortTurn++; shortPut(s.title); } else shortLook(typed, true);
+  return true;
+};
+const _renderNext = renderNext;
+renderNext = function(){
+  _renderNext.apply(this, arguments);
+  shortTurn++; replacing = null; options = [];
+  const box = $("#scIn"); if (box) box.addEventListener("input", ()=>shortLook(box.value.trim()));
+};
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-scpick],[data-scplain],[data-scfind]"); if (!t) return;
+  const box = $("#scIn"); if (!box) return;
+  if (t.dataset.scfind!==undefined){
+    const i = +t.dataset.scfind; replacing = i;
+    box.value = DATA.scratch[i]; shortLook(box.value.trim());
+    box.scrollIntoView({behavior:"smooth", block:"center"});
+  } else if (t.dataset.scpick!==undefined){
+    const o = options[+t.dataset.scpick]; if (o) shortPut(o.title, o.x && !here(o.x) ? o.x : null);
+  } else if (box.value.trim()) shortPut(box.value.trim());
+});
+/* "To library" on one we know: fill in its poster, story and cast */
+window.kp_promoted = function(s, title){
+  const r = refOf(title); if (!r || !s) return;
+  KP.details({kind:r.kind, id:r.id}).then(d=>KP.apply(s, d)).then(()=>{ if (openId===s.id) renderReader(); }).catch(()=>{});
+};
 
 /* ── under the library ────────────────────────────────────────── */
 function renderMore(){

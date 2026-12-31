@@ -147,6 +147,7 @@ Everything lives in `data.json`. One entry per show:
 
 - `status` — `W` watched, `S` watching, `L` watchlist, `E` excited for, `U` unsure, `D` dropped
 - `due`, `why` — only while a show is `E`: the month (`2027-01`) or year you're expecting it, if you picked one, and why you're excited. With no `due`, the page uses the release date
+- `scratch` (top level) — the shortlist, as plain names. `scratchRef` remembers which TMDB drama a name is, for ones picked from the suggestions that aren't on the site
 - `scores` — plot, sequence, characters, chemistry, impact. The average is worked out for you
 - `myRate` — used instead of `scores` where only one overall number came across from the sheet
 - `watched` — `2026-03` or just `2026`. For a dropped drama it's when you dropped it, and for one you're still watching, when you started. This is what the *Watched in* filter reads

@@ -943,21 +943,22 @@ function renderNext(){
     <div class="shortlist" id="shortDrop">
       <div class="sec-h"><h2>Your shortlist</h2><div class="rule"></div>
         <span class="label">${scratch.length||"nothing"} jotted down</span></div>
-      <p class="fine">Type a name, or <b>press and hold any poster</b> and choose Shortlist. Nothing here has to exist in the library.</p>
+      <p class="fine">Type a name and pick the drama, or <b>press and hold any poster</b> and choose Shortlist. Nothing here has to exist in the library.</p>
       ${scratch.length ? `<ol class="slist">${scratch.map((t,i)=>`
         <li>
           <span class="n">${i+1}</span>
-          <span class="t" data-sc="${i}" contenteditable="true" spellcheck="false">${esc(t)}</span>
+          ${hook("shortRow", t, i) || `<span class="t" data-sc="${i}" contenteditable="true" spellcheck="false">${esc(t)}</span>`}
           <button class="mv" type="button" data-up="${i}" title="Move up" ${i===0?"disabled":""}>↑</button>
           <button class="mv" type="button" data-down="${i}" title="Move down" ${i===scratch.length-1?"disabled":""}>↓</button>
-          <button class="promote" type="button" data-prom="${i}">To library</button>
+          ${hook("shortHit", t) ? "" : `<button class="promote" type="button" data-prom="${i}">To library</button>`}
           <button class="x" type="button" data-rmsc="${i}" aria-label="Remove">×</button>
         </li>`).join("")}</ol>`
       : `<p class="shortempty">Nothing on it yet.</p>`}
       <div class="addshort">
-        <input id="scIn" placeholder="A title you keep meaning to watch">
+        <input id="scIn" placeholder="A title you keep meaning to watch" aria-label="A title you keep meaning to watch" autocomplete="off">
         <button class="btn" id="scAdd" type="button">Add</button>
       </div>
+      <div class="find-list" id="scList" aria-live="polite"></div>
     </div>
 
     <div class="sec-h" style="margin-top:38px"><h2>Everything on the watchlist</h2><div class="rule"></div></div>
@@ -967,6 +968,7 @@ function renderNext(){
     const box = $("#scIn");
     const v = (text!=null ? text : (box ? box.value : "")).trim();
     if (!v) return;
+    if (text==null && hook("shortAdd", v)) return;      /* catalog.js works out which drama it is */
     if ((DATA.scratch||[]).includes(v)) return toast(v+" is already on the shortlist");
     DATA.scratch = (DATA.scratch||[]).concat([v]);
     markDirty(); renderNext();
@@ -999,6 +1001,7 @@ function renderNext(){
     markDirty(); renderChrome();
     toast(title+" added to the library");
     go("show/"+id);
+    hook("promoted", get(id), title);
   });
 }
 
