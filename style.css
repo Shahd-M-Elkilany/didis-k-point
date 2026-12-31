@@ -202,6 +202,11 @@ body.editing .card .quick{display:flex}
 .reader.on{display:block; animation:pageIn .2s ease-out}
 @keyframes pageIn{from{opacity:0} to{opacity:1}}
 body:has(> .reader.on) > :is(.masthead,.tabsbar,.band,.rc-home,.controls,.count,.grid,.page,.foot){display:none}
+/* the last thing on the page, well away from everything you tap often */
+.del-row{margin:56px 12px 0; padding-top:18px; border-top:1px solid var(--hair); text-align:center}
+.del-row .btn{color:#A3243B; border-color:#A3243B80}
+/* iPhones let the page show above a bar stuck to the top, behind the clock: carry the bar's colour up there */
+.r-bar::before, .tabsbar::before{content:""; position:absolute; left:0; right:0; bottom:100%; height:120px; background:var(--coal)}
 .r-bar{position:sticky; top:0; z-index:8; background:var(--coal);
   border-bottom:1px solid var(--gold)}
 .r-bar-in{max-width:900px; margin:0 auto; padding:12px 20px; display:flex; gap:11px;

@@ -1188,10 +1188,10 @@ function articleHTML(s){
   return `
   <div class="r-bar"><div class="r-bar-in">
     <button class="btn" id="backBtn" type="button">← Back</button>
-    <button class="btn ghost editonly" id="delBtn" type="button" title="Remove this show (you can undo)">Delete…</button>
     <span class="label" style="margin-left:auto"></span>
   </div></div>
-  <div class="r-body lay-${lay}" id="artBody">${body}</div>`;
+  <div class="r-body lay-${lay}" id="artBody">${body}
+    <div class="del-row editonly"><button class="btn ghost" id="delBtn" type="button" title="You can undo this">Delete this drama…</button></div></div>`;
 }
 
 function wireArticle(s){
