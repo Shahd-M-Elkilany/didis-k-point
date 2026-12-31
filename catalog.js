@@ -180,6 +180,46 @@ function lookFurther(){
 const _renderView = renderView;
 renderView = function(){ _renderView.apply(this, arguments); if (window.KP){ renderMore(); lookFurther(); } };
 
+/* ── dramas saved as only a name, from before lookups worked for everyone ──
+   When their owner opens their diary, clear matches fill themselves in. For an
+   unclear one, opening that drama asks which it is. */
+let blank = new Set(), run = 0;
+const canFillNow = ()=>window.kpMode && kpMode()==="mine" && editMode;     /* a paused account can't save */
+const isBlank = s=>s && s.custom && !s.tmdbId && !s.summary && !s.poster;
+async function fillBlanks(){
+  const mine = ++run;
+  blank = new Set();
+  if (!canFillNow()) return;
+  const todo = DATA.shows.filter(isBlank).slice(0,15);
+  todo.forEach(s=>blank.add(s.id));
+  let n = 0;
+  for (const {id} of todo){
+    const s = get(id);
+    if (mine!==run || !canFillNow()) return;
+    if (!isBlank(s) || !blank.has(id) || openId===id) continue;
+    try {
+      const r = await KP.fetchOne(s, false);
+      if (r.status==="filled" && get(id)===s && s.tmdbId){ blank.delete(id); n++; }
+    } catch(e){ break; }                                  /* lookups are down: next visit tries again */
+  }
+  if (!n || mine!==run || !canFillNow()) return;
+  renderChrome(); if (!openId) renderView();
+  toast("Filled in the details for "+n+" drama"+(n>1?"s":"")+" in your diary");
+}
+const _switched = window.kp_switched;
+window.kp_switched = function(){ const r = _switched && _switched.apply(this, arguments); setTimeout(fillBlanks, 1500); return r; };
+const _renderReader = renderReader;
+renderReader = function(){
+  _renderReader.apply(this, arguments);
+  const s = openId && get(openId);
+  if (!s || !blank.has(s.id) || !canFillNow()) return;
+  blank.delete(s.id);
+  if (!isBlank(s)) return;
+  KP.fetchOne(s, true).then(r=>{
+    if (r.status==="filled" && openId===s.id && get(s.id)===s) renderReader();
+  }).catch(()=>{});                                       /* the Fetch details button is still there */
+};
+
 const _booted = window.kp_booted;
 window.kp_booted = function(){
   const r = _booted && _booted.apply(this, arguments);
