@@ -1,7 +1,7 @@
 {
  "name": "Didi's K-point",
  "tagline": "A drama journal",
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "_fields": "id, title, year (released), imdb, network, genres, country (KR/CN/JP, blank = untagged), status (W watched / S watching / L watchlist / U unsure), scores [plot, sequence, characters, chemistry, impact], myRate (when there is no breakdown), watched (YYYY-MM or YYYY), progress, comment, review, layout, poster, gallery, videos",
  "scratch": [
   "Alchemy of Souls",
@@ -27098,7 +27098,7 @@
    "id": "bloody-flower",
    "title": "Bloody Flower",
    "year": 2026,
-   "status": "L",
+   "status": "S",
    "tmdbId": 310024,
    "summary": "A former medical school dropout claiming to be able to cure terminal illnesses is sentenced to death for the murder of 17 people. Is he a monstrous killer, or a savior holding the cure for humanity?",
    "episodes": 8,
@@ -27146,7 +27146,9 @@
     "Yi-yeon's father"
    ],
    "genres": "Crime, Drama",
-   "castFull": true
+   "castFull": true,
+   "touched": "2027-01-01",
+   "watched": "2026-12"
   },
   {
    "id": "sirens-kiss",
